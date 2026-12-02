@@ -153,7 +153,7 @@
 <rect class="doc" x="40" y="344" width="170" height="172" rx="8"/>
 <text class="bt" x="52" y="368">Queue</text>
 <text class="badge" x="52" y="382">FILE · queue.yaml</text>
-<text class="bd" x="52" y="401">edges to verify +</text>
+<text class="bd" x="52" y="401">current edges first, then</text>
 <text class="bd" x="52" y="414">proposed edges · conflicts</text>
 <line class="rule" x1="50" y1="426" x2="200" y2="426"/>
 <text class="wl" x="52" y="441">Orchestrator adds</text>
@@ -163,8 +163,8 @@
 <circle class="pt" cx="264" cy="363" r="9"/><text class="num" x="264" y="367">1</text>
 <text class="bt" x="280" y="368">Extract</text>
 <text class="badge" x="258" y="382">LITERATURE SUBAGENT</text>
-<text class="bd" x="258" y="401">pulls proposed edges from</text>
-<text class="bd" x="258" y="414">papers: exists · sign · lag</text>
+<text class="bd" x="258" y="401">corroboration search, then</text>
+<text class="bd" x="258" y="414">proposed edges from papers</text>
 <line class="rule" x1="256" y1="426" x2="406" y2="426"/>
 <text class="io" x="258" y="441">in : queue item</text>
 <text class="io" x="258" y="453.5">     paper</text>
@@ -175,7 +175,7 @@
 <circle class="pc" cx="470" cy="363" r="9"/><text class="num" x="470" y="367">2</text>
 <text class="bt" x="486" y="368">Plan the test</text>
 <text class="badge" x="464" y="382">SCRIPT</text>
-<text class="bd" x="464" y="401">maps each claim → tests</text>
+<text class="bd" x="464" y="401">counts storms per regime</text>
 <text class="bd" x="464" y="414">writes expected result first</text>
 <line class="rule" x1="462" y1="426" x2="612" y2="426"/>
 <text class="io" x="464" y="441">in : claims.yaml</text>
@@ -186,8 +186,8 @@
 <circle class="pc" cx="882" cy="363" r="9"/><text class="num" x="882" y="367">4</text>
 <text class="bt" x="898" y="368">Card</text>
 <text class="badge" x="876" y="382">SCRIPT</text>
-<text class="bd" x="876" y="401">one card per proposed edge</text>
-<text class="bd" x="876" y="414">tier · papers · tests · plot</text>
+<text class="bd" x="876" y="401">pass / fail per check</text>
+<text class="bd" x="876" y="414">+ one-line recommendation</text>
 <line class="rule" x1="874" y1="426" x2="1024" y2="426"/>
 <text class="io" x="876" y="441">in : claims.yaml</text>
 <text class="io" x="876" y="453.5">     result.json</text>
@@ -210,8 +210,8 @@
 <text class="bd" x="674" y="416">blind: no claimed values</text>
 <rect class="code" x="666" y="428" width="154" height="44" rx="5"/>
 <text class="badge" x="674" y="441">STANDING · FIXED SCRIPTS</text>
-<text class="bd" x="674" y="454">benchmarks · T0 · T1 · T2</text>
-<text class="bd" x="674" y="466">shared-driver · S · T4</text>
+<text class="bd" x="674" y="454">9 checks incl. benchmark,</text>
+<text class="bd" x="674" y="466">drivers, whole-graph</text>
 <text class="io" x="670" y="490">in : test_request.yaml</text>
 <text class="io" x="670" y="505.5">out: result.json</text>
 <path class="edge" d="M210,404 H244"/>
@@ -231,6 +231,10 @@
 <path class="edge" d="M331,546 V518"/>
 <path class="loop" d="M266,516 V528 H125 V518"/>
 <text class="el" x="133" y="544">new claims</text>
+<rect class="data" x="658" y="546" width="170" height="44" rx="7"/>
+<text class="btm" x="670" y="564">Storm data</text>
+<text class="bm" x="670" y="579">ERA5 + IBTrACS · built once</text>
+<path class="edge" d="M743,546 V518"/>
 <line class="rule" x1="40" y1="616" x2="1240" y2="616"/>
 <text class="h2" x="40" y="634">④ OUTPUT</text>
 <rect class="rd" x="40" y="648" width="660" height="58" rx="8"/>
