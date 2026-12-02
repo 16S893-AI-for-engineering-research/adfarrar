@@ -229,8 +229,8 @@
 <text class="btm" x="258" y="564">Papers</text>
 <text class="bm" x="258" y="579">pinned journals · alerts · yours</text>
 <path class="edge" d="M331,546 V518"/>
-<path class="loop" d="M266,516 V528 H125 V518"/>
-<text class="el" x="133" y="544">new claims</text>
+<path class="loop" d="M266,516 V542 H125 V520"/>
+<text class="el" x="133" y="558">new claims</text>
 <rect class="data" x="658" y="546" width="170" height="44" rx="7"/>
 <text class="btm" x="670" y="564">Storm data</text>
 <text class="bm" x="670" y="579">ERA5 + IBTrACS · built once</text>
