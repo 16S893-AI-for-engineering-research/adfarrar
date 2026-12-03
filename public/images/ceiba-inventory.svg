@@ -1,0 +1,189 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 899" width="1280" height="899" role="img" aria-labelledby="t d"><title id="t">Ceiba — what was built, and what it stands on</title><desc id="d">Inventory in six categories: agents and subagents, tools and extensions, skills, code, design documents, and data. Each item is marked built by you, adapted by you, leveraged as-is, or planned.</desc><style>
+  :root{--bg:#fff;--ink:#1f2328;--muted:#57606a;--line:#8c959f;--rule:#d8dee4;
+    --built-f:#fff2e8;--built-s:#c2410c;--adapt-f:#fff8dc;--adapt-s:#9a6700;--lev-f:#f1f2f4;--lev-s:#6e7781;
+    --c-agent:#b02a4a;--c-skill:#3b6ea5;--c-tool:#6f42c1;--c-code:#2b7a4b;--c-doc:#57606a;--c-data:#6e7781}
+  @media (prefers-color-scheme: dark){:root{--bg:#0d1117;--ink:#e6edf3;--muted:#9198a1;--line:#6e7681;--rule:#30363d;
+    --built-f:#3a1d0c;--built-s:#f0883e;--adapt-f:#2e2600;--adapt-s:#d4a72c;--lev-f:#161b22;--lev-s:#8b949e;
+    --c-agent:#f0637c;--c-skill:#5b9bd5;--c-tool:#a371f7;--c-code:#3fb950;--c-doc:#9198a1;--c-data:#8b949e}}
+  .bg{fill:var(--bg)}
+  text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;fill:var(--ink)}
+  .h1{font-size:22px;font-weight:700} .sub{font-size:12.5px;fill:var(--muted)}
+  .ct{font-size:13.5px;font-weight:700;letter-spacing:.4px} .cd{font-size:10.6px;fill:var(--muted)}
+  .it{font-size:11.6px;font-weight:700} .itm{font-size:11px;font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .id{font-size:10.2px;fill:var(--muted)} .src{font-size:9.4px;fill:var(--muted);font-style:italic}
+  .el{font-size:10.4px;fill:var(--muted)} .tag{font-size:8.4px;font-weight:700;letter-spacing:.6px}
+  .cat{fill:none;stroke-width:1.6} .rule{stroke:var(--rule);stroke-width:1}
+  .built{fill:var(--built-f);stroke:var(--built-s);stroke-width:1.4}
+  .adapt{fill:var(--adapt-f);stroke:var(--adapt-s);stroke-width:1.4}
+  .lev{fill:var(--lev-f);stroke:var(--lev-s);stroke-width:1.1;stroke-dasharray:4 3}
+  .plan{fill:var(--bg);stroke:var(--line);stroke-width:1.1;stroke-dasharray:2 3}
+  .tb{fill:var(--built-s)} .ta{fill:var(--adapt-s)} .tl{fill:var(--lev-s)} .tp{fill:var(--line)}
+  .edge{fill:none;stroke:var(--line);stroke-width:1.3;marker-end:url(#ah)} .ah{fill:var(--line)}
+</style><rect class="bg" width="1280" height="899"/><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<text class="h1" x="40" y="38">Ceiba — what was built, and what it stands on</text>
+<text class="sub" x="40" y="58">Inventory of agents, skills, tools, code and documents behind the literature-to-graph system · current state, December 2026</text>
+<rect class="built" x="40" y="76" width="16" height="11" rx="2"/><text class="el" x="62" y="85">built by you (with an agent, at your direction)</text>
+<rect class="adapt" x="291.09765625" y="76" width="16" height="11" rx="2"/><text class="el" x="313.09765625" y="85">leveraged, then changed by you</text>
+<rect class="lev" x="486.9609375" y="76" width="16" height="11" rx="2"/><text class="el" x="508.9609375" y="85">leveraged as-is (others' work)</text>
+<rect class="plan" x="671.06640625" y="76" width="16" height="11" rx="2"/><text class="el" x="693.06640625" y="85">designed, not yet built (backlog)</text>
+<line class="rule" x1="40" y1="100" x2="1240" y2="100"/>
+<rect class="cat" x="40" y="114" width="390" height="277" rx="9" style="stroke:var(--c-agent)"/>
+<rect x="40" y="114" width="6" height="277" rx="3" style="fill:var(--c-agent)"/>
+<text class="ct" x="56" y="134" style="fill:var(--c-agent)">AGENTS &amp; SUBAGENTS</text>
+<text class="cd" x="56" y="149">Who does the work · model pinned per role</text>
+<rect class="lev" x="50.0" y="160" width="370" height="50" rx="5"/>
+<text class="itm" x="59.0" y="175">pi</text>
+<text class="tag tl" x="412.0" y="174" text-anchor="end">LEVERAGED</text>
+<text class="id" x="59.0" y="189">coding-agent harness the whole system runs in</text>
+<text class="src" x="59.0" y="202">Earendil Works</text>
+<rect class="built" x="50.0" y="217" width="370" height="50" rx="5"/>
+<text class="itm" x="59.0" y="232">literature-search  (profile)</text>
+<text class="tag tb" x="412.0" y="231" text-anchor="end">BUILT BY YOU</text>
+<text class="id" x="59.0" y="246">subagent pinned to Opus 5.5 · xhigh</text>
+<text class="src" x="59.0" y="259">~/.pi/agent/agents/ · 15 Oct</text>
+<rect class="plan" x="50.0" y="274" width="370" height="50" rx="5"/>
+<text class="itm" x="59.0" y="289">ceiba-literature  (profile)</text>
+<text class="tag tp" x="412.0" y="288" text-anchor="end">PLANNED</text>
+<text class="id" x="59.0" y="303">Sonnet 5.5 · loads literature-search + extension</text>
+<text class="src" x="59.0" y="316">docs/design/agents.md</text>
+<rect class="plan" x="50.0" y="331" width="370" height="50" rx="5"/>
+<text class="it" x="59.0" y="346">Orchestrator</text>
+<text class="tag tp" x="412.0" y="345" text-anchor="end">PLANNED</text>
+<text class="id" x="59.0" y="360">main session · launches subagents · keeps logs</text>
+<text class="src" x="59.0" y="373">Sonnet 5.5 · medium</text>
+<rect class="cat" x="40" y="405" width="390" height="277" rx="9" style="stroke:var(--c-tool)"/>
+<rect x="40" y="405" width="6" height="277" rx="3" style="fill:var(--c-tool)"/>
+<text class="ct" x="56" y="425" style="fill:var(--c-tool)">TOOLS &amp; EXTENSIONS</text>
+<text class="cd" x="56" y="440">Plug-ins that give agents abilities</text>
+<rect class="lev" x="50.0" y="451" width="370" height="50" rx="5"/>
+<text class="itm" x="59.0" y="466">pi-subagents</text>
+<text class="tag tl" x="412.0" y="465" text-anchor="end">LEVERAGED</text>
+<text class="id" x="59.0" y="480">launch / run subagents &amp; workflows</text>
+<text class="src" x="59.0" y="493">Nico Bailon · npm, MIT</text>
+<rect class="lev" x="50.0" y="508" width="370" height="50" rx="5"/>
+<text class="itm" x="59.0" y="523">show-not-tell</text>
+<text class="tag tl" x="412.0" y="522" text-anchor="end">LEVERAGED</text>
+<text class="id" x="59.0" y="537">walkthrough pages · figkit diagram library</text>
+<text class="src" x="59.0" y="550">askprash · npm, MIT</text>
+<rect class="lev" x="50.0" y="565" width="370" height="50" rx="5"/>
+<text class="itm" x="59.0" y="580">mit-parley-pi-extension</text>
+<text class="tag tl" x="412.0" y="579" text-anchor="end">LEVERAGED</text>
+<text class="id" x="59.0" y="594">MIT model access (Claude via Bedrock)</text>
+<text class="src" x="59.0" y="607">MIT (prash) · npm</text>
+<rect class="lev" x="50.0" y="622" width="370" height="50" rx="5"/>
+<text class="itm" x="59.0" y="637">backlog.md</text>
+<text class="tag tl" x="412.0" y="636" text-anchor="end">LEVERAGED</text>
+<text class="id" x="59.0" y="651">task tracking for the build (prefix rama)</text>
+<text class="src" x="59.0" y="664">npm CLI · v1.53</text>
+<rect class="cat" x="445" y="114" width="390" height="562" rx="9" style="stroke:var(--c-skill)"/>
+<rect x="445" y="114" width="6" height="562" rx="3" style="fill:var(--c-skill)"/>
+<text class="ct" x="461" y="134" style="fill:var(--c-skill)">SKILLS</text>
+<text class="cd" x="461" y="149">Instruction files an agent loads on demand</text>
+<rect class="built" x="455.0" y="160" width="370" height="50" rx="5"/>
+<text class="itm" x="464.0" y="175">/literature-search</text>
+<text class="tag tb" x="817.0" y="174" text-anchor="end">BUILT BY YOU</text>
+<text class="id" x="464.0" y="189">journal + arXiv search, DOI rule, full-text check</text>
+<text class="src" x="464.0" y="202">+ 6 Python API scripts · 15 Oct</text>
+<rect class="built" x="455.0" y="217" width="370" height="50" rx="5"/>
+<text class="itm" x="464.0" y="232">/break-it-down</text>
+<text class="tag tb" x="817.0" y="231" text-anchor="end">BUILT BY YOU</text>
+<text class="id" x="464.0" y="246">plain-language briefings with full context</text>
+<text class="src" x="464.0" y="259">created from your feedback · 16 Oct</text>
+<rect class="adapt" x="455.0" y="274" width="370" height="50" rx="5"/>
+<text class="itm" x="464.0" y="289">/grill-me</text>
+<text class="tag ta" x="817.0" y="288" text-anchor="end">ADAPTED BY YOU</text>
+<text class="id" x="464.0" y="303">design interview · now calls literature-search</text>
+<text class="src" x="464.0" y="316">class skills (P. Prakash) ← M. Pocock</text>
+<rect class="adapt" x="455.0" y="331" width="370" height="50" rx="5"/>
+<text class="itm" x="464.0" y="346">/figure-styling</text>
+<text class="tag ta" x="817.0" y="345" text-anchor="end">ADAPTED BY YOU</text>
+<text class="id" x="464.0" y="360">Matplotlib style for papers &amp; slides · your edits</text>
+<text class="src" x="464.0" y="373">class skills (P. Prakash)</text>
+<rect class="lev" x="455.0" y="388" width="370" height="50" rx="5"/>
+<text class="itm" x="464.0" y="403">/grill-with-docs</text>
+<text class="tag tl" x="817.0" y="402" text-anchor="end">LEVERAGED</text>
+<text class="id" x="464.0" y="417">interview + glossary / decision records</text>
+<text class="src" x="464.0" y="430">class skills ← M. Pocock</text>
+<rect class="lev" x="455.0" y="445" width="370" height="50" rx="5"/>
+<text class="itm" x="464.0" y="460">/fight-me</text>
+<text class="tag tl" x="817.0" y="459" text-anchor="end">LEVERAGED</text>
+<text class="id" x="464.0" y="474">argue against a proposal</text>
+<text class="src" x="464.0" y="487">class skills (P. Prakash)</text>
+<rect class="lev" x="455.0" y="502" width="370" height="50" rx="5"/>
+<text class="itm" x="464.0" y="517">/tdd</text>
+<text class="tag tl" x="817.0" y="516" text-anchor="end">LEVERAGED</text>
+<text class="id" x="464.0" y="531">test-first scientific code</text>
+<text class="src" x="464.0" y="544">class skills ← M. Pocock</text>
+<rect class="lev" x="455.0" y="559" width="370" height="50" rx="5"/>
+<text class="itm" x="464.0" y="574">/walkthrough</text>
+<text class="tag tl" x="817.0" y="573" text-anchor="end">LEVERAGED</text>
+<text class="id" x="464.0" y="588">source-linked explanation pages</text>
+<text class="src" x="464.0" y="601">show-not-tell package</text>
+<rect class="lev" x="455.0" y="616" width="370" height="50" rx="5"/>
+<text class="itm" x="464.0" y="631">/pi-subagents · /council-mode</text>
+<text class="tag tl" x="817.0" y="630" text-anchor="end">LEVERAGED</text>
+<text class="id" x="464.0" y="645">delegation &amp; advisor council</text>
+<text class="src" x="464.0" y="658">pi-subagents package</text>
+<rect class="cat" x="850" y="114" width="390" height="277" rx="9" style="stroke:var(--c-code)"/>
+<rect x="850" y="114" width="6" height="277" rx="3" style="fill:var(--c-code)"/>
+<text class="ct" x="866" y="134" style="fill:var(--c-code)">CODE</text>
+<text class="cd" x="866" y="149">Scripts written for this project</text>
+<rect class="built" x="860.0" y="160" width="370" height="50" rx="5"/>
+<text class="itm" x="869.0" y="175">build8.py · build_evolution.py</text>
+<text class="tag tb" x="1222.0" y="174" text-anchor="end">BUILT BY YOU</text>
+<text class="id" x="869.0" y="189">overview, reference &amp; evolution figures</text>
+<text class="src" x="869.0" y="202">docs/img/</text>
+<rect class="built" x="860.0" y="217" width="370" height="50" rx="5"/>
+<text class="itm" x="869.0" y="232">check.js</text>
+<text class="tag tb" x="1222.0" y="231" text-anchor="end">BUILT BY YOU</text>
+<text class="id" x="869.0" y="246">layout check: overlaps, lines through text</text>
+<text class="src" x="869.0" y="259">runs in headless Chrome</text>
+<rect class="lev" x="860.0" y="274" width="370" height="50" rx="5"/>
+<text class="itm" x="869.0" y="289">daggp-epvr  (DAG-GP)</text>
+<text class="tag tl" x="1222.0" y="288" text-anchor="end">LEVERAGED</text>
+<text class="id" x="869.0" y="303">downstream model; holds the original graph</text>
+<text class="src" x="869.0" y="316">your earlier repo · Ayton et al. 2022</text>
+<rect class="plan" x="860.0" y="331" width="370" height="50" rx="5"/>
+<text class="itm" x="869.0" y="346">test bench · data prep · card</text>
+<text class="tag tp" x="1222.0" y="345" text-anchor="end">PLANNED</text>
+<text class="id" x="869.0" y="360">9 checks, storm table, cards (no LLM)</text>
+<text class="src" x="869.0" y="373">backlog RAMA-4 … RAMA-14</text>
+<rect class="cat" x="850" y="405" width="390" height="220" rx="9" style="stroke:var(--c-doc)"/>
+<rect x="850" y="405" width="6" height="220" rx="3" style="fill:var(--c-doc)"/>
+<text class="ct" x="866" y="425" style="fill:var(--c-doc)">DESIGN DOCUMENTS</text>
+<text class="cd" x="866" y="440">The plan, decisions and sources</text>
+<rect class="built" x="860.0" y="451" width="370" height="50" rx="5"/>
+<text class="it" x="869.0" y="466">README · CONTEXT · PROTOCOL</text>
+<text class="tag tb" x="1222.0" y="465" text-anchor="end">BUILT BY YOU</text>
+<text class="id" x="869.0" y="480">how to run · science · rules</text>
+<text class="src" x="869.0" y="493">templates, you fill in</text>
+<rect class="built" x="860.0" y="508" width="370" height="50" rx="5"/>
+<text class="itm" x="869.0" y="523">test-bench_reasoning.md</text>
+<text class="tag tb" x="1222.0" y="522" text-anchor="end">BUILT BY YOU</text>
+<text class="id" x="869.0" y="537">every decision A–F, with sources</text>
+<text class="src" x="869.0" y="550">30+ references with DOIs</text>
+<rect class="built" x="860.0" y="565" width="370" height="50" rx="5"/>
+<text class="itm" x="869.0" y="580">docs/design/  (4 files)</text>
+<text class="tag tb" x="1222.0" y="579" text-anchor="end">BUILT BY YOU</text>
+<text class="id" x="869.0" y="594">formats · agents · whole-graph · model</text>
+<text class="src" x="869.0" y="607">file formats &amp; numbers</text>
+<rect class="cat" x="850" y="639" width="390" height="220" rx="9" style="stroke:var(--c-data)"/>
+<rect x="850" y="639" width="6" height="220" rx="3" style="fill:var(--c-data)"/>
+<text class="ct" x="866" y="659" style="fill:var(--c-data)">DATA &amp; EXTERNAL SOURCES</text>
+<text class="cd" x="866" y="674">Used as-is; never edited</text>
+<rect class="lev" x="860.0" y="685" width="370" height="50" rx="5"/>
+<text class="it" x="869.0" y="700">ERA5 · GLORYS12</text>
+<text class="tag tl" x="1222.0" y="699" text-anchor="end">LEVERAGED</text>
+<text class="id" x="869.0" y="714">atmosphere (hourly) · ocean (daily)</text>
+<text class="src" x="869.0" y="727">Copernicus</text>
+<rect class="lev" x="860.0" y="742" width="370" height="50" rx="5"/>
+<text class="it" x="869.0" y="757">HURDAT2 · IBTrACS · ONI</text>
+<text class="tag tl" x="1222.0" y="756" text-anchor="end">LEVERAGED</text>
+<text class="id" x="869.0" y="771">tracks + intensity · ENSO phase</text>
+<text class="src" x="869.0" y="784">NOAA NHC · NCEI · CPC</text>
+<rect class="lev" x="860.0" y="799" width="370" height="50" rx="5"/>
+<text class="it" x="869.0" y="814">Gee &amp; Ravela 2026</text>
+<text class="tag tl" x="1222.0" y="813" text-anchor="end">LEVERAGED</text>
+<text class="id" x="869.0" y="828">intensity equation for the known-answer model</text>
+<text class="src" x="869.0" y="841">arXiv:2601.08116</text>
+<text class="src" x="40" y="885">Source of each label: skill repo history (16S893 skills, P. Prakash, adapted from M. Pocock), npm package metadata, file dates in ~/.pi/agent, and session logs.</text></svg>
