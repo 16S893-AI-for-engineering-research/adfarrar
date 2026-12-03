@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 760" width="1280" height="760" role="img" aria-labelledby="t d">
 <title id="t">How the Ceiba build evolved — 8 phases</title>
-<desc id="d">Animated sequence: the original satellite driver-attribution plan; the unverified-graph gap; the first six-step evidence-loop architecture; the simplified five-module pipeline; who writes what; the literature-argued test bench; final data, stage and script decisions; and the current published architecture.</desc>
+<desc id="d">Animated sequence of 8 phases: the original satellite driver-attribution plan; the unverified-graph gap; the first six-step evidence loop; the simplified five-module pipeline; who writes what; the literature-argued test bench; final data, stage and script decisions; and the current architecture. Click a dot to jump to a phase; use the button to pause or play.</desc>
 <style>
   :root{
     --bg:#ffffff; --ink:#1f2328; --muted:#57606a; --line:#8c959f; --rule:#d8dee4;
@@ -72,13 +72,18 @@
   .dot{fill:var(--rule)} .doton{fill:var(--key-s)}
   .lbl{font-size:12.5px;font-weight:700}
   .sm{font-size:11px;fill:var(--muted)}
+  .ctl{cursor:pointer}
+  .ctl:hover .dot{fill:var(--line)}
+  .btn{fill:var(--bg);stroke:var(--line);stroke-width:1.2}
+  .btni{fill:var(--ink)}
+  .hint{font-size:10px;fill:var(--muted)}
 </style>
 <defs>
   <marker id="ah"  viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah"  d="M0,0 L10,5 L0,10 z"/></marker>
   <marker id="aht" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path class="aht" d="M0,0 L10,5 L0,10 z"/></marker>
 </defs>
 <rect class="bg" width="1280" height="760"/>
-<g opacity="1"><animate attributeName="opacity" dur="48.0s" repeatCount="indefinite" keyTimes="0.0000;0.0167;0.1250;0.1417;0.9833;1.0000" values="1;1;1;0;0;1"/>
+<g class="phase" id="ph0" opacity="1"><animate class="auto" attributeName="opacity" dur="48.0s" repeatCount="indefinite" keyTimes="0.0000;0.0167;0.1250;0.1417;0.9833;1.0000" values="1;1;1;0;0;1"/>
 <text class="ph" x="40" y="40">PHASE 1 OF 8 · SEP 2026</text>
 <text class="pt" x="40" y="72">The original plan: satellite driver attribution</text>
 <text class="ps" x="40" y="96">Name which factor is driving a storm, using only what a satellite can see</text>
@@ -119,16 +124,16 @@
 <text class="nb" x="56" y="666">Starting point: the session handoff for the causal-graph attribution project.</text>
 <rect class="key" x="40" y="678" width="8" height="8" rx="2"/>
 <text class="nb" x="56" y="686">The graph feeding the model was assumed correct — it was never checked against the literature.</text>
-<circle class="doton" cx="1114" cy="36" r="5"/>
-<circle class="dot" cx="1132" cy="36" r="5"/>
-<circle class="dot" cx="1150" cy="36" r="5"/>
-<circle class="dot" cx="1168" cy="36" r="5"/>
-<circle class="dot" cx="1186" cy="36" r="5"/>
-<circle class="dot" cx="1204" cy="36" r="5"/>
-<circle class="dot" cx="1222" cy="36" r="5"/>
+<circle class="doton" cx="1086" cy="36" r="5"/>
+<circle class="dot" cx="1108" cy="36" r="5"/>
+<circle class="dot" cx="1130" cy="36" r="5"/>
+<circle class="dot" cx="1152" cy="36" r="5"/>
+<circle class="dot" cx="1174" cy="36" r="5"/>
+<circle class="dot" cx="1196" cy="36" r="5"/>
+<circle class="dot" cx="1218" cy="36" r="5"/>
 <circle class="dot" cx="1240" cy="36" r="5"/>
 </g>
-<g opacity="0"><animate attributeName="opacity" dur="48.0s" repeatCount="indefinite" keyTimes="0.0000;0.1250;0.1417;0.2500;0.2667;1.0000" values="0;0;1;1;0;0"/>
+<g class="phase" id="ph1" opacity="0"><animate class="auto" attributeName="opacity" dur="48.0s" repeatCount="indefinite" keyTimes="0.0000;0.1250;0.1417;0.2500;0.2667;1.0000" values="0;0;1;1;0;0"/>
 <text class="ph" x="40" y="40">PHASE 2 OF 8 · OCT 2026</text>
 <text class="pt" x="40" y="72">The gap: the graph itself was never verified</text>
 <text class="ps" x="40" y="96">Before attribution can mean anything, the arrows, delays and footprints need evidence</text>
@@ -160,16 +165,16 @@
 <text class="nb" x="56" y="666">The project splits: graph-building becomes its own system; attribution stays in the DAG-GP project.</text>
 <rect class="key" x="40" y="678" width="8" height="8" rx="2"/>
 <text class="nb" x="56" y="686">Decision: the graph comes from papers. Data only checks claims; it never proposes edges.</text>
-<circle class="dot" cx="1114" cy="36" r="5"/>
-<circle class="doton" cx="1132" cy="36" r="5"/>
-<circle class="dot" cx="1150" cy="36" r="5"/>
-<circle class="dot" cx="1168" cy="36" r="5"/>
-<circle class="dot" cx="1186" cy="36" r="5"/>
-<circle class="dot" cx="1204" cy="36" r="5"/>
-<circle class="dot" cx="1222" cy="36" r="5"/>
+<circle class="dot" cx="1086" cy="36" r="5"/>
+<circle class="doton" cx="1108" cy="36" r="5"/>
+<circle class="dot" cx="1130" cy="36" r="5"/>
+<circle class="dot" cx="1152" cy="36" r="5"/>
+<circle class="dot" cx="1174" cy="36" r="5"/>
+<circle class="dot" cx="1196" cy="36" r="5"/>
+<circle class="dot" cx="1218" cy="36" r="5"/>
 <circle class="dot" cx="1240" cy="36" r="5"/>
 </g>
-<g opacity="0"><animate attributeName="opacity" dur="48.0s" repeatCount="indefinite" keyTimes="0.0000;0.2500;0.2667;0.3750;0.3917;1.0000" values="0;0;1;1;0;0"/>
+<g class="phase" id="ph2" opacity="0"><animate class="auto" attributeName="opacity" dur="48.0s" repeatCount="indefinite" keyTimes="0.0000;0.2500;0.2667;0.3750;0.3917;1.0000" values="0;0;1;1;0;0"/>
 <text class="ph" x="40" y="40">PHASE 3 OF 8 · 22 OCT 2026</text>
 <text class="pt" x="40" y="72">First architecture: a six-step evidence loop</text>
 <text class="ps" x="40" y="96">Detailed draft for the pod clinic — roles, standing files, loop, test bench, downstream</text>
@@ -217,16 +222,16 @@
 <text class="nb" x="56" y="666">First full draft: six loop steps, four roles, six standing files, a T0–T4 test bench.</text>
 <rect class="key" x="40" y="678" width="8" height="8" rx="2"/>
 <text class="nb" x="56" y="686">Feedback: too much detail to follow — "I need to see it before I can dig into the details."</text>
-<circle class="dot" cx="1114" cy="36" r="5"/>
-<circle class="dot" cx="1132" cy="36" r="5"/>
-<circle class="doton" cx="1150" cy="36" r="5"/>
-<circle class="dot" cx="1168" cy="36" r="5"/>
-<circle class="dot" cx="1186" cy="36" r="5"/>
-<circle class="dot" cx="1204" cy="36" r="5"/>
-<circle class="dot" cx="1222" cy="36" r="5"/>
+<circle class="dot" cx="1086" cy="36" r="5"/>
+<circle class="dot" cx="1108" cy="36" r="5"/>
+<circle class="doton" cx="1130" cy="36" r="5"/>
+<circle class="dot" cx="1152" cy="36" r="5"/>
+<circle class="dot" cx="1174" cy="36" r="5"/>
+<circle class="dot" cx="1196" cy="36" r="5"/>
+<circle class="dot" cx="1218" cy="36" r="5"/>
 <circle class="dot" cx="1240" cy="36" r="5"/>
 </g>
-<g opacity="0"><animate attributeName="opacity" dur="48.0s" repeatCount="indefinite" keyTimes="0.0000;0.3750;0.3917;0.5000;0.5167;1.0000" values="0;0;1;1;0;0"/>
+<g class="phase" id="ph3" opacity="0"><animate class="auto" attributeName="opacity" dur="48.0s" repeatCount="indefinite" keyTimes="0.0000;0.3750;0.3917;0.5000;0.5167;1.0000" values="0;0;1;1;0;0"/>
 <text class="ph" x="40" y="40">PHASE 4 OF 8 · 4 NOV 2026</text>
 <text class="pt" x="40" y="72">Simplified: five modules joined by files</text>
 <text class="ps" x="40" y="96">Each module takes a file in and hands a file on</text>
@@ -327,16 +332,16 @@
 <text class="nb" x="56" y="594">Six loop steps → five modules; the queue becomes the entry point; ≥ 3 / ≥ 5 independent papers on each card.</text>
 <rect class="key" x="40" y="606" width="8" height="8" rx="2"/>
 <text class="nb" x="56" y="614">Added TRIED.md (append-only, no repeats) and benchmarks.yaml; downstream shrinks to one file: graph.yaml.</text>
-<circle class="dot" cx="1114" cy="36" r="5"/>
-<circle class="dot" cx="1132" cy="36" r="5"/>
-<circle class="dot" cx="1150" cy="36" r="5"/>
-<circle class="doton" cx="1168" cy="36" r="5"/>
-<circle class="dot" cx="1186" cy="36" r="5"/>
-<circle class="dot" cx="1204" cy="36" r="5"/>
-<circle class="dot" cx="1222" cy="36" r="5"/>
+<circle class="dot" cx="1086" cy="36" r="5"/>
+<circle class="dot" cx="1108" cy="36" r="5"/>
+<circle class="dot" cx="1130" cy="36" r="5"/>
+<circle class="doton" cx="1152" cy="36" r="5"/>
+<circle class="dot" cx="1174" cy="36" r="5"/>
+<circle class="dot" cx="1196" cy="36" r="5"/>
+<circle class="dot" cx="1218" cy="36" r="5"/>
 <circle class="dot" cx="1240" cy="36" r="5"/>
 </g>
-<g opacity="0"><animate attributeName="opacity" dur="48.0s" repeatCount="indefinite" keyTimes="0.0000;0.5000;0.5167;0.6250;0.6417;1.0000" values="0;0;1;1;0;0"/>
+<g class="phase" id="ph4" opacity="0"><animate class="auto" attributeName="opacity" dur="48.0s" repeatCount="indefinite" keyTimes="0.0000;0.5000;0.5167;0.6250;0.6417;1.0000" values="0;0;1;1;0;0"/>
 <text class="ph" x="40" y="40">PHASE 5 OF 8 · 10 NOV – 1 DEC 2026</text>
 <text class="pt" x="40" y="72">Who writes what</text>
 <text class="ps" x="40" y="96">Every box names its writer; human-only files are yours alone</text>
@@ -447,16 +452,16 @@
 <text class="nb" x="56" y="614">Added INBOX.md for proposed nodes; access and quick-reference tables; files tagged with the steps that use them.</text>
 <rect class="key" x="40" y="626" width="8" height="8" rx="2"/>
 <text class="nb" x="56" y="634">Cumulative tiers decided: supported → tested → established. Equations enter as claims.</text>
-<circle class="dot" cx="1114" cy="36" r="5"/>
-<circle class="dot" cx="1132" cy="36" r="5"/>
-<circle class="dot" cx="1150" cy="36" r="5"/>
-<circle class="dot" cx="1168" cy="36" r="5"/>
-<circle class="doton" cx="1186" cy="36" r="5"/>
-<circle class="dot" cx="1204" cy="36" r="5"/>
-<circle class="dot" cx="1222" cy="36" r="5"/>
+<circle class="dot" cx="1086" cy="36" r="5"/>
+<circle class="dot" cx="1108" cy="36" r="5"/>
+<circle class="dot" cx="1130" cy="36" r="5"/>
+<circle class="dot" cx="1152" cy="36" r="5"/>
+<circle class="doton" cx="1174" cy="36" r="5"/>
+<circle class="dot" cx="1196" cy="36" r="5"/>
+<circle class="dot" cx="1218" cy="36" r="5"/>
 <circle class="dot" cx="1240" cy="36" r="5"/>
 </g>
-<g opacity="0"><animate attributeName="opacity" dur="48.0s" repeatCount="indefinite" keyTimes="0.0000;0.6250;0.6417;0.7500;0.7667;1.0000" values="0;0;1;1;0;0"/>
+<g class="phase" id="ph5" opacity="0"><animate class="auto" attributeName="opacity" dur="48.0s" repeatCount="indefinite" keyTimes="0.0000;0.6250;0.6417;0.7500;0.7667;1.0000" values="0;0;1;1;0;0"/>
 <text class="ph" x="40" y="40">PHASE 6 OF 8 · NOV – DEC 2026</text>
 <text class="pt" x="40" y="72">The test bench, argued from the literature</text>
 <text class="ps" x="40" y="96">A grill session with cited sources settled what each check must show</text>
@@ -562,16 +567,16 @@
 <text class="nb" x="56" y="614">ENSO handled as a regime; known shared drivers controlled; you see every pass and fail and decide.</text>
 <rect class="key" x="40" y="626" width="8" height="8" rx="2"/>
 <text class="nb" x="56" y="634">Storm data enters as a prepared table, built once — no data search per claim. Synthetic system moves inside calibration.</text>
-<circle class="dot" cx="1114" cy="36" r="5"/>
-<circle class="dot" cx="1132" cy="36" r="5"/>
-<circle class="dot" cx="1150" cy="36" r="5"/>
-<circle class="dot" cx="1168" cy="36" r="5"/>
-<circle class="dot" cx="1186" cy="36" r="5"/>
-<circle class="doton" cx="1204" cy="36" r="5"/>
-<circle class="dot" cx="1222" cy="36" r="5"/>
+<circle class="dot" cx="1086" cy="36" r="5"/>
+<circle class="dot" cx="1108" cy="36" r="5"/>
+<circle class="dot" cx="1130" cy="36" r="5"/>
+<circle class="dot" cx="1152" cy="36" r="5"/>
+<circle class="dot" cx="1174" cy="36" r="5"/>
+<circle class="doton" cx="1196" cy="36" r="5"/>
+<circle class="dot" cx="1218" cy="36" r="5"/>
 <circle class="dot" cx="1240" cy="36" r="5"/>
 </g>
-<g opacity="0"><animate attributeName="opacity" dur="48.0s" repeatCount="indefinite" keyTimes="0.0000;0.7500;0.7667;0.8750;0.8917;1.0000" values="0;0;1;1;0;0"/>
+<g class="phase" id="ph6" opacity="0"><animate class="auto" attributeName="opacity" dur="48.0s" repeatCount="indefinite" keyTimes="0.0000;0.7500;0.7667;0.8750;0.8917;1.0000" values="0;0;1;1;0;0"/>
 <text class="ph" x="40" y="40">PHASE 7 OF 8 · DEC 2026</text>
 <text class="pt" x="40" y="72">Final decisions: data, stages and a script test bench</text>
 <text class="ps" x="40" y="96">Storm stages and data sources settled with corroborated definitions</text>
@@ -676,23 +681,23 @@
 <text class="nb" x="56" y="614">Stages: formation (main interest, from −120 h) · early development · RI (30 kt / 24 h, 7 sources) · neither.</text>
 <rect class="key" x="40" y="626" width="8" height="8" rx="2"/>
 <text class="nb" x="56" y="634">Nodes: u10, v10 dropped; Wind10 → near_storm_wind; intensity from best track; ocean from GLORYS12.</text>
-<circle class="dot" cx="1114" cy="36" r="5"/>
-<circle class="dot" cx="1132" cy="36" r="5"/>
-<circle class="dot" cx="1150" cy="36" r="5"/>
-<circle class="dot" cx="1168" cy="36" r="5"/>
-<circle class="dot" cx="1186" cy="36" r="5"/>
-<circle class="dot" cx="1204" cy="36" r="5"/>
-<circle class="doton" cx="1222" cy="36" r="5"/>
+<circle class="dot" cx="1086" cy="36" r="5"/>
+<circle class="dot" cx="1108" cy="36" r="5"/>
+<circle class="dot" cx="1130" cy="36" r="5"/>
+<circle class="dot" cx="1152" cy="36" r="5"/>
+<circle class="dot" cx="1174" cy="36" r="5"/>
+<circle class="dot" cx="1196" cy="36" r="5"/>
+<circle class="doton" cx="1218" cy="36" r="5"/>
 <circle class="dot" cx="1240" cy="36" r="5"/>
 </g>
-<g opacity="0"><animate attributeName="opacity" dur="48.0s" repeatCount="indefinite" keyTimes="0.0000;0.8750;0.8917;1.0000;1.0000;1.0000" values="0;0;1;1;0;0"/>
+<g class="phase" id="ph7" opacity="0"><animate class="auto" attributeName="opacity" dur="48.0s" repeatCount="indefinite" keyTimes="0.0000;0.8750;0.8917;1.0000;1.0000;1.0000" values="0;0;1;1;0;0"/>
 <text class="ph" x="40" y="40">PHASE 8 OF 8 · DEC 2026</text>
 <text class="pt" x="40" y="72">Ceiba — the current architecture</text>
 <text class="ps" x="40" y="96">Agentic Literature-to-Graph Experiments for Storm Formation and Intensification</text>
 <line class="rule" x1="40" y1="112" x2="1240" y2="112"/>
-<g transform="translate(301.5,120) scale(0.5290)">
+<g transform="translate(107.2,120) scale(0.8325)">
 
-<rect class="bg" width="1280" height="1191"/>
+<rect class="bg" width="1280" height="764"/>
 <text class="h1" x="40" y="38">Building the causal graph from the literature — overview</text>
 <rect class="key" x="40" y="56" width="14" height="10" rx="2"/><text class="el" x="60" y="65">files human director writes</text>
 <rect class="think" x="199" y="56" width="14" height="10" rx="2"/><text class="el" x="219" y="65">agent (LLM)</text>
@@ -874,149 +879,47 @@
 <text class="el" x="1147" y="572" text-anchor="end">writes to script once decided</text>
 <path class="edge" d="M1070,691 H1012"/>
 <text class="it" x="40" y="742">Agents never supply an edge, lag, footprint, threshold, or causal conclusion. They may propose a new node, with a source, to INBOX.md — never remove one.</text>
-<line class="rule" x1="40" y1="760" x2="1240" y2="760"/>
-<text class="h2" x="40" y="778">⑤ ACCESS</text>
-<rect class="wr" x="880" y="769" width="14" height="10" rx="2"/><text class="el" x="900" y="778">can change it</text>
-<rect class="rd" x="1000" y="769" width="14" height="10" rx="2"/><text class="el" x="1020" y="778">reads only</text>
-<text class="el" x="1100" y="778">— no access</text>
-<text class="btm mono" x="296.5" y="800" text-anchor="middle" style="font-size:10.5px">STATUS.md</text>
-<text class="btm mono" x="421.5" y="800" text-anchor="middle" style="font-size:10.5px">INBOX.md</text>
-<text class="btm mono" x="546.5" y="800" text-anchor="middle" style="font-size:10.5px">benchmarks.yaml</text>
-<text class="btm mono" x="671.5" y="800" text-anchor="middle" style="font-size:10.5px">TRIED.md</text>
-<text class="btm mono" x="796.5" y="800" text-anchor="middle" style="font-size:10.5px">LOG.md</text>
-<text class="btm mono" x="921.5" y="800" text-anchor="middle" style="font-size:10.5px">CONTEXT.md</text>
-<text class="btm mono" x="1046.5" y="800" text-anchor="middle" style="font-size:10.5px">PROTOCOL.md</text>
-<text class="btm mono" x="1171.5" y="800" text-anchor="middle" style="font-size:10.5px">decisions/</text>
-<rect class="key" x="40" y="818" width="14" height="10" rx="2"/><text class="btm" x="62" y="827">You</text><text class="bm" x="168" y="827">person</text>
-<rect class="rd" x="236.0" y="811" width="121" height="24" rx="4"/>
-<text class="rt" x="296.5" y="827" text-anchor="middle">reads</text>
-<rect class="wr" x="361.0" y="811" width="121" height="24" rx="4"/>
-<text class="wt" x="421.5" y="827" text-anchor="middle">moves accepted</text>
-<rect class="wr" x="486.0" y="811" width="121" height="24" rx="4"/>
-<text class="wt" x="546.5" y="827" text-anchor="middle">approves</text>
-<rect class="rd" x="611.0" y="811" width="121" height="24" rx="4"/>
-<text class="rt" x="671.5" y="827" text-anchor="middle">reads</text>
-<rect class="rd" x="736.0" y="811" width="121" height="24" rx="4"/>
-<text class="rt" x="796.5" y="827" text-anchor="middle">reads</text>
-<rect class="wr" x="861.0" y="811" width="121" height="24" rx="4"/>
-<text class="wt" x="921.5" y="827" text-anchor="middle">writes</text>
-<rect class="wr" x="986.0" y="811" width="121" height="24" rx="4"/>
-<text class="wt" x="1046.5" y="827" text-anchor="middle">writes</text>
-<rect class="wr" x="1111.0" y="811" width="121" height="24" rx="4"/>
-<text class="wt" x="1171.5" y="827" text-anchor="middle">writes</text>
-<rect class="think" x="40" y="844" width="14" height="10" rx="2"/><text class="btm" x="62" y="853">Orchestrator</text><text class="bm" x="168" y="853">main agent</text>
-<rect class="wr" x="236.0" y="837" width="121" height="24" rx="4"/>
-<text class="wt" x="296.5" y="853" text-anchor="middle">writes</text>
-<rect class="rd" x="361.0" y="837" width="121" height="24" rx="4"/>
-<text class="rt" x="421.5" y="853" text-anchor="middle">reads</text>
-<rect class="rd" x="486.0" y="837" width="121" height="24" rx="4"/>
-<text class="rt" x="546.5" y="853" text-anchor="middle">reads</text>
-<rect class="wr" x="611.0" y="837" width="121" height="24" rx="4"/>
-<text class="wt" x="671.5" y="853" text-anchor="middle">appends</text>
-<rect class="wr" x="736.0" y="837" width="121" height="24" rx="4"/>
-<text class="wt" x="796.5" y="853" text-anchor="middle">appends</text>
-<rect class="rd" x="861.0" y="837" width="121" height="24" rx="4"/>
-<text class="rt" x="921.5" y="853" text-anchor="middle">reads</text>
-<rect class="rd" x="986.0" y="837" width="121" height="24" rx="4"/>
-<text class="rt" x="1046.5" y="853" text-anchor="middle">reads</text>
-<rect class="rd" x="1111.0" y="837" width="121" height="24" rx="4"/>
-<text class="rt" x="1171.5" y="853" text-anchor="middle">reads</text>
-<rect class="think" x="40" y="870" width="14" height="10" rx="2"/><text class="btm" x="62" y="879">Literature agent</text><text class="bm" x="168" y="879">subagent</text>
-<rect class="rd" x="236.0" y="863" width="121" height="24" rx="4"/>
-<text class="nt" x="296.5" y="879" text-anchor="middle">—</text>
-<rect class="wr" x="361.0" y="863" width="121" height="24" rx="4"/>
-<text class="wt" x="421.5" y="879" text-anchor="middle">appends</text>
-<rect class="wr" x="486.0" y="863" width="121" height="24" rx="4"/>
-<text class="wt" x="546.5" y="879" text-anchor="middle">adds candidates</text>
-<rect class="rd" x="611.0" y="863" width="121" height="24" rx="4"/>
-<text class="nt" x="671.5" y="879" text-anchor="middle">—</text>
-<rect class="rd" x="736.0" y="863" width="121" height="24" rx="4"/>
-<text class="nt" x="796.5" y="879" text-anchor="middle">—</text>
-<rect class="rd" x="861.0" y="863" width="121" height="24" rx="4"/>
-<text class="rt" x="921.5" y="879" text-anchor="middle">reads</text>
-<rect class="rd" x="986.0" y="863" width="121" height="24" rx="4"/>
-<text class="rt" x="1046.5" y="879" text-anchor="middle">reads</text>
-<rect class="rd" x="1111.0" y="863" width="121" height="24" rx="4"/>
-<text class="nt" x="1171.5" y="879" text-anchor="middle">—</text>
-<rect class="code" x="40" y="896" width="14" height="10" rx="2"/><text class="btm" x="62" y="905">Test script</text><text class="bm" x="168" y="905">script</text>
-<rect class="rd" x="236.0" y="889" width="121" height="24" rx="4"/>
-<text class="nt" x="296.5" y="905" text-anchor="middle">—</text>
-<rect class="rd" x="361.0" y="889" width="121" height="24" rx="4"/>
-<text class="nt" x="421.5" y="905" text-anchor="middle">—</text>
-<rect class="rd" x="486.0" y="889" width="121" height="24" rx="4"/>
-<text class="rt" x="546.5" y="905" text-anchor="middle">"in use" only</text>
-<rect class="rd" x="611.0" y="889" width="121" height="24" rx="4"/>
-<text class="nt" x="671.5" y="905" text-anchor="middle">—</text>
-<rect class="rd" x="736.0" y="889" width="121" height="24" rx="4"/>
-<text class="nt" x="796.5" y="905" text-anchor="middle">—</text>
-<rect class="rd" x="861.0" y="889" width="121" height="24" rx="4"/>
-<text class="rt" x="921.5" y="905" text-anchor="middle">reads regimes</text>
-<rect class="rd" x="986.0" y="889" width="121" height="24" rx="4"/>
-<text class="rt" x="1046.5" y="905" text-anchor="middle">reads</text>
-<rect class="rd" x="1111.0" y="889" width="121" height="24" rx="4"/>
-<text class="nt" x="1171.5" y="905" text-anchor="middle">—</text>
-<text class="it" x="40" y="928">Only you write CONTEXT.md, PROTOCOL.md and decisions/. The test script never reads TRIED.md, STATUS.md, decisions/, predictions/ or the papers.</text>
-<text class="it" x="40" y="942">Proposed access, not yet confirmed — once you agree, it goes into PROTOCOL.md as the agents' rules.</text>
-<line class="rule" x1="40" y1="958" x2="1240" y2="958"/>
-<text class="h2" x="40" y="976">⑥ QUICK REFERENCE</text>
-<text class="badge" x="62" y="998">FILE</text>
-<text class="badge" x="190" y="998">WRITTEN BY</text>
-<line class="rule" x1="40" y1="1003" x2="610" y2="1003"/>
-<rect class="doc" x="40" y="1008" width="12" height="9" rx="2"/>
-<text class="btm mono" x="62" y="1016" style="font-size:10.5px">STATUS.md</text>
-<text class="bd" x="190" y="1016">Orchestrator</text>
-<rect class="doc" x="40" y="1025" width="12" height="9" rx="2"/>
-<text class="btm mono" x="62" y="1033" style="font-size:10.5px">queue.yaml</text>
-<text class="bd" x="190" y="1033">Orchestrator adds items · you set the order</text>
-<rect class="doc" x="40" y="1042" width="12" height="9" rx="2"/>
-<text class="btm mono" x="62" y="1050" style="font-size:10.5px">INBOX.md</text>
-<text class="bd" x="190" y="1050">Literature agent (appends)</text>
-<rect class="doc" x="40" y="1059" width="12" height="9" rx="2"/>
-<text class="btm mono" x="62" y="1067" style="font-size:10.5px">benchmarks.yaml</text>
-<text class="bd" x="190" y="1067">Literature agent adds candidates · you approve</text>
-<rect class="doc" x="40" y="1076" width="12" height="9" rx="2"/>
-<text class="btm mono" x="62" y="1084" style="font-size:10.5px">TRIED.md</text>
-<text class="bd" x="190" y="1084">Orchestrator (appends)</text>
-<rect class="doc" x="40" y="1093" width="12" height="9" rx="2"/>
-<text class="btm mono" x="62" y="1101" style="font-size:10.5px">LOG.md</text>
-<text class="bd" x="190" y="1101">Orchestrator (appends)</text>
-<rect class="key" x="40" y="1110" width="12" height="9" rx="2"/>
-<text class="btm mono" x="62" y="1118" style="font-size:10.5px">CONTEXT.md</text>
-<text class="bd" x="190" y="1118">You</text>
-<rect class="key" x="40" y="1127" width="12" height="9" rx="2"/>
-<text class="btm mono" x="62" y="1135" style="font-size:10.5px">PROTOCOL.md</text>
-<text class="bd" x="190" y="1135">You</text>
-<rect class="key" x="40" y="1144" width="12" height="9" rx="2"/>
-<text class="btm mono" x="62" y="1152" style="font-size:10.5px">decisions/</text>
-<text class="bd" x="190" y="1152">You · INDEX.md rebuilt by script</text>
-<text class="badge" x="650" y="998">STEP</text>
-<text class="badge" x="772" y="998">DONE BY</text>
-<text class="badge" x="940" y="998">WRITES</text>
-<line class="rule" x1="650" y1="1003" x2="1240" y2="1003"/>
-<text class="btm" x="650" y="1016">1  Extract</text>
-<text class="bd" x="772" y="1016">Literature subagent</text>
-<text class="io" x="940" y="1016">claims.yaml · INBOX.md · benchmarks.yaml</text>
-<text class="btm" x="650" y="1033">2  Plan the test</text>
-<text class="bd" x="772" y="1033">Script (no LLM)</text>
-<text class="io" x="940" y="1033">test_request.yaml</text>
-<text class="btm" x="650" y="1050">3  Test bench</text>
-<text class="bd" x="772" y="1050">Script (no LLM)</text>
-<text class="io" x="940" y="1050">result.json</text>
-<text class="btm" x="650" y="1067">4  Card</text>
-<text class="bd" x="772" y="1067">Script (no LLM)</text>
-<text class="io" x="940" y="1067">card.md</text>
-<text class="btm" x="650" y="1084">5  You decide</text>
-<text class="bd" x="772" y="1084">You</text>
-<text class="io" x="940" y="1084">decisions/E-xx.md</text>
-<text class="it" x="650" y="1109">The orchestrator (main agent) is not a step — it launches the subagents and keeps the files above.</text>
 </g>
-<circle class="dot" cx="1114" cy="36" r="5"/>
-<circle class="dot" cx="1132" cy="36" r="5"/>
-<circle class="dot" cx="1150" cy="36" r="5"/>
-<circle class="dot" cx="1168" cy="36" r="5"/>
-<circle class="dot" cx="1186" cy="36" r="5"/>
-<circle class="dot" cx="1204" cy="36" r="5"/>
-<circle class="dot" cx="1222" cy="36" r="5"/>
+<circle class="dot" cx="1086" cy="36" r="5"/>
+<circle class="dot" cx="1108" cy="36" r="5"/>
+<circle class="dot" cx="1130" cy="36" r="5"/>
+<circle class="dot" cx="1152" cy="36" r="5"/>
+<circle class="dot" cx="1174" cy="36" r="5"/>
+<circle class="dot" cx="1196" cy="36" r="5"/>
+<circle class="dot" cx="1218" cy="36" r="5"/>
 <circle class="doton" cx="1240" cy="36" r="5"/>
 </g>
+<g id="ctl" style="display:none">
+<g class="ctl" data-k="0"><title>Phase 1</title><circle cx="1086" cy="36" r="11" fill="transparent"/><circle class="dot" id="d0" cx="1086" cy="36" r="5"/></g>
+<g class="ctl" data-k="1"><title>Phase 2</title><circle cx="1108" cy="36" r="11" fill="transparent"/><circle class="dot" id="d1" cx="1108" cy="36" r="5"/></g>
+<g class="ctl" data-k="2"><title>Phase 3</title><circle cx="1130" cy="36" r="11" fill="transparent"/><circle class="dot" id="d2" cx="1130" cy="36" r="5"/></g>
+<g class="ctl" data-k="3"><title>Phase 4</title><circle cx="1152" cy="36" r="11" fill="transparent"/><circle class="dot" id="d3" cx="1152" cy="36" r="5"/></g>
+<g class="ctl" data-k="4"><title>Phase 5</title><circle cx="1174" cy="36" r="11" fill="transparent"/><circle class="dot" id="d4" cx="1174" cy="36" r="5"/></g>
+<g class="ctl" data-k="5"><title>Phase 6</title><circle cx="1196" cy="36" r="11" fill="transparent"/><circle class="dot" id="d5" cx="1196" cy="36" r="5"/></g>
+<g class="ctl" data-k="6"><title>Phase 7</title><circle cx="1218" cy="36" r="11" fill="transparent"/><circle class="dot" id="d6" cx="1218" cy="36" r="5"/></g>
+<g class="ctl" data-k="7"><title>Phase 8</title><circle cx="1240" cy="36" r="11" fill="transparent"/><circle class="dot" id="d7" cx="1240" cy="36" r="5"/></g>
+<g class="ctl" id="pp"><title>Pause / play</title><rect class="btn" x="1041" y="25" width="22" height="22" rx="5"/><g id="ipause"><rect class="btni" x="1047" y="30" width="3.5" height="12"/><rect class="btni" x="1053.5" y="30" width="3.5" height="12"/></g><path id="iplay" class="btni" d="M1048,30 L1058,36 L1048,42 Z" style="display:none"/></g>
+<text class="hint" x="1246" y="58" text-anchor="end">click a dot to jump · button to pause</text>
+</g>
+<script><![CDATA[
+(function(){
+  var N=8, HOLD=6000, FADE=800;
+  var ph=[], i, cur=0, paused=false, timer=null;
+  for(i=0;i<N;i++){ var g=document.getElementById('ph'+i); ph.push(g);
+    var a=g.querySelector('animate.auto'); if(a) a.parentNode.removeChild(a);
+    var dots=g.querySelectorAll('circle.dot,circle.doton'); for(var k=0;k<dots.length;k++) dots[k].style.display='none';
+    g.style.transition='opacity '+FADE+'ms'; g.setAttribute('opacity','1'); g.style.opacity=(i===0?1:0); }
+  document.getElementById('ctl').style.display='inline';
+  function show(n){ cur=(n+N)%N; for(var k=0;k<N;k++){ ph[k].style.opacity=(k===cur?1:0);
+      ph[k].style.pointerEvents=(k===cur?'auto':'none');
+      document.getElementById('d'+k).setAttribute('class', k===cur?'doton':'dot'); } }
+  function schedule(){ clearTimeout(timer); if(!paused) timer=setTimeout(function(){ show(cur+1); schedule(); }, HOLD); }
+  var c=document.querySelectorAll('#ctl .ctl[data-k]');
+  for(var k=0;k<c.length;k++){ c[k].addEventListener('click', function(e){ show(+this.getAttribute('data-k')); schedule(); }); }
+  document.getElementById('pp').addEventListener('click', function(){ paused=!paused;
+      document.getElementById('ipause').style.display=paused?'none':'inline';
+      document.getElementById('iplay').style.display=paused?'inline':'none'; schedule(); });
+  show(0); schedule();
+})();
+]]></script>
 </svg>

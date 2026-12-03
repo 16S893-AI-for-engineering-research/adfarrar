@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 1191" width="1280" height="1191" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 764" width="1280" height="764" role="img" aria-labelledby="t d">
 <title id="t">Building the causal graph from the literature — overview</title>
 <desc id="d">Roles: the human director, a main agent (orchestrator), one subagent (literature) and the scripts. Pipeline: a queue that re-checks current edges first; step 1 a literature subagent runs a corroboration search and extracts proposed edges; step 2 a script plans the test, counts storms per regime and writes the expected result first; step 3 a script runs nine fixed checks blind to papers and predictions; step 4 a script builds one card per edge with a recommendation; step 5 the human decides. Storm data (ERA5, GLORYS12, HURDAT2) starts 120 h before genesis. Verdicts are per storm stage and ENSO phase. Signed decisions are written to graph.yaml, read by the DAG-GP model.</desc>
 
@@ -69,7 +69,7 @@
   <marker id="aht" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path class="aht" d="M0,0 L10,5 L0,10 z"/></marker>
 </defs>
 
-<rect class="bg" width="1280" height="1191"/>
+<rect class="bg" width="1280" height="764"/>
 <text class="h1" x="40" y="38">Building the causal graph from the literature — overview</text>
 <rect class="key" x="40" y="56" width="14" height="10" rx="2"/><text class="el" x="60" y="65">files human director writes</text>
 <rect class="think" x="199" y="56" width="14" height="10" rx="2"/><text class="el" x="219" y="65">agent (LLM)</text>
@@ -251,139 +251,4 @@
 <text class="el" x="1147" y="572" text-anchor="end">writes to script once decided</text>
 <path class="edge" d="M1070,691 H1012"/>
 <text class="it" x="40" y="742">Agents never supply an edge, lag, footprint, threshold, or causal conclusion. They may propose a new node, with a source, to INBOX.md — never remove one.</text>
-<line class="rule" x1="40" y1="760" x2="1240" y2="760"/>
-<text class="h2" x="40" y="778">⑤ ACCESS</text>
-<rect class="wr" x="880" y="769" width="14" height="10" rx="2"/><text class="el" x="900" y="778">can change it</text>
-<rect class="rd" x="1000" y="769" width="14" height="10" rx="2"/><text class="el" x="1020" y="778">reads only</text>
-<text class="el" x="1100" y="778">— no access</text>
-<text class="btm mono" x="296.5" y="800" text-anchor="middle" style="font-size:10.5px">STATUS.md</text>
-<text class="btm mono" x="421.5" y="800" text-anchor="middle" style="font-size:10.5px">INBOX.md</text>
-<text class="btm mono" x="546.5" y="800" text-anchor="middle" style="font-size:10.5px">benchmarks.yaml</text>
-<text class="btm mono" x="671.5" y="800" text-anchor="middle" style="font-size:10.5px">TRIED.md</text>
-<text class="btm mono" x="796.5" y="800" text-anchor="middle" style="font-size:10.5px">LOG.md</text>
-<text class="btm mono" x="921.5" y="800" text-anchor="middle" style="font-size:10.5px">CONTEXT.md</text>
-<text class="btm mono" x="1046.5" y="800" text-anchor="middle" style="font-size:10.5px">PROTOCOL.md</text>
-<text class="btm mono" x="1171.5" y="800" text-anchor="middle" style="font-size:10.5px">decisions/</text>
-<rect class="key" x="40" y="818" width="14" height="10" rx="2"/><text class="btm" x="62" y="827">You</text><text class="bm" x="168" y="827">person</text>
-<rect class="rd" x="236.0" y="811" width="121" height="24" rx="4"/>
-<text class="rt" x="296.5" y="827" text-anchor="middle">reads</text>
-<rect class="wr" x="361.0" y="811" width="121" height="24" rx="4"/>
-<text class="wt" x="421.5" y="827" text-anchor="middle">moves accepted</text>
-<rect class="wr" x="486.0" y="811" width="121" height="24" rx="4"/>
-<text class="wt" x="546.5" y="827" text-anchor="middle">approves</text>
-<rect class="rd" x="611.0" y="811" width="121" height="24" rx="4"/>
-<text class="rt" x="671.5" y="827" text-anchor="middle">reads</text>
-<rect class="rd" x="736.0" y="811" width="121" height="24" rx="4"/>
-<text class="rt" x="796.5" y="827" text-anchor="middle">reads</text>
-<rect class="wr" x="861.0" y="811" width="121" height="24" rx="4"/>
-<text class="wt" x="921.5" y="827" text-anchor="middle">writes</text>
-<rect class="wr" x="986.0" y="811" width="121" height="24" rx="4"/>
-<text class="wt" x="1046.5" y="827" text-anchor="middle">writes</text>
-<rect class="wr" x="1111.0" y="811" width="121" height="24" rx="4"/>
-<text class="wt" x="1171.5" y="827" text-anchor="middle">writes</text>
-<rect class="think" x="40" y="844" width="14" height="10" rx="2"/><text class="btm" x="62" y="853">Orchestrator</text><text class="bm" x="168" y="853">main agent</text>
-<rect class="wr" x="236.0" y="837" width="121" height="24" rx="4"/>
-<text class="wt" x="296.5" y="853" text-anchor="middle">writes</text>
-<rect class="rd" x="361.0" y="837" width="121" height="24" rx="4"/>
-<text class="rt" x="421.5" y="853" text-anchor="middle">reads</text>
-<rect class="rd" x="486.0" y="837" width="121" height="24" rx="4"/>
-<text class="rt" x="546.5" y="853" text-anchor="middle">reads</text>
-<rect class="wr" x="611.0" y="837" width="121" height="24" rx="4"/>
-<text class="wt" x="671.5" y="853" text-anchor="middle">appends</text>
-<rect class="wr" x="736.0" y="837" width="121" height="24" rx="4"/>
-<text class="wt" x="796.5" y="853" text-anchor="middle">appends</text>
-<rect class="rd" x="861.0" y="837" width="121" height="24" rx="4"/>
-<text class="rt" x="921.5" y="853" text-anchor="middle">reads</text>
-<rect class="rd" x="986.0" y="837" width="121" height="24" rx="4"/>
-<text class="rt" x="1046.5" y="853" text-anchor="middle">reads</text>
-<rect class="rd" x="1111.0" y="837" width="121" height="24" rx="4"/>
-<text class="rt" x="1171.5" y="853" text-anchor="middle">reads</text>
-<rect class="think" x="40" y="870" width="14" height="10" rx="2"/><text class="btm" x="62" y="879">Literature agent</text><text class="bm" x="168" y="879">subagent</text>
-<rect class="rd" x="236.0" y="863" width="121" height="24" rx="4"/>
-<text class="nt" x="296.5" y="879" text-anchor="middle">—</text>
-<rect class="wr" x="361.0" y="863" width="121" height="24" rx="4"/>
-<text class="wt" x="421.5" y="879" text-anchor="middle">appends</text>
-<rect class="wr" x="486.0" y="863" width="121" height="24" rx="4"/>
-<text class="wt" x="546.5" y="879" text-anchor="middle">adds candidates</text>
-<rect class="rd" x="611.0" y="863" width="121" height="24" rx="4"/>
-<text class="nt" x="671.5" y="879" text-anchor="middle">—</text>
-<rect class="rd" x="736.0" y="863" width="121" height="24" rx="4"/>
-<text class="nt" x="796.5" y="879" text-anchor="middle">—</text>
-<rect class="rd" x="861.0" y="863" width="121" height="24" rx="4"/>
-<text class="rt" x="921.5" y="879" text-anchor="middle">reads</text>
-<rect class="rd" x="986.0" y="863" width="121" height="24" rx="4"/>
-<text class="rt" x="1046.5" y="879" text-anchor="middle">reads</text>
-<rect class="rd" x="1111.0" y="863" width="121" height="24" rx="4"/>
-<text class="nt" x="1171.5" y="879" text-anchor="middle">—</text>
-<rect class="code" x="40" y="896" width="14" height="10" rx="2"/><text class="btm" x="62" y="905">Test script</text><text class="bm" x="168" y="905">script</text>
-<rect class="rd" x="236.0" y="889" width="121" height="24" rx="4"/>
-<text class="nt" x="296.5" y="905" text-anchor="middle">—</text>
-<rect class="rd" x="361.0" y="889" width="121" height="24" rx="4"/>
-<text class="nt" x="421.5" y="905" text-anchor="middle">—</text>
-<rect class="rd" x="486.0" y="889" width="121" height="24" rx="4"/>
-<text class="rt" x="546.5" y="905" text-anchor="middle">"in use" only</text>
-<rect class="rd" x="611.0" y="889" width="121" height="24" rx="4"/>
-<text class="nt" x="671.5" y="905" text-anchor="middle">—</text>
-<rect class="rd" x="736.0" y="889" width="121" height="24" rx="4"/>
-<text class="nt" x="796.5" y="905" text-anchor="middle">—</text>
-<rect class="rd" x="861.0" y="889" width="121" height="24" rx="4"/>
-<text class="rt" x="921.5" y="905" text-anchor="middle">reads regimes</text>
-<rect class="rd" x="986.0" y="889" width="121" height="24" rx="4"/>
-<text class="rt" x="1046.5" y="905" text-anchor="middle">reads</text>
-<rect class="rd" x="1111.0" y="889" width="121" height="24" rx="4"/>
-<text class="nt" x="1171.5" y="905" text-anchor="middle">—</text>
-<text class="it" x="40" y="928">Only you write CONTEXT.md, PROTOCOL.md and decisions/. The test script never reads TRIED.md, STATUS.md, decisions/, predictions/ or the papers.</text>
-<text class="it" x="40" y="942">Proposed access, not yet confirmed — once you agree, it goes into PROTOCOL.md as the agents' rules.</text>
-<line class="rule" x1="40" y1="958" x2="1240" y2="958"/>
-<text class="h2" x="40" y="976">⑥ QUICK REFERENCE</text>
-<text class="badge" x="62" y="998">FILE</text>
-<text class="badge" x="190" y="998">WRITTEN BY</text>
-<line class="rule" x1="40" y1="1003" x2="610" y2="1003"/>
-<rect class="doc" x="40" y="1008" width="12" height="9" rx="2"/>
-<text class="btm mono" x="62" y="1016" style="font-size:10.5px">STATUS.md</text>
-<text class="bd" x="190" y="1016">Orchestrator</text>
-<rect class="doc" x="40" y="1025" width="12" height="9" rx="2"/>
-<text class="btm mono" x="62" y="1033" style="font-size:10.5px">queue.yaml</text>
-<text class="bd" x="190" y="1033">Orchestrator adds items · you set the order</text>
-<rect class="doc" x="40" y="1042" width="12" height="9" rx="2"/>
-<text class="btm mono" x="62" y="1050" style="font-size:10.5px">INBOX.md</text>
-<text class="bd" x="190" y="1050">Literature agent (appends)</text>
-<rect class="doc" x="40" y="1059" width="12" height="9" rx="2"/>
-<text class="btm mono" x="62" y="1067" style="font-size:10.5px">benchmarks.yaml</text>
-<text class="bd" x="190" y="1067">Literature agent adds candidates · you approve</text>
-<rect class="doc" x="40" y="1076" width="12" height="9" rx="2"/>
-<text class="btm mono" x="62" y="1084" style="font-size:10.5px">TRIED.md</text>
-<text class="bd" x="190" y="1084">Orchestrator (appends)</text>
-<rect class="doc" x="40" y="1093" width="12" height="9" rx="2"/>
-<text class="btm mono" x="62" y="1101" style="font-size:10.5px">LOG.md</text>
-<text class="bd" x="190" y="1101">Orchestrator (appends)</text>
-<rect class="key" x="40" y="1110" width="12" height="9" rx="2"/>
-<text class="btm mono" x="62" y="1118" style="font-size:10.5px">CONTEXT.md</text>
-<text class="bd" x="190" y="1118">You</text>
-<rect class="key" x="40" y="1127" width="12" height="9" rx="2"/>
-<text class="btm mono" x="62" y="1135" style="font-size:10.5px">PROTOCOL.md</text>
-<text class="bd" x="190" y="1135">You</text>
-<rect class="key" x="40" y="1144" width="12" height="9" rx="2"/>
-<text class="btm mono" x="62" y="1152" style="font-size:10.5px">decisions/</text>
-<text class="bd" x="190" y="1152">You · INDEX.md rebuilt by script</text>
-<text class="badge" x="650" y="998">STEP</text>
-<text class="badge" x="772" y="998">DONE BY</text>
-<text class="badge" x="940" y="998">WRITES</text>
-<line class="rule" x1="650" y1="1003" x2="1240" y2="1003"/>
-<text class="btm" x="650" y="1016">1  Extract</text>
-<text class="bd" x="772" y="1016">Literature subagent</text>
-<text class="io" x="940" y="1016">claims.yaml · INBOX.md · benchmarks.yaml</text>
-<text class="btm" x="650" y="1033">2  Plan the test</text>
-<text class="bd" x="772" y="1033">Script (no LLM)</text>
-<text class="io" x="940" y="1033">test_request.yaml</text>
-<text class="btm" x="650" y="1050">3  Test bench</text>
-<text class="bd" x="772" y="1050">Script (no LLM)</text>
-<text class="io" x="940" y="1050">result.json</text>
-<text class="btm" x="650" y="1067">4  Card</text>
-<text class="bd" x="772" y="1067">Script (no LLM)</text>
-<text class="io" x="940" y="1067">card.md</text>
-<text class="btm" x="650" y="1084">5  You decide</text>
-<text class="bd" x="772" y="1084">You</text>
-<text class="io" x="940" y="1084">decisions/E-xx.md</text>
-<text class="it" x="650" y="1109">The orchestrator (main agent) is not a step — it launches the subagents and keeps the files above.</text>
 </svg>

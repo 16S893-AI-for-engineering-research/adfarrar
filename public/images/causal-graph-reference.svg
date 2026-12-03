@@ -1,0 +1,209 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 489" width="1280" height="489" role="img" aria-labelledby="t d">
+<title id="t">Building the causal graph — access and quick reference</title>
+<desc id="d">Who can read or change each standing file, who writes each file, and who does each pipeline step.</desc>
+
+<style>
+  :root{
+    --bg:#ffffff; --ink:#1f2328; --muted:#57606a; --line:#8c959f; --rule:#d8dee4;
+    --doc-f:#e9f1fb;  --doc-s:#3b6ea5;
+    --key-f:#fff2e8;  --key-s:#c2410c;
+    --log-f:#e6f4ec;  --log-s:#2b7a4b;
+    --code-f:#f2eafb; --code-s:#6f42c1;
+    --data-f:#f1f2f4; --data-s:#6e7781;
+    --think-f:#fdeaf0;--think-s:#b02a4a;
+    --wr-f:#fff4c2;   --wr-s:#9a6700;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d1117; --ink:#e6edf3; --muted:#9198a1; --line:#6e7681; --rule:#30363d;
+      --doc-f:#10233a;  --doc-s:#5b9bd5;
+      --key-f:#3a1d0c;  --key-s:#f0883e;
+      --log-f:#0d2a1a;  --log-s:#3fb950;
+      --code-f:#231437; --code-s:#a371f7;
+      --data-f:#161b22; --data-s:#8b949e;
+      --think-f:#3a1020;--think-s:#f0637c;
+      --wr-f:#3b2e00;   --wr-s:#d4a72c;
+    }
+  }
+  .bg{fill:var(--bg)}
+  text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; fill:var(--ink)}
+  .h1{font-size:22px;font-weight:700}
+  .h2{font-size:12px;font-weight:700;fill:var(--muted);letter-spacing:.7px}
+  .sub{font-size:12.5px;fill:var(--muted)}
+  .bt{font-size:13.5px;font-weight:700}
+  .btm{font-size:12px;font-weight:700}
+  .bd{font-size:10.6px;fill:var(--ink)}
+  .bm{font-size:10.6px;fill:var(--muted)}
+  .it{font-size:9.8px;fill:var(--muted);font-style:italic}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .io{font-size:10px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:var(--muted)}
+  .el{font-size:9.8px;fill:var(--muted)}
+  .num{font-size:11px;font-weight:700;text-anchor:middle;fill:#fff}
+
+  .doc{fill:var(--doc-f);stroke:var(--doc-s);stroke-width:1.4}
+  .key{fill:var(--key-f);stroke:var(--key-s);stroke-width:1.8}
+  .log{fill:var(--log-f);stroke:var(--log-s);stroke-width:1.4}
+  .code{fill:var(--code-f);stroke:var(--code-s);stroke-width:1.4}
+  .data{fill:var(--data-f);stroke:var(--data-s);stroke-width:1.2;stroke-dasharray:4 3}
+  .think{fill:var(--think-f);stroke:var(--think-s);stroke-width:1.4}
+  .wr{fill:var(--wr-f);stroke:var(--wr-s);stroke-width:1.2}
+  .rd{fill:none;stroke:var(--rule);stroke-width:1}
+  .outer{fill:none;stroke:var(--line);stroke-width:1.4}
+  .wt{font-size:10.6px;font-weight:700;fill:var(--ink)}
+  .rt{font-size:10.6px;fill:var(--ink)}
+  .nt{font-size:10.6px;fill:var(--muted)}
+  .badge{font-size:8.6px;font-weight:700;letter-spacing:.7px;fill:var(--muted)}
+  .wl{font-size:9.8px;font-weight:700;fill:var(--ink)}
+  .chipt{font-size:8.6px;font-weight:700;text-anchor:middle;fill:#fff}
+  .pn{fill:var(--line)}
+  .pk{fill:var(--key-s)} .pd{fill:var(--doc-s)} .pc{fill:var(--code-s)} .pt{fill:var(--think-s)}
+
+  .edge{fill:none;stroke:var(--line);stroke-width:1.6;marker-end:url(#ah)}
+  .loop{fill:none;stroke:var(--think-s);stroke-width:2.2;marker-end:url(#aht)}
+  .ah{fill:var(--line)} .aht{fill:var(--think-s)}
+  .rule{stroke:var(--rule);stroke-width:1}
+</style>
+
+<defs>
+  <marker id="ah"  viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah"  d="M0,0 L10,5 L0,10 z"/></marker>
+  <marker id="aht" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path class="aht" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+
+<rect class="bg" width="1280" height="489"/>
+<text class="h1" x="40" y="38">Building the causal graph — access and quick reference</text>
+<line class="rule" x1="40" y1="58" x2="1240" y2="58"/>
+<text class="h2" x="40" y="76">⑤ ACCESS</text>
+<rect class="wr" x="880" y="67" width="14" height="10" rx="2"/><text class="el" x="900" y="76">can change it</text>
+<rect class="rd" x="1000" y="67" width="14" height="10" rx="2"/><text class="el" x="1020" y="76">reads only</text>
+<text class="el" x="1100" y="76">— no access</text>
+<text class="btm mono" x="296.5" y="98" text-anchor="middle" style="font-size:10.5px">STATUS.md</text>
+<text class="btm mono" x="421.5" y="98" text-anchor="middle" style="font-size:10.5px">INBOX.md</text>
+<text class="btm mono" x="546.5" y="98" text-anchor="middle" style="font-size:10.5px">benchmarks.yaml</text>
+<text class="btm mono" x="671.5" y="98" text-anchor="middle" style="font-size:10.5px">TRIED.md</text>
+<text class="btm mono" x="796.5" y="98" text-anchor="middle" style="font-size:10.5px">LOG.md</text>
+<text class="btm mono" x="921.5" y="98" text-anchor="middle" style="font-size:10.5px">CONTEXT.md</text>
+<text class="btm mono" x="1046.5" y="98" text-anchor="middle" style="font-size:10.5px">PROTOCOL.md</text>
+<text class="btm mono" x="1171.5" y="98" text-anchor="middle" style="font-size:10.5px">decisions/</text>
+<rect class="key" x="40" y="116" width="14" height="10" rx="2"/><text class="btm" x="62" y="125">You</text><text class="bm" x="168" y="125">person</text>
+<rect class="rd" x="236.0" y="109" width="121" height="24" rx="4"/>
+<text class="rt" x="296.5" y="125" text-anchor="middle">reads</text>
+<rect class="wr" x="361.0" y="109" width="121" height="24" rx="4"/>
+<text class="wt" x="421.5" y="125" text-anchor="middle">moves accepted</text>
+<rect class="wr" x="486.0" y="109" width="121" height="24" rx="4"/>
+<text class="wt" x="546.5" y="125" text-anchor="middle">approves</text>
+<rect class="rd" x="611.0" y="109" width="121" height="24" rx="4"/>
+<text class="rt" x="671.5" y="125" text-anchor="middle">reads</text>
+<rect class="rd" x="736.0" y="109" width="121" height="24" rx="4"/>
+<text class="rt" x="796.5" y="125" text-anchor="middle">reads</text>
+<rect class="wr" x="861.0" y="109" width="121" height="24" rx="4"/>
+<text class="wt" x="921.5" y="125" text-anchor="middle">writes</text>
+<rect class="wr" x="986.0" y="109" width="121" height="24" rx="4"/>
+<text class="wt" x="1046.5" y="125" text-anchor="middle">writes</text>
+<rect class="wr" x="1111.0" y="109" width="121" height="24" rx="4"/>
+<text class="wt" x="1171.5" y="125" text-anchor="middle">writes</text>
+<rect class="think" x="40" y="142" width="14" height="10" rx="2"/><text class="btm" x="62" y="151">Orchestrator</text><text class="bm" x="168" y="151">main agent</text>
+<rect class="wr" x="236.0" y="135" width="121" height="24" rx="4"/>
+<text class="wt" x="296.5" y="151" text-anchor="middle">writes</text>
+<rect class="rd" x="361.0" y="135" width="121" height="24" rx="4"/>
+<text class="rt" x="421.5" y="151" text-anchor="middle">reads</text>
+<rect class="rd" x="486.0" y="135" width="121" height="24" rx="4"/>
+<text class="rt" x="546.5" y="151" text-anchor="middle">reads</text>
+<rect class="wr" x="611.0" y="135" width="121" height="24" rx="4"/>
+<text class="wt" x="671.5" y="151" text-anchor="middle">appends</text>
+<rect class="wr" x="736.0" y="135" width="121" height="24" rx="4"/>
+<text class="wt" x="796.5" y="151" text-anchor="middle">appends</text>
+<rect class="rd" x="861.0" y="135" width="121" height="24" rx="4"/>
+<text class="rt" x="921.5" y="151" text-anchor="middle">reads</text>
+<rect class="rd" x="986.0" y="135" width="121" height="24" rx="4"/>
+<text class="rt" x="1046.5" y="151" text-anchor="middle">reads</text>
+<rect class="rd" x="1111.0" y="135" width="121" height="24" rx="4"/>
+<text class="rt" x="1171.5" y="151" text-anchor="middle">reads</text>
+<rect class="think" x="40" y="168" width="14" height="10" rx="2"/><text class="btm" x="62" y="177">Literature agent</text><text class="bm" x="168" y="177">subagent</text>
+<rect class="rd" x="236.0" y="161" width="121" height="24" rx="4"/>
+<text class="nt" x="296.5" y="177" text-anchor="middle">—</text>
+<rect class="wr" x="361.0" y="161" width="121" height="24" rx="4"/>
+<text class="wt" x="421.5" y="177" text-anchor="middle">appends</text>
+<rect class="wr" x="486.0" y="161" width="121" height="24" rx="4"/>
+<text class="wt" x="546.5" y="177" text-anchor="middle">adds candidates</text>
+<rect class="rd" x="611.0" y="161" width="121" height="24" rx="4"/>
+<text class="nt" x="671.5" y="177" text-anchor="middle">—</text>
+<rect class="rd" x="736.0" y="161" width="121" height="24" rx="4"/>
+<text class="nt" x="796.5" y="177" text-anchor="middle">—</text>
+<rect class="rd" x="861.0" y="161" width="121" height="24" rx="4"/>
+<text class="rt" x="921.5" y="177" text-anchor="middle">reads</text>
+<rect class="rd" x="986.0" y="161" width="121" height="24" rx="4"/>
+<text class="rt" x="1046.5" y="177" text-anchor="middle">reads</text>
+<rect class="rd" x="1111.0" y="161" width="121" height="24" rx="4"/>
+<text class="nt" x="1171.5" y="177" text-anchor="middle">—</text>
+<rect class="code" x="40" y="194" width="14" height="10" rx="2"/><text class="btm" x="62" y="203">Test script</text><text class="bm" x="168" y="203">script</text>
+<rect class="rd" x="236.0" y="187" width="121" height="24" rx="4"/>
+<text class="nt" x="296.5" y="203" text-anchor="middle">—</text>
+<rect class="rd" x="361.0" y="187" width="121" height="24" rx="4"/>
+<text class="nt" x="421.5" y="203" text-anchor="middle">—</text>
+<rect class="rd" x="486.0" y="187" width="121" height="24" rx="4"/>
+<text class="rt" x="546.5" y="203" text-anchor="middle">"in use" only</text>
+<rect class="rd" x="611.0" y="187" width="121" height="24" rx="4"/>
+<text class="nt" x="671.5" y="203" text-anchor="middle">—</text>
+<rect class="rd" x="736.0" y="187" width="121" height="24" rx="4"/>
+<text class="nt" x="796.5" y="203" text-anchor="middle">—</text>
+<rect class="rd" x="861.0" y="187" width="121" height="24" rx="4"/>
+<text class="rt" x="921.5" y="203" text-anchor="middle">reads regimes</text>
+<rect class="rd" x="986.0" y="187" width="121" height="24" rx="4"/>
+<text class="rt" x="1046.5" y="203" text-anchor="middle">reads</text>
+<rect class="rd" x="1111.0" y="187" width="121" height="24" rx="4"/>
+<text class="nt" x="1171.5" y="203" text-anchor="middle">—</text>
+<text class="it" x="40" y="226">Only you write CONTEXT.md, PROTOCOL.md and decisions/. The test script never reads TRIED.md, STATUS.md, decisions/, predictions/ or the papers.</text>
+<text class="it" x="40" y="240">Proposed access, not yet confirmed — once you agree, it goes into PROTOCOL.md as the agents' rules.</text>
+<line class="rule" x1="40" y1="256" x2="1240" y2="256"/>
+<text class="h2" x="40" y="274">⑥ QUICK REFERENCE</text>
+<text class="badge" x="62" y="296">FILE</text>
+<text class="badge" x="190" y="296">WRITTEN BY</text>
+<line class="rule" x1="40" y1="301" x2="610" y2="301"/>
+<rect class="doc" x="40" y="306" width="12" height="9" rx="2"/>
+<text class="btm mono" x="62" y="314" style="font-size:10.5px">STATUS.md</text>
+<text class="bd" x="190" y="314">Orchestrator</text>
+<rect class="doc" x="40" y="323" width="12" height="9" rx="2"/>
+<text class="btm mono" x="62" y="331" style="font-size:10.5px">queue.yaml</text>
+<text class="bd" x="190" y="331">Orchestrator adds items · you set the order</text>
+<rect class="doc" x="40" y="340" width="12" height="9" rx="2"/>
+<text class="btm mono" x="62" y="348" style="font-size:10.5px">INBOX.md</text>
+<text class="bd" x="190" y="348">Literature agent (appends)</text>
+<rect class="doc" x="40" y="357" width="12" height="9" rx="2"/>
+<text class="btm mono" x="62" y="365" style="font-size:10.5px">benchmarks.yaml</text>
+<text class="bd" x="190" y="365">Literature agent adds candidates · you approve</text>
+<rect class="doc" x="40" y="374" width="12" height="9" rx="2"/>
+<text class="btm mono" x="62" y="382" style="font-size:10.5px">TRIED.md</text>
+<text class="bd" x="190" y="382">Orchestrator (appends)</text>
+<rect class="doc" x="40" y="391" width="12" height="9" rx="2"/>
+<text class="btm mono" x="62" y="399" style="font-size:10.5px">LOG.md</text>
+<text class="bd" x="190" y="399">Orchestrator (appends)</text>
+<rect class="key" x="40" y="408" width="12" height="9" rx="2"/>
+<text class="btm mono" x="62" y="416" style="font-size:10.5px">CONTEXT.md</text>
+<text class="bd" x="190" y="416">You</text>
+<rect class="key" x="40" y="425" width="12" height="9" rx="2"/>
+<text class="btm mono" x="62" y="433" style="font-size:10.5px">PROTOCOL.md</text>
+<text class="bd" x="190" y="433">You</text>
+<rect class="key" x="40" y="442" width="12" height="9" rx="2"/>
+<text class="btm mono" x="62" y="450" style="font-size:10.5px">decisions/</text>
+<text class="bd" x="190" y="450">You · INDEX.md rebuilt by script</text>
+<text class="badge" x="650" y="296">STEP</text>
+<text class="badge" x="772" y="296">DONE BY</text>
+<text class="badge" x="940" y="296">WRITES</text>
+<line class="rule" x1="650" y1="301" x2="1240" y2="301"/>
+<text class="btm" x="650" y="314">1  Extract</text>
+<text class="bd" x="772" y="314">Literature subagent</text>
+<text class="io" x="940" y="314">claims.yaml · INBOX.md · benchmarks.yaml</text>
+<text class="btm" x="650" y="331">2  Plan the test</text>
+<text class="bd" x="772" y="331">Script (no LLM)</text>
+<text class="io" x="940" y="331">test_request.yaml</text>
+<text class="btm" x="650" y="348">3  Test bench</text>
+<text class="bd" x="772" y="348">Script (no LLM)</text>
+<text class="io" x="940" y="348">result.json</text>
+<text class="btm" x="650" y="365">4  Card</text>
+<text class="bd" x="772" y="365">Script (no LLM)</text>
+<text class="io" x="940" y="365">card.md</text>
+<text class="btm" x="650" y="382">5  You decide</text>
+<text class="bd" x="772" y="382">You</text>
+<text class="io" x="940" y="382">decisions/E-xx.md</text>
+<text class="it" x="650" y="407">The orchestrator (main agent) is not a step — it launches the subagents and keeps the files above.</text>
+</svg>
