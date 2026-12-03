@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One observation rippling through a storm and its causal graph</title>
+<style>html,body{margin:0;height:100%;background:#fff}@media (prefers-color-scheme:dark){html,body{background:#0d1117}}
+body{display:flex;align-items:center;justify-content:center}svg{width:100%;height:auto;max-height:100vh;display:block}</style></head>
+<body><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-labelledby="t d"><title id="t">One observation rippling through a storm and its causal graph</title><desc id="d">Demo animation. Left: a hurricane cross-section. Right: a causal graph. A satellite observes sea surface temperature rising 1 °C; the change passes along the graph — potential intensity, mid-level humidity, eyewall convection, central pressure, intensity, ocean mixing — while the matching part of the storm lights up, each step after its delay. A delayed feedback cools the sea surface. Shear does not change. Pause and restart buttons at top right.</desc><style>
+  :root{--bg:#fff;--ink:#1f2328;--muted:#57606a;--line:#8c959f;--rule:#d8dee4;
+    --sky1:#dcecf9;--sky2:#f4f9fd;--sea1:#3a7fc1;--sea2:#123e6b;--cloud1:#ffffff;--cloud2:#cfd6de;--cloud-s:#9aa5b1;
+    --warm:#e8590c;--warm-f:#fff0e3;--cool:#1c7ed6;--cool-f:#e3f0fc;--node-f:#f6f8fa;--node-s:#8c959f;--eye:#eef6fc}
+  @media (prefers-color-scheme: dark){:root{--bg:#0d1117;--ink:#e6edf3;--muted:#9198a1;--line:#6e7681;--rule:#30363d;
+    --sky1:#16263a;--sky2:#0f1a28;--sea1:#1d4f80;--sea2:#0a2240;--cloud1:#c9d1d9;--cloud2:#6e7681;--cloud-s:#8b949e;
+    --warm:#f0883e;--warm-f:#3a1d0c;--cool:#58a6ff;--cool-f:#0d2645;--node-f:#161b22;--node-s:#6e7681;--eye:#1c2d42}}
+  .bg{fill:var(--bg)}
+  text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;fill:var(--ink)}
+  .h1{font-size:23px;font-weight:700} .sub{font-size:12.5px;fill:var(--muted)}
+  .ph{font-size:12px;font-weight:700;fill:var(--muted);letter-spacing:.8px}
+  .lab{font-size:11px;fill:var(--muted)} .labd{font-size:11px;fill:#1f2328}
+  .nn{font-size:12.5px;font-weight:700} .nb{font-size:10.5px;font-weight:700;fill:var(--warm)} .nbc{font-size:10.5px;font-weight:700;fill:var(--cool)}
+  .nm{font-size:10.5px;fill:var(--muted)} .lag{font-size:10.5px;fill:var(--muted)}
+  .cap{font-size:15px;fill:var(--ink)} .capb{font-size:15px;font-weight:700;fill:var(--warm)}
+  .num{font-size:10.5px;font-weight:700;fill:#fff;text-anchor:middle}
+  .rule{stroke:var(--rule);stroke-width:1}
+  .cloud{fill:url(#gc);stroke:var(--cloud-s);stroke-width:1}
+  .node{fill:var(--node-f);stroke:var(--node-s);stroke-width:1.4}
+  .nact{fill:var(--warm-f);stroke:var(--warm);stroke-width:2.6}
+  .ncool{fill:none;stroke:var(--cool);stroke-width:2.6;stroke-dasharray:6 3}
+  .gedge{fill:none;stroke:var(--line);stroke-width:1.6;marker-end:url(#ah)}
+  .aedge{fill:none;stroke:var(--warm);stroke-width:3.2;marker-end:url(#ahw)}
+  .fedge{fill:none;stroke:var(--cool);stroke-width:2;stroke-dasharray:6 4;marker-end:url(#ahc)}
+  .flow{fill:none;stroke:var(--line);stroke-width:2;marker-end:url(#ah)}
+  .flowa{fill:none;stroke:var(--warm);stroke-width:4;marker-end:url(#ahw)}
+  .heat{fill:none;stroke:var(--warm);stroke-width:2.4;marker-end:url(#ahw)}
+  .ah{fill:var(--line)} .ahw{fill:var(--warm)} .ahc{fill:var(--cool)}
+  .bw{fill:var(--warm)} .bc{fill:var(--cool)}
+  .btn{fill:var(--bg);stroke:var(--line);stroke-width:1.2;cursor:pointer} .btni{fill:var(--ink);pointer-events:none}
+  .ctl{cursor:pointer}
+</style><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+  <marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="ahw" d="M0,0 L10,5 L0,10 z"/></marker>
+  <marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ahc" d="M0,0 L10,5 L0,10 z"/></marker>
+  <linearGradient id="gsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient>
+  <linearGradient id="gsea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sea1)"/><stop offset="1" style="stop-color:var(--sea2)"/></linearGradient>
+  <linearGradient id="gc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--cloud1)"/><stop offset="1" style="stop-color:var(--cloud2)"/></linearGradient>
+  <clipPath id="cp"><rect x="40" y="116" width="590" height="484" rx="10"/></clipPath>
+</defs><rect class="bg" width="1280" height="720"/><text class="h1" x="40" y="44">One observation, rippling through the storm and the causal graph</text>
+<text class="sub" x="40" y="66">Demo only — simplified physics. Same number = same process on both sides. Arrows in the graph carry the delay before the effect shows up.</text>
+<text class="ph" x="40" y="104">STORM CROSS-SECTION</text><text class="ph" x="690" y="104">CAUSAL GRAPH</text>
+<g clip-path="url(#cp)">
+<rect x="40" y="116" width="590" height="384" fill="url(#gsky)"/>
+<rect x="40" y="500" width="590" height="100" fill="url(#gsea)"/>
+<rect x="40" y="500" width="590" height="16" style="fill:var(--warm)" opacity="0.22"/>
+<rect x="40" y="500" width="590" height="16" style="fill:var(--warm)" opacity="0"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.0769;0.0962;0.9615;0.9923;1.0000" values="0;0;0.85;0.85;0;0"/></rect>
+<ellipse cx="335" cy="560" rx="130" ry="22" style="fill:var(--cool)" opacity="0"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.7231;0.7423;0.9615;0.9923;1.0000" values="0;0;0.9;0.9;0;0"/></ellipse>
+</g>
+<rect x="40" y="116" width="590" height="484" rx="10" fill="none" stroke="var(--rule)" style="stroke:var(--rule)"/>
+<ellipse cx="335" cy="360" rx="200" ry="42" style="fill:var(--cool)" opacity="0.10"/>
+<ellipse cx="335" cy="360" rx="200" ry="42" style="fill:var(--cool)" opacity="0"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.2846;0.3038;0.9615;0.9923;1.0000" values="0;0;0.32;0.32;0;0"/></ellipse>
+<rect x="312" y="228" width="46" height="272" style="fill:var(--eye)"/>
+<path class="cloud" d="M70,500 Q66,470 82,452 Q100,442 112,458 Q122,480 118,500 Z"/>
+<path class="cloud" d="M150,500 Q140,450 160,412 Q182,386 206,402 Q226,424 220,500 Z"/>
+<path class="cloud" d="M450,500 Q444,424 464,402 Q488,386 510,412 Q530,450 520,500 Z"/>
+<path class="cloud" d="M552,500 Q548,480 558,458 Q570,442 588,452 Q604,470 600,500 Z"/>
+<g transform="translate(335,500)"><g transform=""><animateTransform attributeName="transform" type="scale" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.4000;0.4462;0.9615;0.9923;1.0000" values="1 1;1 1;1 1.16;1 1.16;1 1;1 1"/><path class="cloud" d="M-23,0 L-23,-212 Q-35,-236 -55,-232 Q-85,-240 -95,-206 Q-107,-160 -99,-112 Q-105,-56 -90,0 Z"/><path class="cloud" d="M23,0 L23,-212 Q35,-236 55,-232 Q85,-240 95,-206 Q107,-160 99,-112 Q105,-56 90,0 Z"/><g opacity="0"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.4000;0.4192;0.9615;0.9923;1.0000" values="0.0;0.0;1.0;1.0;0.0;0.0"/><path d="M-23,0 L-23,-212 Q-35,-236 -55,-232 Q-85,-240 -95,-206 Q-107,-160 -99,-112 Q-105,-56 -90,0 Z" fill="none" style="stroke:var(--warm)" stroke-width="2.4"/><path d="M23,0 L23,-212 Q35,-236 55,-232 Q85,-240 95,-206 Q107,-160 99,-112 Q105,-56 90,0 Z" fill="none" style="stroke:var(--warm)" stroke-width="2.4"/></g></g></g>
+<path class="cloud" d="M110,214 Q132,178 210,182 Q260,164 312,184 L358,184 Q410,164 460,182 Q538,178 560,214 Q470,234 400,228 L270,228 Q200,234 110,214 Z"/>
+<path class="flow" d="M300,166 H150"/><path class="flow" d="M370,166 H520"/>
+<text class="lab" x="156" y="158">outflow</text>
+<path class="flow" d="M52,134 H132"/><path class="flow" d="M52,144 H112"/>
+<text class="lab" x="140" y="140">upper-level shear (unchanged)</text>
+<path class="flow" d="M78,490 H296"/><path class="flow" d="M592,490 H374"/>
+<g opacity="0"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.6154;0.6346;0.9615;0.9923;1.0000" values="0.0;0.0;1.0;1.0;0.0;0.0"/><path class="flowa" d="M78,490 H296"/><path class="flowa" d="M592,490 H374"/></g>
+<text class="lab" x="92" y="482">inflow (surface winds)</text>
+<path class="flow" d="M268,468 V300" style="stroke:var(--cloud-s)"/><path class="flow" d="M402,468 V300" style="stroke:var(--cloud-s)"/>
+<g opacity="0.18"><path class="heat" d="M186,498 q-5,-12 0,-24 q5,-12 0,-24"/><path class="heat" d="M236,498 q-5,-12 0,-24 q5,-12 0,-24"/><path class="heat" d="M434,498 q-5,-12 0,-24 q5,-12 0,-24"/><path class="heat" d="M484,498 q-5,-12 0,-24 q5,-12 0,-24"/></g><g opacity="0"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.1808;0.2000;0.9615;0.9923;1.0000" values="0.0;0.0;1.0;1.0;0.0;0.0"/><path class="heat" d="M186,498 q-5,-12 0,-24 q5,-12 0,-24"/><path class="heat" d="M236,498 q-5,-12 0,-24 q5,-12 0,-24"/><path class="heat" d="M434,498 q-5,-12 0,-24 q5,-12 0,-24"/><path class="heat" d="M484,498 q-5,-12 0,-24 q5,-12 0,-24"/></g>
+<text class="labd" x="335" y="470" text-anchor="middle" style="font-size:20px;font-weight:700">L</text>
+<g opacity="0"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.5077;0.5269;0.9615;0.9923;1.0000" values="0.0;0.0;1.0;1.0;0.0;0.0"/><rect x="312" y="228" width="46" height="272" fill="none" style="stroke:var(--warm)" stroke-width="2.4"/><text class="nb" x="335" y="436" text-anchor="middle">−8 hPa</text></g>
+<text class="lab" x="335" y="252" text-anchor="middle">eye</text>
+<text class="labd" x="252" y="290" text-anchor="end">eyewall</text>
+<text class="lab" x="452" y="394">rainbands</text>
+<text class="lab" x="452" y="352">mid-level moisture</text>
+<text class="labd" x="52" y="532" style="fill:#fff">warm upper ocean</text>
+<g transform="translate(596,138)"><rect x="-7" y="-5" width="14" height="10" rx="2" style="fill:var(--ink)"/><rect x="-26" y="-3" width="16" height="6" style="fill:var(--cool)"/><rect x="10" y="-3" width="16" height="6" style="fill:var(--cool)"/></g>
+<g opacity="0"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.0769;0.0962;0.9615;0.9923;1.0000" values="0.0;0.0;1.0;1.0;0.0;0.0"/><path d="M596,146 L580,516" fill="none" style="stroke:var(--warm)" stroke-width="1.6" stroke-dasharray="5 4"/><text class="labd" x="616" y="532" text-anchor="end" style="fill:#fff;font-weight:700">observed: SST +1.0 °C</text><text class="labd" x="335" y="592" text-anchor="middle" style="fill:#fff" opacity="0">cold wake<animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.7231;0.7423;0.9615;0.9923;1.0000" values="0.0;0.0;1.0;1.0;0.0;0.0"/></text></g>
+<text class="lab" x="572" y="158" text-anchor="end">satellite</text>
+<g opacity="0"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.0769;0.0962;0.9615;0.9923;1.0000" values="0.0;0.0;1.0;1.0;0.0;0.0"/><circle class="bw" cx="468" cy="528" r="9"/><text class="num" x="468" y="532">1</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.1808;0.2000;0.9615;0.9923;1.0000" values="0.0;0.0;1.0;1.0;0.0;0.0"/><circle class="bw" cx="211" cy="448" r="9"/><text class="num" x="211" y="452">2</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.2846;0.3038;0.9615;0.9923;1.0000" values="0.0;0.0;1.0;1.0;0.0;0.0"/><circle class="bw" cx="442" cy="348" r="9"/><text class="num" x="442" y="352">3</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.4000;0.4192;0.9615;0.9923;1.0000" values="0.0;0.0;1.0;1.0;0.0;0.0"/><circle class="bw" cx="452" cy="248" r="9"/><text class="num" x="452" y="252">4</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.5077;0.5269;0.9615;0.9923;1.0000" values="0.0;0.0;1.0;1.0;0.0;0.0"/><circle class="bw" cx="335" cy="412" r="9"/><text class="num" x="335" y="416">5</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.6154;0.6346;0.9615;0.9923;1.0000" values="0.0;0.0;1.0;1.0;0.0;0.0"/><circle class="bw" cx="80" cy="478" r="9"/><text class="num" x="80" y="482">6</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.7231;0.7423;0.9615;0.9923;1.0000" values="0.0;0.0;1.0;1.0;0.0;0.0"/><circle class="bc" cx="232" cy="562" r="9"/><text class="num" x="232" y="566">7</text></g>
+<path class="gedge" d="M1140,202 V371 H992"/>
+<text class="lag" x="1146" y="296">unchanged</text>
+<path class="gedge" d="M790,202 V248"/>
+<path class="aedge" d="M790,202 V248" opacity="0"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.1346;0.1538;0.9615;0.9923;1.0000" values="0.0;0.0;1.0;1.0;0.0;0.0"/></path>
+<text class="lag" x="796" y="230">0–6 h</text>
+<circle r="6" class="bw" opacity="0"><animateMotion dur="26.0s" repeatCount="indefinite" path="M790,202 V248" keyPoints="0;0;1;1" keyTimes="0.0000;0.1346;0.1808;1.0000" calcMode="linear"/><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.1346;0.1365;0.1808;0.1827;1.0000" values="0;0;1;1;0;0"/></circle>
+<path class="gedge" d="M880,176 H1010 V248"/>
+<path class="aedge" d="M880,176 H1010 V248" opacity="0"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.2385;0.2577;0.9615;0.9923;1.0000" values="0.0;0.0;1.0;1.0;0.0;0.0"/></path>
+<text class="lag" x="1016" y="230">6 h</text>
+<circle r="6" class="bw" opacity="0"><animateMotion dur="26.0s" repeatCount="indefinite" path="M880,176 H1010 V248" keyPoints="0;0;1;1" keyTimes="0.0000;0.2385;0.2846;1.0000" calcMode="linear"/><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.2385;0.2404;0.2846;0.2865;1.0000" values="0;0;1;1;0;0"/></circle>
+<path class="gedge" d="M850,302 V343"/>
+<path class="aedge" d="M850,302 V343" opacity="0"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.3538;0.3731;0.9615;0.9923;1.0000" values="0.0;0.0;1.0;1.0;0.0;0.0"/></path>
+<text class="lag" x="856" y="327">12 h</text>
+<circle r="6" class="bw" opacity="0"><animateMotion dur="26.0s" repeatCount="indefinite" path="M850,302 V343" keyPoints="0;0;1;1" keyTimes="0.0000;0.3538;0.4000;1.0000" calcMode="linear"/><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.3538;0.3558;0.4000;0.4019;1.0000" values="0;0;1;1;0;0"/></circle>
+<path class="gedge" d="M960,302 V343"/>
+<path class="aedge" d="M960,302 V343" opacity="0"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.3538;0.3731;0.9615;0.9923;1.0000" values="0.0;0.0;1.0;1.0;0.0;0.0"/></path>
+<text class="lag" x="966" y="327">6 h</text>
+<circle r="6" class="bw" opacity="0"><animateMotion dur="26.0s" repeatCount="indefinite" path="M960,302 V343" keyPoints="0;0;1;1" keyTimes="0.0000;0.3538;0.4000;1.0000" calcMode="linear"/><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.3538;0.3558;0.4000;0.4019;1.0000" values="0;0;1;1;0;0"/></circle>
+<path class="gedge" d="M900,397 V433"/>
+<path class="aedge" d="M900,397 V433" opacity="0"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.4615;0.4808;0.9615;0.9923;1.0000" values="0.0;0.0;1.0;1.0;0.0;0.0"/></path>
+<text class="lag" x="906" y="419">6 h</text>
+<circle r="6" class="bw" opacity="0"><animateMotion dur="26.0s" repeatCount="indefinite" path="M900,397 V433" keyPoints="0;0;1;1" keyTimes="0.0000;0.4615;0.5077;1.0000" calcMode="linear"/><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.4615;0.4635;0.5077;0.5096;1.0000" values="0;0;1;1;0;0"/></circle>
+<path class="gedge" d="M900,487 V523"/>
+<path class="aedge" d="M900,487 V523" opacity="0"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.5692;0.5885;0.9615;0.9923;1.0000" values="0.0;0.0;1.0;1.0;0.0;0.0"/></path>
+<text class="lag" x="906" y="509">0–6 h</text>
+<circle r="6" class="bw" opacity="0"><animateMotion dur="26.0s" repeatCount="indefinite" path="M900,487 V523" keyPoints="0;0;1;1" keyTimes="0.0000;0.5692;0.6154;1.0000" calcMode="linear"/><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.5692;0.5712;0.6154;0.6173;1.0000" values="0;0;1;1;0;0"/></circle>
+<path class="gedge" d="M990,551 H1048"/>
+<path class="aedge" d="M990,551 H1048" opacity="0"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.6769;0.6962;0.9615;0.9923;1.0000" values="0.0;0.0;1.0;1.0;0.0;0.0"/></path>
+<text class="lag" x="996" y="545">12 h</text>
+<circle r="6" class="bw" opacity="0"><animateMotion dur="26.0s" repeatCount="indefinite" path="M990,551 H1048" keyPoints="0;0;1;1" keyTimes="0.0000;0.6769;0.7231;1.0000" calcMode="linear"/><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.6769;0.6788;0.7231;0.7250;1.0000" values="0;0;1;1;0;0"/></circle>
+<path d="M1230,551 H1252 V128 H790 V148" fill="none" style="stroke:var(--line)" stroke-width="1.4" stroke-dasharray="6 4"/>
+<path class="fedge" d="M1230,551 H1252 V128 H790 V148" opacity="0"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.7692;0.7885;0.9615;0.9923;1.0000" values="0.0;0.0;1.0;1.0;0.0;0.0"/></path>
+<text class="lag" x="800" y="122">feedback, delayed 24 h — keeps the graph loop-free</text>
+<circle r="6" class="bc" opacity="0"><animateMotion dur="26.0s" repeatCount="indefinite" path="M1230,551 H1252 V128 H790 V148" keyPoints="0;0;1;1" keyTimes="0.0000;0.7692;0.8308;1.0000" calcMode="linear"/><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.7692;0.7712;0.8308;0.8327;1.0000" values="0;0;1;1;0;0"/></circle>
+<rect class="node" x="700" y="150" width="180" height="52" rx="8"/>
+<g opacity="0"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.0769;0.0962;0.9615;0.9923;1.0000" values="0.0;0.0;1.0;1.0;0.0;0.0"/><rect class="nact" x="700" y="150" width="180" height="52" rx="8"/><text class="nb" x="732" y="190">OBSERVED · +1.0 °C</text></g>
+<text class="nn" x="732" y="172">Sea surface temp.</text>
+<circle cx="716" cy="168" r="9" style="fill:var(--node-s)"/><text class="num" x="716" y="172">1</text>
+<g opacity="0"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.0769;0.0962;0.9615;0.9923;1.0000" values="0.0;0.0;1.0;1.0;0.0;0.0"/><circle class="bw" cx="716" cy="168" r="9"/><text class="num" x="716" y="172">1</text></g>
+<rect class="node" x="700" y="250" width="180" height="52" rx="8"/>
+<g opacity="0"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.1808;0.2000;0.9615;0.9923;1.0000" values="0.0;0.0;1.0;1.0;0.0;0.0"/><rect class="nact" x="700" y="250" width="180" height="52" rx="8"/><text class="nb" x="732" y="290">↑ more fuel</text></g>
+<text class="nn" x="732" y="272">Potential intensity</text>
+<circle cx="716" cy="268" r="9" style="fill:var(--node-s)"/><text class="num" x="716" y="272">2</text>
+<g opacity="0"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.1808;0.2000;0.9615;0.9923;1.0000" values="0.0;0.0;1.0;1.0;0.0;0.0"/><circle class="bw" cx="716" cy="268" r="9"/><text class="num" x="716" y="272">2</text></g>
+<rect class="node" x="920" y="250" width="180" height="52" rx="8"/>
+<g opacity="0"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.2846;0.3038;0.9615;0.9923;1.0000" values="0.0;0.0;1.0;1.0;0.0;0.0"/><rect class="nact" x="920" y="250" width="180" height="52" rx="8"/><text class="nb" x="952" y="290">↑ moister</text></g>
+<text class="nn" x="952" y="272">Mid-level humidity</text>
+<circle cx="936" cy="268" r="9" style="fill:var(--node-s)"/><text class="num" x="936" y="272">3</text>
+<g opacity="0"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.2846;0.3038;0.9615;0.9923;1.0000" values="0.0;0.0;1.0;1.0;0.0;0.0"/><circle class="bw" cx="936" cy="268" r="9"/><text class="num" x="936" y="272">3</text></g>
+<rect class="node" x="810" y="345" width="180" height="52" rx="8"/>
+<g opacity="0"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.4000;0.4192;0.9615;0.9923;1.0000" values="0.0;0.0;1.0;1.0;0.0;0.0"/><rect class="nact" x="810" y="345" width="180" height="52" rx="8"/><text class="nb" x="842" y="385">↑ taller towers</text></g>
+<text class="nn" x="842" y="367">Eyewall convection</text>
+<circle cx="826" cy="363" r="9" style="fill:var(--node-s)"/><text class="num" x="826" y="367">4</text>
+<g opacity="0"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.4000;0.4192;0.9615;0.9923;1.0000" values="0.0;0.0;1.0;1.0;0.0;0.0"/><circle class="bw" cx="826" cy="363" r="9"/><text class="num" x="826" y="367">4</text></g>
+<rect class="node" x="810" y="435" width="180" height="52" rx="8"/>
+<g opacity="0"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.5077;0.5269;0.9615;0.9923;1.0000" values="0.0;0.0;1.0;1.0;0.0;0.0"/><rect class="nact" x="810" y="435" width="180" height="52" rx="8"/><text class="nb" x="842" y="475">↓ −8 hPa</text></g>
+<text class="nn" x="842" y="457">Central pressure</text>
+<circle cx="826" cy="453" r="9" style="fill:var(--node-s)"/><text class="num" x="826" y="457">5</text>
+<g opacity="0"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.5077;0.5269;0.9615;0.9923;1.0000" values="0.0;0.0;1.0;1.0;0.0;0.0"/><circle class="bw" cx="826" cy="453" r="9"/><text class="num" x="826" y="457">5</text></g>
+<rect class="node" x="810" y="525" width="180" height="52" rx="8"/>
+<g opacity="0"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.6154;0.6346;0.9615;0.9923;1.0000" values="0.0;0.0;1.0;1.0;0.0;0.0"/><rect class="nact" x="810" y="525" width="180" height="52" rx="8"/><text class="nb" x="842" y="565">↑ +15 kt</text></g>
+<text class="nn" x="842" y="547">Intensity (max wind)</text>
+<circle cx="826" cy="543" r="9" style="fill:var(--node-s)"/><text class="num" x="826" y="547">6</text>
+<g opacity="0"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.6154;0.6346;0.9615;0.9923;1.0000" values="0.0;0.0;1.0;1.0;0.0;0.0"/><circle class="bw" cx="826" cy="543" r="9"/><text class="num" x="826" y="547">6</text></g>
+<rect class="node" x="1050" y="525" width="180" height="52" rx="8"/>
+<g opacity="0"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.7231;0.7423;0.9615;0.9923;1.0000" values="0.0;0.0;1.0;1.0;0.0;0.0"/><rect class="nact" x="1050" y="525" width="180" height="52" rx="8"/><text class="nb" x="1082" y="565">↑ cold water stirred up</text></g>
+<text class="nn" x="1082" y="547">Ocean mixing</text>
+<circle cx="1066" cy="543" r="9" style="fill:var(--node-s)"/><text class="num" x="1066" y="547">7</text>
+<g opacity="0"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.7231;0.7423;0.9615;0.9923;1.0000" values="0.0;0.0;1.0;1.0;0.0;0.0"/><circle class="bw" cx="1066" cy="543" r="9"/><text class="num" x="1066" y="547">7</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.8308;0.8500;0.9615;0.9923;1.0000" values="0.0;0.0;1.0;1.0;0.0;0.0"/><rect class="ncool" x="696" y="146" width="188" height="60" rx="10"/></g>
+<rect class="node" x="1050" y="150" width="180" height="52" rx="8" opacity="0.75"/>
+<text class="nn" x="1064" y="172" style="fill:var(--muted)">Vertical wind shear</text>
+<text class="nm" x="1064" y="190">no change</text>
+<line class="rule" x1="40" y1="616" x2="1240" y2="616"/>
+<rect x="40" y="614" width="0" height="4" style="fill:var(--warm)"><animate attributeName="width" dur="26.0s" repeatCount="indefinite" values="0;1200" keyTimes="0;1"/></rect>
+<g opacity="1"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0;0.0654;0.0769;0.9885;1" values="1;1;0;0;1"/><text class="cap" x="40" y="652">Baseline — a steady storm. Nothing in the graph is changing yet.</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.0769;0.0885;0.1692;0.1808;1.0000" values="0;0;1;1;0;0"/><text class="capb" x="40" y="652">① t = 0 h</text><text class="cap" x="113" y="652">A satellite observes the sea surface warming by 1 °C — the input node lights up.</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.1808;0.1923;0.2731;0.2846;1.0000" values="0;0;1;1;0;0"/><text class="capb" x="40" y="652">② t + 0–6 h</text><text class="cap" x="129" y="652">Warmer water raises the potential intensity: more heat flows from ocean to air.</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.2846;0.2962;0.3885;0.4000;1.0000" values="0;0;1;1;0;0"/><text class="capb" x="40" y="652">③ t + 6 h</text><text class="cap" x="113" y="652">More evaporation moistens the middle of the atmosphere.</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.4000;0.4115;0.4962;0.5077;1.0000" values="0;0;1;1;0;0"/><text class="capb" x="40" y="652">④ t + 6–12 h</text><text class="cap" x="138" y="652">With more fuel and moisture, the eyewall's thunderstorms grow taller.</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.5077;0.5192;0.6038;0.6154;1.0000" values="0;0;1;1;0;0"/><text class="capb" x="40" y="652">⑤ t + 12 h</text><text class="cap" x="121" y="652">Stronger rising air in the eyewall lowers the pressure in the eye.</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.6154;0.6269;0.7115;0.7231;1.0000" values="0;0;1;1;0;0"/><text class="capb" x="40" y="652">⑥ t + 12–18 h</text><text class="cap" x="146" y="652">The steeper pressure drop speeds up the inflowing winds: the storm intensifies.</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.7231;0.7346;0.8192;0.8308;1.0000" values="0;0;1;1;0;0"/><text class="capb" x="40" y="652">⑦ t + 24 h</text><text class="cap" x="121" y="652">Stronger winds stir up cold water from below — a delayed brake on the storm.</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="26.0s" repeatCount="indefinite" keyTimes="0.0000;0.8308;0.8423;0.9808;0.9923;1.0000" values="0;0;1;1;0;0"/><text class="capb" x="40" y="652">Takeaway</text><text class="cap" x="124" y="652">One observed change, traced arrow by arrow, with its delay. Shear never changed, so its arrow stays grey.</text></g>
+<text class="lab" x="40" y="684">Illustrative values; edges and delays follow the kinds of claims Ceiba tests (e.g. SST → potential intensity → intensity, in Gee &amp; Ravela).</text>
+<g class="ctl" id="rs"><title>Restart</title><rect class="btn" x="1172" y="26" width="26" height="26" rx="6"/><rect class="btni" x="1179" y="33" width="3" height="12"/><path class="btni" d="M1192,33 L1183,39 L1192,45 Z"/></g>
+<g class="ctl" id="pp"><title>Pause / play</title><rect class="btn" x="1206" y="26" width="26" height="26" rx="6"/><g id="ipause"><rect class="btni" x="1214" y="33" width="3.5" height="12"/><rect class="btni" x="1220.5" y="33" width="3.5" height="12"/></g><path id="iplay" class="btni" d="M1215,33 L1225,39 L1215,45 Z" style="display:none"/></g>
+<script><![CDATA[
+(function(){
+  var s=document.documentElement, pp=document.getElementById('pp'), rs=document.getElementById('rs');
+  function icons(){ var p=s.animationsPaused(); document.getElementById('ipause').style.display=p?'none':'inline';
+                    document.getElementById('iplay').style.display=p?'inline':'none'; }
+  pp.addEventListener('click',function(){ if(s.animationsPaused()) s.unpauseAnimations(); else s.pauseAnimations(); icons(); });
+  rs.addEventListener('click',function(){ s.setCurrentTime(0); icons(); });
+})();
+]]></script></svg></body></html>
