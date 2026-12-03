@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-labelledby="t d">
+<title id="t">Ceiba — how a causal edge is built and verified</title>
+<desc id="d">Five steps: a literature agent finds claims in papers; a script plans the test and writes the expected result first; a script runs nine checks on storm data, blind to the paper; a script builds an evidence card; you accept or reject. Accepted edges go into the verified causal graph, which the DAG-GP model reads. New claims and conflicts loop back to step 1.</desc>
+
+<style>
+  :root{
+    --bg:#ffffff; --ink:#1f2328; --muted:#57606a; --line:#8c959f; --rule:#d8dee4;
+    --doc-f:#e9f1fb;  --doc-s:#3b6ea5;
+    --key-f:#fff2e8;  --key-s:#c2410c;
+    --log-f:#e6f4ec;  --log-s:#2b7a4b;
+    --code-f:#f2eafb; --code-s:#6f42c1;
+    --data-f:#f1f2f4; --data-s:#6e7781;
+    --think-f:#fdeaf0;--think-s:#b02a4a;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d1117; --ink:#e6edf3; --muted:#9198a1; --line:#6e7681; --rule:#30363d;
+      --doc-f:#10233a;  --doc-s:#5b9bd5;
+      --key-f:#3a1d0c;  --key-s:#f0883e;
+      --log-f:#0d2a1a;  --log-s:#3fb950;
+      --code-f:#231437; --code-s:#a371f7;
+      --data-f:#161b22; --data-s:#8b949e;
+      --think-f:#3a1020;--think-s:#f0637c;
+    }
+  }
+  .bg{fill:var(--bg)}
+  text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; fill:var(--ink)}
+  .h1{font-size:22px;font-weight:700}
+  .h2{font-size:12px;font-weight:700;fill:var(--muted);letter-spacing:.7px}
+  .sub{font-size:12.5px;fill:var(--muted)}
+  .bt{font-size:13.5px;font-weight:700}
+  .btm{font-size:12px;font-weight:700}
+  .bd{font-size:10.6px;fill:var(--ink)}
+  .bm{font-size:10.6px;fill:var(--muted)}
+  .it{font-size:9.8px;fill:var(--muted);font-style:italic}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .io{font-size:10px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:var(--muted)}
+  .el{font-size:9.8px;fill:var(--muted)}
+  .num{font-size:11px;font-weight:700;text-anchor:middle;fill:#fff}
+
+  .doc{fill:var(--doc-f);stroke:var(--doc-s);stroke-width:1.4}
+  .key{fill:var(--key-f);stroke:var(--key-s);stroke-width:1.8}
+  .log{fill:var(--log-f);stroke:var(--log-s);stroke-width:1.4}
+  .code{fill:var(--code-f);stroke:var(--code-s);stroke-width:1.4}
+  .data{fill:var(--data-f);stroke:var(--data-s);stroke-width:1.2;stroke-dasharray:4 3}
+  .think{fill:var(--think-f);stroke:var(--think-s);stroke-width:1.4}
+  .wt{font-size:26px;font-weight:700}
+  .wh2{font-size:13px;font-weight:700;fill:var(--muted);letter-spacing:.8px}
+  .wst{font-size:17px;font-weight:700}
+  .wbadge{font-size:10px;font-weight:700;letter-spacing:.8px;fill:var(--muted)}
+  .wd{font-size:13.5px;fill:var(--ink)}
+  .wib{font-size:14.5px;font-weight:700}
+  .wid{font-size:12.5px;fill:var(--muted)}
+  .wel{font-size:12px;fill:var(--muted)}
+  .wloop{font-size:12.5px;fill:var(--think-s);font-weight:700}
+  .wrule{font-size:14px;fill:var(--ink)}
+  .wrb{font-size:14px;font-weight:700;fill:var(--ink)}
+  .wnum{font-size:13px;font-weight:700;text-anchor:middle;fill:#fff}
+  .pk{fill:var(--key-s)} .pd{fill:var(--doc-s)} .pc{fill:var(--code-s)} .pt{fill:var(--think-s)}
+
+  .edge{fill:none;stroke:var(--line);stroke-width:1.6;marker-end:url(#ah)}
+  .loop{fill:none;stroke:var(--think-s);stroke-width:2.2;marker-end:url(#aht)}
+  .ah{fill:var(--line)} .aht{fill:var(--think-s)}
+  .rule{stroke:var(--rule);stroke-width:1}
+</style>
+
+<defs>
+  <marker id="ah"  viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah"  d="M0,0 L10,5 L0,10 z"/></marker>
+  <marker id="aht" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path class="aht" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+
+<rect class="bg" width="1280" height="720"/>
+<text class="wt" x="40" y="52">Ceiba — how a causal edge is built and verified</text>
+<rect class="key" x="40" y="74" width="16" height="11" rx="2"/>
+<text class="wel" x="62" y="84">you</text>
+<rect class="think" x="111.3515625" y="74" width="16" height="11" rx="2"/>
+<text class="wel" x="133.3515625" y="84">AI agent</text>
+<rect class="code" x="208.06640625" y="74" width="16" height="11" rx="2"/>
+<text class="wel" x="230.06640625" y="84">script (no AI)</text>
+<rect class="data" x="327.44140625" y="74" width="16" height="11" rx="2"/>
+<text class="wel" x="349.44140625" y="84">outside the loop</text>
+<line class="rule" x1="40" y1="102" x2="1240" y2="102"/>
+<text class="wh2" x="40" y="128">WORKFLOW</text>
+<rect class="think" x="40" y="214" width="208" height="150" rx="10"/>
+<circle class="pt" cx="64" cy="240" r="12"/><text class="wnum" x="64" y="245">1</text>
+<text class="wst" x="84" y="246">Find claims</text>
+<text class="wbadge" x="56" y="274">LITERATURE AGENT</text>
+<text class="wd" x="56" y="306">reads papers, pulls out claims</text>
+<text class="wd" x="56" y="326">with page and exact quote</text>
+<path class="edge" d="M248,289 H285"/>
+<rect class="code" x="288" y="214" width="208" height="150" rx="10"/>
+<circle class="pc" cx="312" cy="240" r="12"/><text class="wnum" x="312" y="245">2</text>
+<text class="wst" x="332" y="246">Plan the test</text>
+<text class="wbadge" x="304" y="274">SCRIPT</text>
+<text class="wd" x="304" y="306">chooses the checks, writes</text>
+<text class="wd" x="304" y="326">the expected result first</text>
+<path class="edge" d="M496,289 H533"/>
+<rect class="code" x="536" y="214" width="208" height="150" rx="10"/>
+<circle class="pc" cx="560" cy="240" r="12"/><text class="wnum" x="560" y="245">3</text>
+<text class="wst" x="580" y="246">Test</text>
+<text class="wbadge" x="552" y="274">SCRIPT</text>
+<text class="wd" x="552" y="306">9 checks on storm data,</text>
+<text class="wd" x="552" y="326">blind to the paper's answer</text>
+<path class="edge" d="M744,289 H781"/>
+<rect class="code" x="784" y="214" width="208" height="150" rx="10"/>
+<circle class="pc" cx="808" cy="240" r="12"/><text class="wnum" x="808" y="245">4</text>
+<text class="wst" x="828" y="246">Evidence card</text>
+<text class="wbadge" x="800" y="274">SCRIPT</text>
+<text class="wd" x="800" y="306">pass / fail for each check</text>
+<text class="wd" x="800" y="326">+ one-line recommendation</text>
+<path class="edge" d="M992,289 H1029"/>
+<rect class="key" x="1032" y="214" width="208" height="150" rx="10"/>
+<circle class="pk" cx="1056" cy="240" r="12"/><text class="wnum" x="1056" y="245">5</text>
+<text class="wst" x="1076" y="246">You decide</text>
+<text class="wbadge" x="1048" y="274">YOU</text>
+<text class="wd" x="1048" y="306">accept or reject, with</text>
+<text class="wd" x="1048" y="326">a reason (~1–3 min)</text>
+<path class="loop" d="M1136,214 V176 H144 V211"/>
+<text class="wloop" x="640" y="167" text-anchor="middle">new claims and conflicts go back to step 1</text>
+<rect class="data" x="40" y="428" width="208" height="80" rx="9"/>
+<text class="wib" x="56" y="454">Papers</text>
+<text class="wid" x="56" y="474">pinned journals, arXiv,</text>
+<text class="wid" x="56" y="491">NOAA / NHC pages</text>
+<path class="edge" d="M144,428 V367"/>
+<rect class="data" x="536" y="428" width="208" height="80" rx="9"/>
+<text class="wib" x="552" y="454">Storm data</text>
+<text class="wid" x="552" y="474">ERA5 · GLORYS12 · HURDAT2</text>
+<text class="wid" x="552" y="491">built once, reused</text>
+<path class="edge" d="M640,428 V367"/>
+<rect class="code" x="1032" y="428" width="208" height="80" rx="9"/>
+<text class="wib" x="1048" y="454">Verified causal graph</text>
+<text class="wid" x="1048" y="474">edges · delays · footprints</text>
+<text class="wid" x="1048" y="491">only signed decisions</text>
+<path class="edge" d="M1136,364 V425"/>
+<rect class="data" x="784" y="428" width="208" height="80" rx="9"/>
+<text class="wib" x="800" y="454">DAG-GP model</text>
+<text class="wid" x="800" y="474">reads the graph,</text>
+<text class="wid" x="800" y="491">never edits it</text>
+<path class="edge" d="M1032,468 H995"/>
+<line class="rule" x1="40" y1="568" x2="1240" y2="568"/>
+<text class="wh2" x="40" y="594">GROUND RULES</text>
+<rect class="key" x="40" y="614" width="10" height="10" rx="2"/>
+<text class="wrb" x="60" y="624">The graph comes from papers.</text>
+<text class="wrule" x="60" y="644">Data only checks their claims.</text>
+<rect class="code" x="345" y="614" width="10" height="10" rx="2"/>
+<text class="wrb" x="365" y="624">Tests never see</text>
+<text class="wrule" x="365" y="644">what the paper claims.</text>
+<rect class="doc" x="650" y="614" width="10" height="10" rx="2"/>
+<text class="wrb" x="670" y="624">Every edge is rated: supported</text>
+<text class="wrule" x="670" y="644">→ tested → established.</text>
+<rect class="doc" x="955" y="614" width="10" height="10" rx="2"/>
+<text class="wrb" x="975" y="624">Each edge is judged per storm</text>
+<text class="wrule" x="975" y="644">stage and ENSO phase.</text>
+</svg>
