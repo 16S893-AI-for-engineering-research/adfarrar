@@ -1,0 +1,1873 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ceiba — 16.S893 final talk · Allegra Farrar</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inconsolata:wght@400;500;600;700&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="deck-mock.css">
+<style>
+  :root{--plum-txt:#B262B6}
+  .c-plumtxt{color:var(--plum-txt)}
+  .node{position:absolute;border-radius:50%;overflow:hidden;border:.4cqw solid var(--cream)}
+  .node img{width:100%;height:100%;object-fit:cover}
+  .nlab{position:absolute;font:700 .95cqw/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+  .stop{display:inline-flex;align-items:center;justify-content:center;width:4.4cqw;height:4.4cqw;background:var(--plum);color:var(--cream);
+    font:700 .85cqw/1 var(--mono);letter-spacing:.1em;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
+  .step{background:var(--cream);color:var(--ink);padding:1.1cqw 1.2cqw;width:12.5cqw;box-shadow:inset 0 0 0 1px rgba(11,10,12,.18)}
+  .step .lbl{display:block;opacity:.55;margin-bottom:.5cqw;font-size:.8cqw}
+  .step b{font:700 1.6cqw/1 var(--sans);letter-spacing:-.01em;display:block}
+  .step.ink{background:var(--ink);color:var(--paper);box-shadow:inset 0 0 0 1px rgba(241,233,220,.2)}
+  .shot{border:.14cqw dashed rgba(11,10,12,.35);display:grid;place-items:center;font:600 .85cqw var(--mono);letter-spacing:.14em;color:rgba(11,10,12,.45);text-transform:uppercase;background:rgba(255,255,255,.35)}
+  .month{font:400 11cqw/.8 var(--disp);letter-spacing:-.03em;text-transform:uppercase}
+  .num-b{font:400 2cqw/1 var(--disp)}
+  body.editing [contenteditable="true"]{outline:1px dashed rgba(192,139,196,.7);outline-offset:2px;cursor:text}
+  body.editing [contenteditable="true"]:focus{outline:2px solid #C08BC4;background:rgba(192,139,196,.12)}
+  .ab.lbl{border:1px dashed var(--plum-txt);padding:.45cqw .7cqw}
+  .doc__head{position:sticky;top:0;z-index:60;background:#242226;padding:14px 0 12px;margin-bottom:8px}
+  .tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .tools .btn{padding:9px 12px;font-size:12px}
+  #edit.on,#arrange.on{background:#8C2D8F;color:#FAF5EC}
+  body.arranging .slide{user-select:none;-webkit-user-select:none}
+  body.arranging .slide *{animation-play-state:paused!important}
+  body.arranging .slide img{-webkit-user-drag:none}
+  body.arranging .slide :is(.ab,.node,.nlab){cursor:move}
+  body.arranging .slide :is(.ab,.node,.nlab):hover{outline:1px dashed rgba(192,139,196,.9);outline-offset:2px}
+  body.arranging [contenteditable="true"]{cursor:text;outline:2px solid #C08BC4}
+  #selui{position:absolute;left:0;top:0;pointer-events:none;z-index:70;display:none}
+  #selui.on{display:block} body.present #selui,body.present #addmenu{display:none!important}
+  #selui .sb{position:absolute;inset:-3px;border:1.5px solid #C08BC4;box-shadow:0 0 0 1px rgba(0,0,0,.5)}
+  #selui i{position:absolute;width:14px;height:14px;background:#FAF5EC;border:2px solid #8C2D8F;pointer-events:auto}
+  #selui .h-res{right:-10px;bottom:-10px;cursor:nwse-resize}
+  #selui .h-rot{left:50%;top:-34px;margin-left:-7px;border-radius:50%;cursor:grab}
+  #selui .h-rot::after{content:"";position:absolute;left:4px;top:12px;width:2px;height:18px;background:#C08BC4}
+  #selui .bar{position:absolute;left:-3px;top:-70px;display:flex;gap:3px;pointer-events:auto;white-space:nowrap}
+  #selui .bar button{font:600 11px "Inconsolata",monospace;letter-spacing:.08em;background:#0B0A0C;color:#F1E9DC;border:1px solid #555;padding:5px 7px;cursor:pointer}
+  #selui .bar button:hover{background:#8C2D8F}
+  #selui .bar .danger:hover{background:#b3261e}
+  #addmenu{position:fixed;right:32px;top:70px;z-index:80;width:440px;max-height:76vh;overflow:auto;background:#0B0A0C;border:1px solid #555;padding:14px;display:none;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+  #addmenu.on{display:block}
+  #addmenu .am-h{font:600 11px "Inconsolata",monospace;letter-spacing:.16em;text-transform:uppercase;color:#C08BC4;margin:4px 0 8px}
+  #addmenu .am-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  #addmenu .am-row button{font:600 12px "Inconsolata",monospace;letter-spacing:.06em;background:#F6F1E8;color:#0B0A0C;border:0;padding:7px 10px;cursor:pointer}
+  #addmenu .am-row button:hover{background:#8C2D8F;color:#FAF5EC}
+  #addmenu .am-tip{font:400 11px "Inconsolata",monospace;color:#9a9a9a}
+  #addmenu .am-lib{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:12px}
+  #addmenu .am-lib button{aspect-ratio:1;background:#2b2a2e;border:1px solid #444;padding:3px;cursor:pointer}
+  #addmenu .am-lib button:hover{border-color:#C08BC4}
+  #addmenu .am-lib img{width:100%;height:100%;object-fit:contain}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#0B0A0C;color:#F1E9DC;font:500 12px "Inconsolata",monospace;letter-spacing:.12em;padding:10px 16px;opacity:0;transition:opacity .3s;z-index:99;pointer-events:none}
+  .toast.on{opacity:1}
+
+  /* ---- causal-graph evolution figure (restyled to deck palette) ---- */
+  .cg{position:absolute;inset:0;width:100%;height:100%}
+  .cg text{font-family:"Inter Tight",Helvetica,Arial,sans-serif;fill:#0B0A0C}
+  .cg .cg-ph{font:700 13px "Inconsolata",monospace;letter-spacing:2px;fill:#8C2D8F}
+  .cg .cg-evt{font:400 27px "Archivo Black",Impact,sans-serif;text-transform:uppercase;letter-spacing:-.2px}
+  .cg .cg-evs{font-size:14px;font-weight:500;fill:#5A564E}
+  .cg .cg-h2{font:700 12.5px "Inconsolata",monospace;letter-spacing:1.6px;fill:#5A564E}
+  .cg .cg-bt{font-size:13.5px;font-weight:700} .cg .cg-btm{font-size:12px;font-weight:700}
+  .cg .cg-lbl{font-size:12.5px;font-weight:700}
+  .cg .cg-bd,.cg .cg-rt,.cg .cg-nb{font-size:11.5px;fill:#0B0A0C}
+  .cg .cg-nbb{font-size:12px;font-weight:700}
+  .cg .cg-bm,.cg .cg-sm,.cg .cg-nt,.cg .cg-el,.cg .cg-wl{font-size:11px;fill:#5A564E}
+  .cg .cg-it{font-size:10px;font-style:italic;fill:#5A564E}
+  .cg .cg-mono,.cg .cg-io{font-family:"Inconsolata",monospace}
+  .cg .cg-io{font-size:10.5px;fill:#5A564E}
+  .cg .cg-badge{font:700 9px "Inconsolata",monospace;letter-spacing:1.2px;fill:#5A564E}
+  .cg .cg-chipt,.cg .cg-num{font:700 9px "Inconsolata",monospace;text-anchor:middle;fill:#FAF5EC}
+  .cg .cg-hint{font:500 10.5px "Inconsolata",monospace;letter-spacing:.6px;fill:#5A564E}
+  /* box types */
+  .cg .cg-key  {fill:#EFDDEF;stroke:#8C2D8F;stroke-width:1.8}   /* you write   → plum  */
+  .cg .cg-think{fill:#DCE6F8;stroke:#0050DD;stroke-width:1.5}   /* agent (LLM) → blue  */
+  .cg .cg-code {fill:#FAF5EC;stroke:#0B0A0C;stroke-width:1.4}   /* script      → ink   */
+  .cg .cg-doc  {fill:#E8DCC6;stroke:#8A7556;stroke-width:1.3}   /* agent files → kraft */
+  .cg .cg-log  {fill:#E8DCC6;stroke:#8A7556;stroke-width:1.3;stroke-dasharray:1 0}
+  .cg .cg-data {fill:#F1E9DC;stroke:#8A8478;stroke-width:1.2;stroke-dasharray:4 3}
+  .cg .cg-wr   {fill:#E8DCC6;stroke:#8A7556;stroke-width:1.2}
+  .cg .cg-rd   {fill:none;stroke:rgba(11,10,12,.16)}
+  .cg .cg-rule {stroke:rgba(11,10,12,.22);stroke-width:1}
+  .cg .cg-edge {fill:none;stroke:#3a3632;stroke-width:1.6;marker-end:url(#cg-ah)}
+  .cg .cg-loop {fill:none;stroke:#0050DD;stroke-width:2.2;marker-end:url(#cg-aht)}
+  .cg .cg-ah{fill:#3a3632} .cg .cg-aht{fill:#0050DD}
+  .cg .cg-new {fill:none;stroke:#B262B6;stroke-width:3}          /* "new this phase" ring */
+  .cg .cg-gone{fill:none;stroke:#8A8478;stroke-width:1.2;stroke-dasharray:3 3}
+  .cg .cg-pk{fill:#8C2D8F} .cg .cg-pt{fill:#0050DD} .cg .cg-pc{fill:#0B0A0C} .cg .cg-pd{fill:#8A7556} .cg .cg-pn{fill:#8A8478}
+  .cg .cg-phase{transition:opacity .7s}
+  .cg .cg-ctl{cursor:pointer}
+  .cg .cg-dot{fill:rgba(11,10,12,.2)} .cg .cg-doton{fill:#8C2D8F}
+  .cg .cg-ctl:hover .cg-dot{fill:rgba(11,10,12,.45)}
+  .cg .cg-btn{fill:#FAF5EC;stroke:#0B0A0C;stroke-width:1.2} .cg .cg-btni{fill:#0B0A0C}
+
+  /* ---- slide sorter ---- */
+  #sort.on{background:#8C2D8F;color:#FAF5EC}
+  .sl.is-hidden > .slide{opacity:.32;filter:grayscale(.6)}
+  .sl.is-hidden > .cap::after{content:"HIDDEN · skipped when presenting";color:#C08BC4;margin-left:auto;padding-left:16px}
+  body.present .sl.is-hidden .slide{display:none!important}
+  #sorter{position:fixed;inset:0;z-index:90;background:rgba(20,19,22,.97);display:none;flex-direction:column}
+  body.sorting #sorter{display:flex} body.sorting{overflow:hidden}
+  #sorter .so-h{display:flex;align-items:center;gap:14px;padding:18px 32px;border-bottom:1px solid #3a383d}
+  #sorter .so-h h2{font:400 22px/1 "Archivo Black",Impact,sans-serif;text-transform:uppercase;color:#F1E9DC;margin-right:auto}
+  #sorter .so-h span{font:500 12px "Inconsolata",monospace;letter-spacing:.08em;color:#9a969c}
+  #sorter .so-grid{flex:1;overflow:auto;padding:24px 32px 60px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px;align-content:start}
+  #sorter .so-card{position:relative;cursor:grab;user-select:none;-webkit-user-select:none}
+  #sorter .so-card:active{cursor:grabbing}
+  #sorter .so-thumb{position:relative;aspect-ratio:16/9;overflow:hidden;background:#000;outline:2px solid transparent;outline-offset:3px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+  #sorter .so-thumb > .slide{position:absolute;left:0;top:0;width:1280px;transform-origin:0 0;pointer-events:none;box-shadow:none}
+  #sorter .so-card.drag .so-thumb{opacity:.35}
+  #sorter .so-card.over-l .so-thumb{box-shadow:-6px 0 0 #C08BC4,0 8px 24px rgba(0,0,0,.45)}
+  #sorter .so-card.over-r .so-thumb{box-shadow:6px 0 0 #C08BC4,0 8px 24px rgba(0,0,0,.45)}
+  #sorter .so-card.hid .so-thumb{opacity:.3;filter:grayscale(.8)}
+  #sorter .so-meta{display:flex;align-items:center;gap:6px;margin-top:9px;font:600 12px "Inconsolata",monospace;letter-spacing:.06em;color:#F1E9DC}
+  #sorter .so-n{display:inline-grid;place-items:center;min-width:26px;height:22px;background:#8C2D8F;color:#FAF5EC}
+  #sorter .so-card.hid .so-n{background:#555}
+  #sorter .so-t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#cfc9c2}
+  #sorter .so-meta button{font:600 11px "Inconsolata",monospace;background:#2b2a2e;color:#F1E9DC;border:1px solid #4a474d;padding:3px 6px;cursor:pointer}
+  #sorter .so-meta button:hover{background:#8C2D8F;border-color:#8C2D8F}
+
+  /* ---- overview (transit-line pipeline) ---- */
+  .ov-in{font:500 .95cqw/1 var(--sans);padding:.55cqw .8cqw;background:var(--cream);box-shadow:inset 0 0 0 1px rgba(11,10,12,.28);white-space:nowrap}
+  .ov-in b{font-weight:700}
+  .ov-ext{background:transparent;box-shadow:none;outline:1px dashed rgba(11,10,12,.45);outline-offset:-1px}
+  .ov-rail{height:.35cqw;background:var(--ink)}
+  .ov-drop{width:0;border-left:.18cqw dashed rgba(11,10,12,.45)}
+  .ov-dot{width:4.4cqw;height:4.4cqw;border-radius:50%;display:grid;place-items:center;font:400 1.9cqw/1 var(--disp);box-shadow:0 0 0 .35cqw var(--paper)}
+  .ov-agent .ov-dot{background:var(--blue);color:var(--cream)} .ov-script .ov-dot{background:var(--ink);color:var(--cream)} .ov-you .ov-dot{background:var(--plum);color:var(--cream)}
+  .ov-t{font:700 1.3cqw/1.1 var(--sans);margin-top:1.1cqw;letter-spacing:-.01em}
+  .ov-w{font:700 .7cqw/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;margin:.55cqw 0}
+  .ov-agent .ov-w{color:var(--blue)} .ov-script .ov-w{color:#5A564E} .ov-you .ov-w{color:var(--plum)}
+  .ov-d{font:500 .95cqw/1.28 var(--sans);color:#3a3632}
+  .ov-loop{height:2.2cqw;border:.18cqw dashed rgba(11,10,12,.45);border-top:0;border-radius:0 0 .6cqw .6cqw}
+  .ov-loop span{position:absolute;left:50%;bottom:-.75cqw;transform:translateX(-50%);background:var(--paper);padding:0 .8cqw;font:600 .8cqw/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#5A564E;white-space:nowrap}
+  .ov-out{background:var(--plum);color:var(--cream);padding:1.2cqw;font:500 .9cqw/1.3 var(--sans)}
+  .ov-out .lbl{display:block;opacity:.75;margin-bottom:.6cqw;font-size:.78cqw}
+  .ov-out b{display:block;font:700 1.2cqw/1.15 var(--mono)}
+  .ov-out .ov-arrow{font:700 1.4cqw/1 var(--sans);margin:.6cqw 0}
+  .ov-files{display:flex;flex-wrap:wrap;gap:.6cqw}
+  .ov-f{font:700 1cqw/1 var(--mono);padding:.6cqw .85cqw;letter-spacing:.02em}
+  .ov-fa{background:#E8DCC6;color:var(--ink);box-shadow:inset 0 0 0 1px #8A7556}
+  .ov-fm{background:var(--cream);color:var(--plum);box-shadow:inset 0 0 0 .16cqw var(--plum)}
+  /* ---- inventory (black, gridded) ---- */
+  .iv-leg{display:flex;gap:1.4cqw;font:600 .78cqw/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--paper)}
+  .iv-leg span{display:flex;align-items:center;gap:.5cqw}
+  .iv-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 2.6cqw}
+  .iv-col{display:flex;flex-direction:column;gap:1.4cqw}
+  .iv-cat{display:flex;flex-direction:column;gap:.5cqw}
+  .iv-h{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid rgba(241,233,220,.28);padding-bottom:.45cqw;margin-bottom:.15cqw}
+  .iv-c{font:400 1.15cqw/1 var(--disp);text-transform:uppercase;color:var(--cream);letter-spacing:.01em}
+  .iv-k{font:600 .8cqw/1 var(--mono);color:var(--plum-txt);letter-spacing:.1em}
+  .iv-i{display:flex;gap:.7cqw;align-items:flex-start}
+  .iv-sq{flex:none;width:.72cqw;height:.72cqw;margin-top:.22cqw;display:inline-block;box-sizing:border-box}
+  .iv-b{flex:1;min-width:0}
+  .iv-r{display:flex;justify-content:space-between;gap:.6cqw;align-items:baseline}
+  .iv-n{font:700 .92cqw/1.15 var(--mono);color:var(--cream);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .iv-t{flex:none;font:700 .6cqw/1 var(--mono);letter-spacing:.14em;color:rgba(241,233,220,.45)}
+  .iv-d{font:400 .8cqw/1.22 var(--sans);color:rgba(241,233,220,.62);margin-top:.12cqw}
+  .iv-built .iv-sq{background:var(--plum-txt)} .iv-built .iv-t{color:var(--plum-txt)}
+  .iv-adapt .iv-sq{background:linear-gradient(135deg,var(--plum-txt) 50%,transparent 50%);box-shadow:inset 0 0 0 1px var(--plum-txt)} .iv-adapt .iv-t{color:var(--plum-txt)}
+  .iv-lev .iv-sq{box-shadow:inset 0 0 0 1px rgba(241,233,220,.6)}
+  .iv-plan .iv-sq{border:1px dashed rgba(241,233,220,.45)} .iv-plan .iv-n{color:rgba(241,233,220,.55);font-style:italic} .iv-plan .iv-d{color:rgba(241,233,220,.42)}
+
+  /* ---- mistakes → fixes board ---- */
+  .postit{padding:2.2cqw 1.6cqw 1.6cqw;min-height:31cqw;color:var(--ink);box-shadow:.25cqw .6cqw 1.1cqw rgba(0,0,0,.38),inset 0 -2.4cqw 2cqw -2cqw rgba(0,0,0,.06)}
+  .pi-a{background:#FAF5EC} .pi-b{background:#D9E4F8} .pi-c{background:#EBD5EC} .pi-d{background:#0050DD;color:var(--cream)}
+  .postit .pin{position:absolute;left:50%;top:.8cqw;width:1.1cqw;height:1.1cqw;margin-left:-.55cqw;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,#E7C4E9 0 18%,#8C2D8F 22% 100%);box-shadow:.12cqw .25cqw .3cqw rgba(0,0,0,.45)}
+  .pi-d .pin{background:radial-gradient(circle at 35% 35%,#fff 0 18%,#0B0A0C 22% 100%)}
+  .pi-k{display:block;opacity:.55;font-size:.78cqw;margin-bottom:.9cqw}
+  .pi-h{font:700 1.9cqw/1.08 var(--sans);letter-spacing:-.015em;min-height:4.2cqw}
+  .pi-n{margin-top:.8cqw;opacity:.75}
+  .pi-fix{margin-top:1.4cqw;padding-top:1.1cqw;border-top:.14cqw dashed currentColor}
+  .pi-fix .lbl{display:block;color:var(--plum);font-size:.8cqw;margin-bottom:.45cqw;opacity:1}
+  .pi-d .pi-fix .lbl{color:#F1E9DC}
+  .pi-d .pi-k{opacity:.8} .pi-d .pi-n{opacity:.88}
+  .pi-fix b{font-family:var(--mono);font-weight:700}
+
+  /* ---- research vision lanes ---- */
+  .rv-14{font-size:1.12cqw!important;letter-spacing:.12em}
+  .rv-b{height:5.2cqw;display:flex;align-items:center;justify-content:center;text-align:center;font:700 1.2cqw/1.08 var(--sans);padding:0 .7cqw;letter-spacing:-.005em}
+  .rv-t{color:#57606a;background:rgba(255,255,255,.35);box-shadow:inset 0 0 0 .14cqw #8c959f}
+  .rv-p{color:var(--cream);background:var(--blue)}
+  .rv-zoom{box-shadow:0 0 0 .28cqw var(--paper),0 0 0 .5cqw var(--plum)}
+  .rv-a{height:.18cqw;margin-top:-.09cqw}
+  .rv-a::after{content:"";position:absolute;right:-.1cqw;top:50%;transform:translateY(-50%);border:.42cqw solid transparent;border-right:0;border-left:.62cqw solid currentColor}
+  .rv-ag{color:#8c959f;background:repeating-linear-gradient(90deg,#8c959f 0 .5cqw,transparent .5cqw .85cqw)}
+  .rv-ab{color:var(--blue);background:var(--blue)}
+  .rv-lt{color:#57606a} .rv-lp{color:var(--blue)}
+  .rv-sat{filter:drop-shadow(.08cqw .2cqw .25cqw rgba(0,0,0,.3))}
+  .rv-ppl{width:4.6cqw;height:4.6cqw;border-radius:50%;overflow:hidden;box-shadow:0 0 0 .3cqw var(--cream),.1cqw .3cqw .5cqw .3cqw rgba(0,0,0,.18)}
+  .rv-ppl img{width:100%;height:100%;object-fit:cover}
+  .rv-late img{filter:grayscale(1) contrast(.9);opacity:.75}
+  .rv-cl{color:#57606a;font-size:.82cqw}
+  .rv-delay{height:1cqw;border:.14cqw solid #8c959f;border-top:0}
+  .rv-delay span{position:absolute;left:50%;top:.35cqw;transform:translateX(-50%);background:var(--paper);padding:0 .7cqw;font:600 1.1cqw/1 var(--mono);letter-spacing:.08em;color:#57606a;white-space:nowrap}
+  .rv-band{background:rgba(140,45,143,.09);border-left:.14cqw dashed rgba(140,45,143,.55);border-right:.14cqw dashed rgba(140,45,143,.55)}
+  .rv-bl .lbl{display:block;color:var(--plum);margin-bottom:.3cqw}
+  .rv-bl .blurb{color:#3a3632;font-size:1.1cqw;line-height:1.2}
+  .rv-axis{height:.2cqw;background:var(--ink)}
+  .rv-axis::after{content:"";position:absolute;right:-.2cqw;top:50%;transform:translateY(-50%);border:.5cqw solid transparent;border-right:0;border-left:.8cqw solid var(--ink)}
+  /* ---- this-class zoom ---- */
+  .rv-br{width:0;border-left:.18cqw solid var(--ink)}
+  .rv-tick{height:0;border-top:.18cqw solid var(--ink)}
+  .rv-pc{height:9.2cqw;display:flex;align-items:center;gap:1.6cqw;padding:0 1.6cqw;background:var(--cream);box-shadow:inset 0 0 0 .12cqw rgba(11,10,12,.22)}
+  .rv-hot{box-shadow:inset 0 0 0 .3cqw var(--plum),.15cqw .45cqw .8cqw rgba(60,20,60,.18)}
+  .rv-n{flex:none;width:3.6cqw;height:3.6cqw;border-radius:50%;display:grid;place-items:center;font:400 1.7cqw/1 var(--disp);background:var(--ink);color:var(--cream)}
+  .rv-hot .rv-n{background:var(--plum)}
+  .rv-pt{flex:1;min-width:0}
+  .rv-ph{font:700 1.9cqw/1.05 var(--sans);letter-spacing:-.015em}
+  .rv-pd{margin-top:.45cqw;opacity:.78}
+  .rv-badge{flex:none;width:15.6cqw;background:var(--plum);color:var(--cream);padding:1cqw 1.1cqw;rotate:2deg;box-shadow:.12cqw .35cqw .5cqw rgba(0,0,0,.28)}
+  .rv-badge .lbl{display:block;font-size:.78cqw;opacity:.8;margin-bottom:.4cqw}
+  .rv-badge b{font:700 1.2cqw/1.15 var(--sans)}
+
+  /* ---- storm causal demo ---- */
+  .storm-frame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:var(--paper)}
+  body.arranging .storm-frame{pointer-events:none}
+</style>
+</head>
+<body>
+<div class="doc">
+
+<header class="doc__head">
+  <div>
+    <h1>Ceiba · 16.S893 final talk</h1>
+    <p>Final talk, 16.S893. The layout follows BEAM: frame, panels, real-photo cut-outs and the micro-grid. The type follows Hacking the Archive: black display caps, Inconsolata labels, one coloured word and a dark-to-light rhythm. Speaker cues sit under each slide. Press <b>P</b> to present.</p>
+  </div>
+  <div class="tools"><button class="btn" id="edit">Edit text</button><button class="btn" id="arrange">Arrange</button><button class="btn" id="sort">Reorder</button><button class="btn" id="add">＋ Add</button><button class="btn" id="undo" title="Undo (⌘Z)">Undo</button><button class="btn" id="save">Save copy</button><button class="btn" id="reset" title="Discard browser edits">Reset</button><button class="btn" id="go">Present ▸</button></div>
+</header>
+
+<div id="deck">
+<div class="sl" data-sid="s01">
+<!-- ============================ 01 TITLE ============================ -->
+<div class="cap"><span>01 · Title</span><span><b>open</b> · 0:20</span></div>
+<section class="slide">
+  <div class="panels" style="grid-template-columns:1fr">
+    <div class="p-ink"><div class="mg"></div>
+      <div class="ab lbl dim" style="left:3.4cqw;top:3.4cqw">16.S893 · Final talk · Fall 2026</div>
+      <div class="ab disp c-plumtxt" style="left:3cqw;top:9.5cqw;font-size:13.5cqw">Ceiba</div>
+      <div class="ab" style="left:3.4cqw;top:23.5cqw;width:44cqw;height:.35cqw;background:var(--cream);opacity:.9"></div>
+      <div class="ab quote c-cream" style="left:3.4cqw;top:26cqw;width:44cqw;font-size:2.55cqw;line-height:1.14">Agentic literature-to-graph experiments for storm formation and intensification</div>
+      <div class="ab lbl" style="left:3.4cqw;bottom:3.4cqw">Allegra Farrar</div>
+      <img class="ab lift" src="img/maria_plum.png" alt="Hurricane Maria, GOES-16" style="width: 31.96cqw; animation: 240s linear infinite slowspin; z-index: 1; inset: 19.06cqw auto auto 56.74cqw;" data-norm="1">
+      <img class="ab lift" src="img/ceiba_real.png" alt="300-year-old ceiba tree, Vieques, Puerto Rico" style="width: 16.13cqw; z-index: 3; inset: 5.28cqw auto auto 41.79cqw; rotate: 9deg;" data-norm="1">
+      <div class="grain"></div>
+    </div>
+  </div>
+</section>
+<p class="say"><b>Say:</b> the project's name and what it means. The ceiba is Puerto Rico's native silk-cotton tree, which stands through hurricanes. Then give the one-line subtitle.</p>
+</div>
+
+<div class="sl" data-sid="s02">
+<!-- ============================ 02 SET THE SCENE ============================ -->
+<div class="cap"><span>02 · The research vision</span><span><b>1 · the problem</b> · 1:15</span></div>
+<section class="slide">
+  <div class="panels" style="grid-template-columns:30fr 70fr">
+    <div class="p-photo ht"><img src="img/pr_aerial.jpg" alt="Aerial view of damage in Puerto Rico after Hurricane Maria" style="filter:saturate(.75) contrast(1.05)">
+      <div class="ab disp c-cream" style="left:2.2cqw;bottom:4cqw;font-size:4.4cqw;text-shadow:0 .2cqw 1.4cqw rgba(0,0,0,.45)">Warnings<br>run late</div>
+    </div>
+    <div class="p-paper">
+      <div class="ab lbl dim rv-14" style="left:2.6cqw;top:2.4cqw">The research vision</div>
+      <div class="ab disp c-ink" style="left:2.4cqw;top:5.4cqw;width:60cqw;font-size:2.9cqw;line-height:.95">Which satellite data matters <span class="c-plum">in time to act?</span></div>
+      <!-- decision window -->
+      <div class="ab rv-band" style="left:37.4cqw;top:14.6cqw;width:15.8cqw;height:30.8cqw"></div>
+      <div class="ab rv-bl" style="left:38.2cqw;top:40.2cqw;width:14.4cqw"><span class="lbl rv-14">Decision window</span><div class="blurb s">when people on the ground need it</div></div>
+      <!-- today lane -->
+      <div class="ab lbl rv-lt rv-14" style="left:2.6cqw;top:16.2cqw">Today</div>
+      <img class="ab rv-sat" src="img/cygnss_b.png" alt="Satellite" style="left:2.4cqw;top:20.5cqw;width:5.8cqw">
+      <i class="ab rv-a rv-ag" style="left:8.5cqw;top:22.200000000000003cqw;width:1.7cqw"></i><div class="ab rv-b rv-t" style="left:10.4cqw;top:19.6cqw;width:13.6cqw">Full data assimilation</div>
+      <i class="ab rv-a rv-ag" style="left:24.2cqw;top:22.200000000000003cqw;width:2.9cqw"></i><div class="ab rv-b rv-t" style="left:27.3cqw;top:19.6cqw;width:8.4cqw">Forecast</div>
+      <i class="ab rv-a rv-ag" style="left:35.9cqw;top:22.200000000000003cqw;width:2.9cqw"></i><div class="ab rv-b rv-t" style="left:39cqw;top:19.6cqw;width:8.4cqw">Warning</div>
+      <i class="ab rv-a rv-ag" style="left:47.6cqw;top:22.200000000000003cqw;width:5.8cqw"></i>
+      <div class="ab rv-ppl rv-late" style="left:53.6cqw;top:19.9cqw"><img src="img/caricoos_team.jpg" alt="Community"></div>
+      <div class="ab lbl rv-cl rv-14" style="left:58.8cqw;top:21.5cqw">Community</div>
+      <div class="ab rv-delay" style="left:10.4cqw;top:25.8cqw;width:47.8cqw"><span>hours of delay</span></div>
+      <!-- proposed lane -->
+      <div class="ab lbl rv-lp rv-14" style="left:2.6cqw;top:30.2cqw">Proposed</div>
+      <img class="ab rv-sat" src="img/cygnss_b.png" alt="Satellite" style="left:2.4cqw;top:34.5cqw;width:5.8cqw">
+      <i class="ab rv-a rv-ab" style="left:8.5cqw;top:36.2cqw;width:1.7cqw"></i><div class="ab rv-b rv-p rv-zoom" style="left:10.4cqw;top:33.6cqw;width:11.4cqw">Lightweight assimilation</div>
+      <i class="ab rv-a rv-ab" style="left:22cqw;top:36.2cqw;width:2.5cqw"></i><div class="ab rv-b rv-p" style="left:24.7cqw;top:33.6cqw;width:9.4cqw">Information value</div>
+      <i class="ab rv-a rv-ab" style="left:34.3cqw;top:36.2cqw;width:2.2cqw"></i><div class="ab rv-b rv-p" style="left:36.7cqw;top:33.6cqw;width:8.8cqw">Targeted alerts</div>
+      <i class="ab rv-a rv-ab" style="left:45.7cqw;top:36.2cqw;width:1.6cqw"></i>
+      <div class="ab rv-ppl" style="left:47.5cqw;top:33.9cqw"><img src="img/caricoos_team.jpg" alt="Community"></div>
+      <!-- time axis -->
+      <i class="ab rv-axis" style="left:2.6cqw;top:47.4cqw;width:61.6cqw"></i>
+      <div class="ab lbl dim rv-14" style="left:2.6cqw;top:48.6cqw">Time after observation →</div>
+      <div class="grain"></div>
+    </div>
+  </div>
+</section>
+<p class="say"><b>Say:</b> satellites measure one piece of a hurricane system. We want to know, in near real time, which measurements matter and who needs to hear about them. Today that answer runs through full data assimilation and a forecast, which merges everything and is accurate but slow, so it lands after the decision window. The proposed route estimates one measurement's value quickly and reaches people inside the window.</p>
+</div>
+
+<div class="sl" data-sid="s21">
+<!-- ============================ THIS CLASS: ONE PIECE ============================ -->
+<div class="cap"><span>03 · This class: one piece</span><span><b>1 · the problem</b> · 1:00</span></div>
+<section class="slide">
+  <div class="panels" style="grid-template-columns:64fr 36fr">
+    <div class="p-paper">
+      <div class="ab lbl dim rv-14" style="left:3cqw;top:2.4cqw">Zoom in</div>
+      <div class="ab rv-b rv-p" style="left:3cqw;top:5.6cqw;width:17.6cqw;height:4.6cqw;font-size:1.45cqw">Lightweight assimilation</div>
+      <i class="ab rv-br" style="left:5.2cqw;top:10.2cqw;height:30.0cqw"></i>
+      
+      <i class="ab rv-tick" style="left:5.2cqw;top:17.6cqw;width:2.6cqw"></i>
+      <div class="ab rv-pc rv-hot" style="left:7.8cqw;top:13.0cqw;width:50.6cqw">
+        <span class="rv-n">1</span><div class="rv-pt"><div class="rv-ph">Causal graph</div><div class="blurb s rv-pd">how a change spreads through the storm</div></div><div class="rv-badge"><span class="lbl rv-14">This project</span><b>Ceiba builds and verifies the graph</b></div>
+      </div>
+      
+      <i class="ab rv-tick" style="left:5.2cqw;top:28.9cqw;width:2.6cqw"></i>
+      <div class="ab rv-pc" style="left:7.8cqw;top:24.3cqw;width:50.6cqw">
+        <span class="rv-n">2</span><div class="rv-pt"><div class="rv-ph">GP model</div><div class="blurb s rv-pd">how much, and how sure</div></div>
+      </div>
+      
+      <i class="ab rv-tick" style="left:5.2cqw;top:40.2cqw;width:2.6cqw"></i>
+      <div class="ab rv-pc" style="left:7.8cqw;top:35.6cqw;width:50.6cqw">
+        <span class="rv-n">3</span><div class="rv-pt"><div class="rv-ph">Regional experts</div><div class="blurb s rv-pd">which changes affect decisions</div></div>
+      </div>
+      <div class="grain"></div>
+    </div>
+    <div class="p-ink"><div class="mg"></div>
+      <div class="ab lbl dim rv-14" style="left:2.6cqw;top:2.4cqw">This class</div>
+      <div class="ab disp c-cream" style="left:2.4cqw;top:6.2cqw;font-size:4.4cqw">One piece:<br><span class="c-plumtxt">the graph</span></div>
+      <div class="ab blurb c-cream" style="left:2.6cqw;top:18.6cqw;width:28cqw;opacity:.8;font-size:1.35cqw">Estimate a measurement&rsquo;s value before the full forecast catches up.</div>
+      <img class="ab lift" src="img/ceiba_real.png" alt="Ceiba tree" style="left:12.4cqw;top:33.6cqw;width:18.4cqw;rotate:-4deg">
+      <div class="grain"></div>
+    </div>
+  </div>
+</section>
+<p class="say"><b>Say:</b> zoom in on the lightweight step. It needs three things: a causal graph for how a change spreads through the storm, a GP model for how much and how sure, and regional experts for which changes affect decisions. This class project is the first piece. Ceiba builds that graph from the literature and tests it.</p>
+</div>
+
+<div class="sl" data-sid="s22">
+<!-- ============================ STORM CAUSAL DEMO (animated) ============================ -->
+<div class="cap"><span>04 · One observation, rippling</span><span><b>1 · the problem</b> · 1:30 · animated, 26 s</span></div>
+<section class="slide" data-storm>
+  <div class="panels" style="grid-template-columns:1fr">
+    <div class="p-paper">
+      <iframe class="storm-frame" src="img/storm-causal-demo.svg" title="One observation rippling through a storm and its causal graph" loading="lazy"></iframe>
+    </div>
+  </div>
+</section>
+<p class="say"><b>Say:</b> this is what the causal graph buys you. One satellite reading of 5 m/s stronger surface winds, and you can follow where it goes: more evaporation, taller eyewall towers, lower pressure, a stronger storm. Then, 24 h later, the brake: the same winds stir up cold water. When presenting, the animation restarts each time this slide comes up. Restart and pause buttons are at the top right.</p>
+</div>
+
+<div class="sl" data-sid="s18">
+<!-- ============================ OVERVIEW ============================ -->
+<div class="cap"><span>05 · How Ceiba works</span><span><b>2 · your setup</b> · 1:30</span></div>
+<section class="slide">
+  <div class="panels" style="grid-template-columns:30fr 70fr">
+    <div class="p-ink"><div class="mg"></div>
+      <div class="ab lbl dim" style="left:2.4cqw;top:2.4cqw">Project overview</div>
+      <div class="ab disp c-cream" style="left:2.2cqw;top:5.8cqw;font-size:4.1cqw">How Ceiba<br><span class="c-plumtxt">works</span></div>
+      <div class="ab blurb s c-cream" style="left:2.4cqw;top:15.2cqw;width:24cqw;opacity:.72">Building the causal graph from the literature</div>
+      <div class="ab" style="left:2.4cqw;top:20cqw;width:24.6cqw;display:flex;flex-direction:column;gap:.9cqw">
+        <div class="card plum cut1"><span class="lbl">Me · scientific director</span><div class="blurb s">Set the queue · triage papers · sign decisions</div></div>
+        <div class="card blue cut2"><span class="lbl">Orchestrator · main agent</span><div class="blurb s">Runs the session · keeps the logs</div></div>
+        <div class="card blue cut1"><span class="lbl">Literature agent · subagent</span><div class="blurb s">Finds claims · draws no conclusions</div></div>
+        <div class="card cut2"><span class="lbl">Scripts · no LLM</span><div class="blurb s">Steps 2–4 · never see the papers</div></div>
+      </div>
+      <div class="grain"></div>
+    </div>
+    <div class="p-paper"><div class="mg"></div>
+      <div class="ab lbl dim" style="left:3cqw;top:2.4cqw">One causal edge, start to finish</div>
+      <div class="ab ov-in" style="left:3cqw;top:6.2cqw"><b>Queue</b> · current edges first, then proposed</div>
+      <div class="ab ov-in ov-ext" style="left:13.4cqw;top:9.6cqw"><b>Papers</b> · journals · alerts · mine</div>
+      <div class="ab ov-in ov-ext" style="left:34.2cqw;top:9.6cqw"><b>Storm data</b> · ERA5 · GLORYS12 · HURDAT2</div>
+      <div class="ab ov-rail" style="left:5.2cqw;top:16.6cqw;width:41.6cqw"></div>
+      <div class="ab ov-drop" style="left:5.2cqw;top:8.4cqw;height:6.2cqw"></div>
+      <div class="ab ov-drop" style="left:15.6cqw;top:11.8cqw;height:2.8cqw"></div>
+      <div class="ab ov-drop" style="left:36.4cqw;top:11.8cqw;height:2.8cqw"></div>
+      <div class="ab ov-st ov-agent" style="left:3.0cqw;top:14.6cqw;width:9.4cqw"><div class="ov-dot">1</div><div class="ov-t">Extract</div><div class="ov-w">Literature agent</div><div class="ov-d">Pulls proposed edges from papers, with page + quote</div></div><div class="ab ov-st ov-script" style="left:13.4cqw;top:14.6cqw;width:9.4cqw"><div class="ov-dot">2</div><div class="ov-t">Plan the test</div><div class="ov-w">Script</div><div class="ov-d">Counts storms per regime · writes the expected result first</div></div><div class="ab ov-st ov-script" style="left:23.8cqw;top:14.6cqw;width:9.4cqw"><div class="ov-dot">3</div><div class="ov-t">Test bench</div><div class="ov-w">Script</div><div class="ov-d">9 fixed checks, blind to the paper</div></div><div class="ab ov-st ov-script" style="left:34.2cqw;top:14.6cqw;width:9.4cqw"><div class="ov-dot">4</div><div class="ov-t">Evidence card</div><div class="ov-w">Script</div><div class="ov-d">Pass / fail per check + a one-line call</div></div><div class="ab ov-st ov-you" style="left:44.6cqw;top:14.6cqw;width:9.4cqw"><div class="ov-dot">5</div><div class="ov-t">You decide</div><div class="ov-w">Me</div><div class="ov-d">Confirm or override · 1–3 min</div></div>
+      <div class="ab ov-loop" style="left:5.2cqw;top:31.2cqw;width:41.6cqw"><span>new claims &amp; conflicts go back to step 1</span></div>
+      <div class="ab ov-out" style="right:2.6cqw;top:12.6cqw;width:10.4cqw"><span class="lbl">Output</span><b>graph.yaml</b><div>signed decisions only</div><div class="ov-arrow">↓</div><b>DAG-GP model</b></div>
+      <div class="ab" style="left:3cqw;top:36.6cqw;right:2.6cqw">
+        <div class="lbl dim" style="margin-bottom:.9cqw">Standing files · <span style="color:#8A7556">agents write</span> · <span class="c-plum">I write</span></div>
+        <div class="ov-files"><span class="ov-f ov-fa" title="where we are">STATUS</span><span class="ov-f ov-fa" title="proposed nodes">INBOX</span><span class="ov-f ov-fa" title="datasets + equations">benchmarks</span><span class="ov-f ov-fa" title="claims tested">TRIED</span><span class="ov-f ov-fa" title="every run">LOG</span><span class="ov-f ov-fm" title="goal · nodes · regimes">CONTEXT</span><span class="ov-f ov-fm" title="rules · verdicts">PROTOCOL</span><span class="ov-f ov-fm" title="my verdict + why">decisions/</span></div>
+      </div>
+      <div class="ab blurb s" style="left:3cqw;bottom:2.6cqw;right:2.6cqw;opacity:.72">Every edge is judged per storm stage (formation · early development · rapid intensification) × seasonal dynamics.</div>
+      <div class="grain"></div>
+    </div>
+  </div>
+</section>
+<p class="say"><b>Say:</b> the whole system on one slide. People on the left, one edge's path on the right. The point: papers propose, data only checks, and I sign every decision. The next slide shows how it got this way.</p>
+</div>
+
+<div class="sl" data-sid="s07">
+<!-- ============================ 07 HOW CEIBA EVOLVED (animated) ============================ -->
+<div class="cap"><span>06 · How Ceiba evolved</span><span><b>2 · your setup</b> · 2:00 · animated, 8 phases</span></div>
+<section class="slide" data-cg>
+  <div class="panels" style="grid-template-columns:1fr">
+    <div class="p-cream">
+      <svg class="cg" viewBox="0 0 1280 760" preserveAspectRatio="xMidYMid meet" role="img" aria-label="How the Ceiba build evolved, 8 phases">
+<defs>
+  <marker id="cg-ah"  viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="cg-ah"  d="M0,0 L10,5 L0,10 z"/></marker>
+  <marker id="cg-aht" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path class="cg-aht" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+
+<g class="cg-phase" id="cg-ph0" opacity="1">
+<text class="cg-ph" x="40" y="40">PHASE 1 OF 8 · SEP 2026</text>
+<text class="cg-evt" x="40" y="72">The original plan: satellite driver attribution</text>
+<text class="cg-evs" x="40" y="96">Name which factor is driving a storm, using only what a satellite can see</text>
+<line class="cg-rule" x1="40" y1="112" x2="1240" y2="112"/>
+<rect class="cg-data" x="40" y="170" width="230" height="92" rx="7"/>
+<text class="cg-lbl" x="52" y="189" style="font-size:13px">Hard-coded graph</text>
+<text class="cg-sm" x="52" y="204">6 variables, 9 arrows</text>
+<text class="cg-sm" x="52" y="217">sst → msl → winds</text>
+<text class="cg-sm" x="52" y="230">written by hand</text>
+<rect class="cg-code" x="330" y="170" width="260" height="92" rx="7"/>
+<text class="cg-lbl" x="342" y="189" style="font-size:13px">DAG-GP model</text>
+<text class="cg-sm" x="342" y="204">multi-output Gaussian process</text>
+<text class="cg-sm" x="342" y="217">sparsified by the graph</text>
+<text class="cg-sm" x="342" y="230">(Ayton, Camilli &amp; Williams 2022)</text>
+<rect class="cg-data" x="650" y="170" width="250" height="92" rx="7"/>
+<text class="cg-lbl" x="662" y="189" style="font-size:13px">Satellite input only</text>
+<text class="cg-sm" x="662" y="204">CYGNSS winds</text>
+<text class="cg-sm" x="662" y="217">sparse, irregular sampling</text>
+<text class="cg-sm" x="662" y="230">Hurricane Maria, 2017</text>
+<rect class="cg-key" x="960" y="170" width="280" height="92" rx="7"/>
+<text class="cg-lbl" x="972" y="189" style="font-size:13px">Driver attribution</text>
+<text class="cg-sm" x="972" y="204">which factor is driving</text>
+<text class="cg-sm" x="972" y="217">the storm right now?</text>
+<text class="cg-sm" x="972" y="230">not forecast skill</text>
+<path class="cg-edge" d="M270,216 H328"/>
+<path class="cg-edge" d="M590,216 H648"/>
+<path class="cg-edge" d="M900,216 H958"/>
+<rect class="cg-code" x="330" y="320" width="260" height="70" rx="7"/>
+<text class="cg-lbl" x="342" y="339" style="font-size:13px">Synthetic ground truth</text>
+<text class="cg-sm" x="342" y="354">intensity dynamics from</text>
+<text class="cg-sm" x="342" y="367">Gee &amp; Ravela</text>
+<path class="cg-edge" d="M460,320 V264"/>
+<text class="cg-nbb" x="640" y="470">Every arrow carries a physical delay and a spatial footprint.</text>
+<text class="cg-nb" x="640" y="492">The experiment asks: does attribution survive the sampling cadence satellites actually have?</text>
+<line class="cg-rule" x1="40" y1="628" x2="1240" y2="628"/>
+<text class="cg-badge" x="40" y="646">WHAT CHANGED</text>
+<rect class="cg-key" x="40" y="658" width="8" height="8" rx="2"/>
+<text class="cg-nb" x="56" y="666">Starting point: the session handoff for the causal-graph attribution project.</text>
+<rect class="cg-key" x="40" y="678" width="8" height="8" rx="2"/>
+<text class="cg-nb" x="56" y="686">The graph feeding the model was assumed correct — it was never checked against the literature.</text>
+</g>
+<g class="cg-phase" id="cg-ph1" opacity="0">
+<text class="cg-ph" x="40" y="40">PHASE 2 OF 8 · OCT 2026</text>
+<text class="cg-evt" x="40" y="72">The gap: the graph itself was never verified</text>
+<text class="cg-evs" x="40" y="96">Before attribution can mean anything, the arrows, delays and footprints need evidence</text>
+<line class="cg-rule" x1="40" y1="112" x2="1240" y2="112"/>
+<rect class="cg-data" x="40" y="170" width="230" height="92" rx="7"/>
+<rect class="cg-new" x="37" y="167" width="236" height="98" rx="9"/>
+<text class="cg-lbl" x="52" y="189" style="font-size:13px">Hard-coded graph</text>
+<text class="cg-sm" x="52" y="204">6 variables, 9 arrows</text>
+<text class="cg-sm" x="52" y="217">u10, v10 → Wind10 is a definition,</text>
+<text class="cg-sm" x="52" y="230">not a cause</text>
+<rect class="cg-code" x="330" y="170" width="260" height="92" rx="7"/>
+<text class="cg-lbl" x="342" y="189" style="font-size:13px">DAG-GP model</text>
+<text class="cg-sm" x="342" y="204">unchanged</text>
+<text class="cg-sm" x="342" y="217">now downstream</text>
+<rect class="cg-doc" x="650" y="170" width="590" height="92" rx="7"/>
+<rect class="cg-new" x="647" y="167" width="596" height="98" rx="9"/>
+<text class="cg-lbl" x="662" y="189" style="font-size:13px">New goal: a repeatable way to build the graph from the literature</text>
+<text class="cg-sm" x="662" y="204">comb through papers → derive experiments → decide nodes, edges, delays, spatial extent</text>
+<text class="cg-sm" x="662" y="217">modelled on the optimization-loop and autoresearch figures from class</text>
+<path class="cg-edge" d="M270,216 H328"/>
+<text class="cg-nbb" x="40" y="330">Problems surfaced</text>
+<text class="cg-nb" x="56" y="356">·  Papers disagree, and rarely state the conditions their claims hold under.</text>
+<text class="cg-nb" x="56" y="378">·  Some arrows are definitions (wind speed from u and v), not causes.</text>
+<text class="cg-nb" x="56" y="400">·  No record of which papers support which arrow, or how strongly.</text>
+<text class="cg-nb" x="56" y="422">·  Learning the graph from data was ruled out: too many storm-to-storm one-offs.</text>
+<line class="cg-rule" x1="40" y1="628" x2="1240" y2="628"/>
+<text class="cg-badge" x="40" y="646">WHAT CHANGED</text>
+<rect class="cg-key" x="40" y="658" width="8" height="8" rx="2"/>
+<text class="cg-nb" x="56" y="666">The project splits: graph-building becomes its own system; attribution stays in the DAG-GP project.</text>
+<rect class="cg-key" x="40" y="678" width="8" height="8" rx="2"/>
+<text class="cg-nb" x="56" y="686">Decision: the graph comes from papers. Data only checks claims; it never proposes edges.</text>
+</g>
+<g class="cg-phase" id="cg-ph2" opacity="0">
+<text class="cg-ph" x="40" y="40">PHASE 3 OF 8 · 22 OCT 2026</text>
+<text class="cg-evt" x="40" y="72">First architecture: a six-step evidence loop</text>
+<text class="cg-evs" x="40" y="96">Detailed draft for the pod clinic — roles, standing files, loop, test bench, downstream</text>
+<line class="cg-rule" x1="40" y1="112" x2="1240" y2="112"/>
+<rect class="cg-think" x="40" y="170" width="175" height="72" rx="7"/>
+<text class="cg-lbl" x="52" y="189" style="font-size:13px">1 · Extract</text>
+<text class="cg-sm" x="52" y="204">claim + scope card</text>
+<path class="cg-edge" d="M215,206 H243"/>
+<rect class="cg-code" x="245" y="170" width="175" height="72" rx="7"/>
+<text class="cg-lbl" x="257" y="189" style="font-size:13px">2 · Scope check</text>
+<text class="cg-sm" x="257" y="204">vs your regimes</text>
+<path class="cg-edge" d="M420,206 H448"/>
+<rect class="cg-code" x="450" y="170" width="175" height="72" rx="7"/>
+<text class="cg-lbl" x="462" y="189" style="font-size:13px">3 · Translate</text>
+<text class="cg-sm" x="462" y="204">what it would change</text>
+<path class="cg-edge" d="M625,206 H653"/>
+<rect class="cg-code" x="655" y="170" width="175" height="72" rx="7"/>
+<text class="cg-lbl" x="667" y="189" style="font-size:13px">4 · Blind test</text>
+<text class="cg-sm" x="667" y="204">test bench on regime data</text>
+<path class="cg-edge" d="M830,206 H858"/>
+<rect class="cg-code" x="860" y="170" width="175" height="72" rx="7"/>
+<text class="cg-lbl" x="872" y="189" style="font-size:13px">5 · Compare</text>
+<text class="cg-sm" x="872" y="204">agrees / conflicts</text>
+<path class="cg-edge" d="M1035,206 H1063"/>
+<rect class="cg-key" x="1065" y="170" width="175" height="72" rx="7"/>
+<text class="cg-lbl" x="1077" y="189" style="font-size:13px">6 · Review card</text>
+<text class="cg-sm" x="1077" y="204">you decide</text>
+<rect class="cg-key" x="40" y="280" width="380" height="92" rx="7"/>
+<text class="cg-lbl" x="52" y="299" style="font-size:13px">Roles</text>
+<text class="cg-sm" x="52" y="314">you · orchestrator · literature agent · test agent</text>
+<text class="cg-sm" x="52" y="327">neither agent sees the other's work</text>
+<rect class="cg-doc" x="450" y="280" width="380" height="92" rx="7"/>
+<text class="cg-lbl" x="462" y="299" style="font-size:13px">Standing files</text>
+<text class="cg-sm" x="462" y="314">STATUS · HANDOFF · CONTEXT · LOOP</text>
+<text class="cg-sm" x="462" y="327">data-registry · LOG</text>
+<rect class="cg-code" x="860" y="280" width="380" height="92" rx="7"/>
+<text class="cg-lbl" x="872" y="299" style="font-size:13px">Test bench</text>
+<text class="cg-sm" x="872" y="314">T0 definition · T1 lag · T2 independence</text>
+<text class="cg-sm" x="872" y="327">T3 drop-a-node · S footprint · T4 emulator</text>
+<rect class="cg-data" x="40" y="400" width="1200" height="60" rx="7"/>
+<text class="cg-lbl" x="52" y="419" style="font-size:13px">Downstream: regime loop · training · inference — all read graph.yaml, none edit it</text>
+<line class="cg-rule" x1="40" y1="628" x2="1240" y2="628"/>
+<text class="cg-badge" x="40" y="646">WHAT CHANGED</text>
+<rect class="cg-key" x="40" y="658" width="8" height="8" rx="2"/>
+<text class="cg-nb" x="56" y="666">First full draft: six loop steps, four roles, six standing files, a T0–T4 test bench.</text>
+<rect class="cg-key" x="40" y="678" width="8" height="8" rx="2"/>
+<text class="cg-nb" x="56" y="686">Feedback: too much detail to follow — "I need to see it before I can dig into the details."</text>
+</g>
+<g class="cg-phase" id="cg-ph3" opacity="0">
+<text class="cg-ph" x="40" y="40">PHASE 4 OF 8 · 4 NOV 2026</text>
+<text class="cg-evt" x="40" y="72">Simplified: five modules joined by files</text>
+<text class="cg-evs" x="40" y="96">Each module takes a file in and hands a file on</text>
+<line class="cg-rule" x1="40" y1="112" x2="1240" y2="112"/>
+<text class="cg-h2" x="40" y="138">① ROLES</text>
+<rect class="cg-key" x="40" y="146" width="285" height="50" rx="7"/>
+<text class="cg-lbl" x="52" y="165" style="font-size:13px">You — Scientific Director</text>
+<text class="cg-sm" x="52" y="180">set queue order · decide</text>
+<text class="cg-sm" x="52" y="193"></text>
+<rect class="cg-think" x="345" y="146" width="285" height="50" rx="7"/>
+<text class="cg-lbl" x="357" y="165" style="font-size:13px">Orchestrator</text>
+<text class="cg-sm" x="357" y="180">main agent · launches subagents</text>
+<text class="cg-sm" x="357" y="193"></text>
+<rect class="cg-think" x="650" y="146" width="285" height="50" rx="7"/>
+<text class="cg-lbl" x="662" y="165" style="font-size:13px">Literature agent</text>
+<text class="cg-sm" x="662" y="180">extracts claims · page + quote</text>
+<text class="cg-sm" x="662" y="193"></text>
+<rect class="cg-think" x="955" y="146" width="285" height="50" rx="7"/>
+<text class="cg-lbl" x="967" y="165" style="font-size:13px">Test agent — blind</text>
+<text class="cg-sm" x="967" y="180">runs fixed tests · no papers</text>
+<text class="cg-sm" x="967" y="193"></text>
+<text class="cg-h2" x="40" y="228">② STANDING FILES</text>
+<rect class="cg-doc" x="40" y="236" width="143" height="50" rx="7"/>
+<text class="cg-lbl" x="52" y="255" style="font-size:12px">STATUS.md</text>
+<text class="cg-sm" x="52" y="270">where we are</text>
+<rect class="cg-doc" x="191" y="236" width="143" height="50" rx="7"/>
+<text class="cg-lbl" x="203" y="255" style="font-size:12px">HANDOFF.md</text>
+<text class="cg-sm" x="203" y="270">goal · decisions</text>
+<rect class="cg-key" x="342" y="236" width="143" height="50" rx="7"/>
+<text class="cg-lbl" x="354" y="255" style="font-size:12px">CONTEXT.md</text>
+<text class="cg-sm" x="354" y="270">nodes · regimes</text>
+<rect class="cg-key" x="493" y="236" width="143" height="50" rx="7"/>
+<text class="cg-lbl" x="505" y="255" style="font-size:12px">LOOP.md</text>
+<text class="cg-sm" x="505" y="270">agent rules</text>
+<rect class="cg-doc" x="644" y="236" width="143" height="50" rx="7"/>
+<rect class="cg-new" x="641" y="233" width="149" height="56" rx="9"/>
+<text class="cg-lbl" x="656" y="255" style="font-size:12px">benchmarks.yaml</text>
+<text class="cg-sm" x="656" y="270">datasets</text>
+<rect class="cg-log" x="795" y="236" width="143" height="50" rx="7"/>
+<rect class="cg-new" x="792" y="233" width="149" height="56" rx="9"/>
+<text class="cg-lbl" x="807" y="255" style="font-size:12px">TRIED.md</text>
+<text class="cg-sm" x="807" y="270">claims tried</text>
+<rect class="cg-log" x="946" y="236" width="143" height="50" rx="7"/>
+<text class="cg-lbl" x="958" y="255" style="font-size:12px">LOG.md</text>
+<text class="cg-sm" x="958" y="270">every run</text>
+<text class="cg-h2" x="40" y="328">③ PIPELINE</text>
+<rect class="cg-doc" x="40" y="336" width="170" height="110" rx="7"/>
+<rect class="cg-new" x="37" y="333" width="176" height="116" rx="9"/>
+<text class="cg-lbl" x="52" y="355" style="font-size:13px">Queue</text>
+<text class="cg-badge" x="52" y="369">FILE</text>
+<text class="cg-sm" x="52" y="384">open questions</text>
+<text class="cg-sm" x="52" y="397">≤ 3 in testing</text>
+<path class="cg-edge" d="M210,392 H244"/>
+<rect class="cg-think" x="246" y="336" width="170" height="110" rx="7"/>
+<text class="cg-lbl" x="258" y="355" style="font-size:13px">1 · Extract</text>
+<text class="cg-badge" x="258" y="369">AGENT</text>
+<text class="cg-sm" x="258" y="384">claims as fields:</text>
+<text class="cg-sm" x="258" y="397">exists · sign · lag</text>
+<path class="cg-edge" d="M416,392 H450"/>
+<rect class="cg-code" x="452" y="336" width="170" height="110" rx="7"/>
+<rect class="cg-new" x="449" y="333" width="176" height="116" rx="9"/>
+<text class="cg-lbl" x="464" y="355" style="font-size:13px">2 · Plan the test</text>
+<text class="cg-badge" x="464" y="369">SCRIPT</text>
+<text class="cg-sm" x="464" y="384">map fields → tests</text>
+<text class="cg-sm" x="464" y="397">prediction first</text>
+<path class="cg-edge" d="M622,392 H656"/>
+<rect class="cg-code" x="658" y="336" width="170" height="110" rx="7"/>
+<text class="cg-lbl" x="670" y="355" style="font-size:13px">3 · Test bench</text>
+<text class="cg-badge" x="670" y="369">SCRIPT</text>
+<text class="cg-sm" x="670" y="384">benchmarks pass</text>
+<text class="cg-sm" x="670" y="397">fixed causal tests</text>
+<path class="cg-edge" d="M828,392 H862"/>
+<rect class="cg-code" x="864" y="336" width="170" height="110" rx="7"/>
+<rect class="cg-new" x="861" y="333" width="176" height="116" rx="9"/>
+<text class="cg-lbl" x="876" y="355" style="font-size:13px">4 · Card</text>
+<text class="cg-badge" x="876" y="369">SCRIPT</text>
+<text class="cg-sm" x="876" y="384">n independent papers</text>
+<text class="cg-sm" x="876" y="397">✓ ✗ n/a · one plot</text>
+<path class="cg-edge" d="M1034,392 H1068"/>
+<rect class="cg-key" x="1070" y="336" width="170" height="110" rx="7"/>
+<text class="cg-lbl" x="1082" y="355" style="font-size:13px">5 · You decide</text>
+<text class="cg-badge" x="1082" y="369">YOU</text>
+<text class="cg-sm" x="1082" y="384">1–3 min per card</text>
+<text class="cg-sm" x="1082" y="397">override = reason</text>
+<rect class="cg-data" x="246" y="472" width="170" height="48" rx="7"/>
+<text class="cg-lbl" x="258" y="491" style="font-size:13px">Papers</text>
+<text class="cg-sm" x="258" y="506">targeted search + alerts</text>
+<rect class="cg-data" x="658" y="472" width="170" height="48" rx="7"/>
+<text class="cg-lbl" x="670" y="491" style="font-size:13px">Synthetic system</text>
+<text class="cg-sm" x="670" y="506">tests proven first</text>
+<rect class="cg-code" x="1070" y="472" width="170" height="48" rx="7"/>
+<rect class="cg-new" x="1067" y="469" width="176" height="54" rx="9"/>
+<text class="cg-lbl" x="1082" y="491" style="font-size:13px">graph.yaml</text>
+<text class="cg-sm" x="1082" y="506">→ DAG-GP model</text>
+<line class="cg-rule" x1="40" y1="556" x2="1240" y2="556"/>
+<text class="cg-badge" x="40" y="574">WHAT CHANGED</text>
+<rect class="cg-key" x="40" y="586" width="8" height="8" rx="2"/>
+<text class="cg-nb" x="56" y="594">Six loop steps → five modules; the queue becomes the entry point; ≥ 3 / ≥ 5 independent papers on each card.</text>
+<rect class="cg-key" x="40" y="606" width="8" height="8" rx="2"/>
+<text class="cg-nb" x="56" y="614">Added TRIED.md (append-only, no repeats) and benchmarks.yaml; downstream shrinks to one file: graph.yaml.</text>
+</g>
+<g class="cg-phase" id="cg-ph4" opacity="0">
+<text class="cg-ph" x="40" y="40">PHASE 5 OF 8 · 10 NOV – 1 DEC 2026</text>
+<text class="cg-evt" x="40" y="72">Who writes what</text>
+<text class="cg-evs" x="40" y="96">Every box names its writer; human-only files are yours alone</text>
+<line class="cg-rule" x1="40" y1="112" x2="1240" y2="112"/>
+<text class="cg-h2" x="40" y="138">① ROLES</text>
+<rect class="cg-key" x="40" y="146" width="285" height="50" rx="7"/>
+<rect class="cg-new" x="37" y="143" width="291" height="56" rx="9"/>
+<text class="cg-lbl" x="52" y="165" style="font-size:13px">You — Scientific Director</text>
+<text class="cg-sm" x="52" y="180">PERSON · write CONTEXT · PROTOCOL</text>
+<text class="cg-sm" x="52" y="193"></text>
+<rect class="cg-think" x="345" y="146" width="285" height="50" rx="7"/>
+<rect class="cg-new" x="342" y="143" width="291" height="56" rx="9"/>
+<text class="cg-lbl" x="357" y="165" style="font-size:13px">Orchestrator</text>
+<text class="cg-sm" x="357" y="180">MAIN AGENT · keeps STATUS · TRIED · LOG</text>
+<text class="cg-sm" x="357" y="193"></text>
+<rect class="cg-think" x="650" y="146" width="285" height="50" rx="7"/>
+<rect class="cg-new" x="647" y="143" width="291" height="56" rx="9"/>
+<text class="cg-lbl" x="662" y="165" style="font-size:13px">Literature agent</text>
+<text class="cg-sm" x="662" y="180">SUBAGENT · writes claims · INBOX</text>
+<text class="cg-sm" x="662" y="193"></text>
+<rect class="cg-think" x="955" y="146" width="285" height="50" rx="7"/>
+<rect class="cg-new" x="952" y="143" width="291" height="56" rx="9"/>
+<text class="cg-lbl" x="967" y="165" style="font-size:13px">Test agent — blind</text>
+<text class="cg-sm" x="967" y="180">SUBAGENT · never sees papers</text>
+<text class="cg-sm" x="967" y="193"></text>
+<text class="cg-h2" x="40" y="228">② STANDING FILES</text>
+<rect class="cg-doc" x="40" y="236" width="143" height="50" rx="7"/>
+<text class="cg-lbl" x="52" y="255" style="font-size:12px">STATUS.md</text>
+<text class="cg-sm" x="52" y="270">orchestrator writes</text>
+<rect class="cg-doc" x="191" y="236" width="143" height="50" rx="7"/>
+<rect class="cg-new" x="188" y="233" width="149" height="56" rx="9"/>
+<text class="cg-lbl" x="203" y="255" style="font-size:12px">INBOX.md</text>
+<text class="cg-sm" x="203" y="270">proposed nodes</text>
+<rect class="cg-doc" x="342" y="236" width="143" height="50" rx="7"/>
+<text class="cg-lbl" x="354" y="255" style="font-size:12px">benchmarks.yaml</text>
+<text class="cg-sm" x="354" y="270">agent adds · you OK</text>
+<rect class="cg-log" x="493" y="236" width="143" height="50" rx="7"/>
+<text class="cg-lbl" x="505" y="255" style="font-size:12px">TRIED.md</text>
+<text class="cg-sm" x="505" y="270">append-only</text>
+<rect class="cg-log" x="644" y="236" width="143" height="50" rx="7"/>
+<text class="cg-lbl" x="656" y="255" style="font-size:12px">LOG.md</text>
+<text class="cg-sm" x="656" y="270">append-only</text>
+<rect class="cg-key" x="795" y="236" width="143" height="50" rx="7"/>
+<text class="cg-lbl" x="807" y="255" style="font-size:12px">CONTEXT.md</text>
+<text class="cg-sm" x="807" y="270">you write</text>
+<rect class="cg-key" x="946" y="236" width="143" height="50" rx="7"/>
+<rect class="cg-new" x="943" y="233" width="149" height="56" rx="9"/>
+<text class="cg-lbl" x="958" y="255" style="font-size:12px">PROTOCOL.md</text>
+<text class="cg-sm" x="958" y="270">renamed from LOOP</text>
+<rect class="cg-key" x="1097" y="236" width="143" height="50" rx="7"/>
+<rect class="cg-new" x="1094" y="233" width="149" height="56" rx="9"/>
+<text class="cg-lbl" x="1109" y="255" style="font-size:12px">decisions/</text>
+<text class="cg-sm" x="1109" y="270">replaces HANDOFF</text>
+<text class="cg-h2" x="40" y="328">③ PIPELINE</text>
+<rect class="cg-doc" x="40" y="336" width="170" height="110" rx="7"/>
+<text class="cg-lbl" x="52" y="355" style="font-size:13px">Queue</text>
+<text class="cg-badge" x="52" y="369">FILE</text>
+<text class="cg-sm" x="52" y="384">queue.yaml</text>
+<text class="cg-sm" x="52" y="397">you set the order</text>
+<path class="cg-edge" d="M210,392 H244"/>
+<rect class="cg-think" x="246" y="336" width="170" height="110" rx="7"/>
+<rect class="cg-new" x="243" y="333" width="176" height="116" rx="9"/>
+<text class="cg-lbl" x="258" y="355" style="font-size:13px">1 · Extract</text>
+<text class="cg-badge" x="258" y="369">LITERATURE SUBAGENT</text>
+<text class="cg-sm" x="258" y="384">equations → claims</text>
+<text class="cg-sm" x="258" y="397">papers/to-scan/</text>
+<path class="cg-edge" d="M416,392 H450"/>
+<rect class="cg-code" x="452" y="336" width="170" height="110" rx="7"/>
+<text class="cg-lbl" x="464" y="355" style="font-size:13px">2 · Plan the test</text>
+<text class="cg-badge" x="464" y="369">SCRIPT</text>
+<text class="cg-sm" x="464" y="384">checks TRIED first</text>
+<text class="cg-sm" x="464" y="397">prediction first</text>
+<path class="cg-edge" d="M622,392 H656"/>
+<rect class="cg-code" x="658" y="336" width="170" height="110" rx="7"/>
+<rect class="cg-new" x="655" y="333" width="176" height="116" rx="9"/>
+<text class="cg-lbl" x="670" y="355" style="font-size:13px">3 · Test bench</text>
+<text class="cg-badge" x="670" y="369">SUBAGENT + SCRIPTS</text>
+<text class="cg-sm" x="670" y="384">agent part launched</text>
+<text class="cg-sm" x="670" y="397">fixed scripts part</text>
+<path class="cg-edge" d="M828,392 H862"/>
+<rect class="cg-code" x="864" y="336" width="170" height="110" rx="7"/>
+<rect class="cg-new" x="861" y="333" width="176" height="116" rx="9"/>
+<text class="cg-lbl" x="876" y="355" style="font-size:13px">4 · Card</text>
+<text class="cg-badge" x="876" y="369">SCRIPT</text>
+<text class="cg-sm" x="876" y="384">supported → tested</text>
+<text class="cg-sm" x="876" y="397">→ established</text>
+<path class="cg-edge" d="M1034,392 H1068"/>
+<rect class="cg-key" x="1070" y="336" width="170" height="110" rx="7"/>
+<rect class="cg-new" x="1067" y="333" width="176" height="116" rx="9"/>
+<text class="cg-lbl" x="1082" y="355" style="font-size:13px">5 · You decide</text>
+<text class="cg-badge" x="1082" y="369">YOU</text>
+<text class="cg-sm" x="1082" y="384">decisions/E-xx.md</text>
+<text class="cg-sm" x="1082" y="397">INDEX.md rebuilt</text>
+<rect class="cg-data" x="246" y="472" width="170" height="48" rx="7"/>
+<text class="cg-lbl" x="258" y="491" style="font-size:13px">Papers</text>
+<text class="cg-sm" x="258" y="506">pinned · alerts · yours</text>
+<rect class="cg-data" x="658" y="472" width="170" height="48" rx="7"/>
+<text class="cg-lbl" x="670" y="491" style="font-size:13px">Synthetic system</text>
+<text class="cg-sm" x="670" y="506">tests proven first</text>
+<rect class="cg-code" x="1070" y="472" width="170" height="48" rx="7"/>
+<text class="cg-lbl" x="1082" y="491" style="font-size:13px">graph.yaml</text>
+<text class="cg-sm" x="1082" y="506">signed decisions only</text>
+<line class="cg-rule" x1="40" y1="556" x2="1240" y2="556"/>
+<text class="cg-badge" x="40" y="574">WHAT CHANGED</text>
+<rect class="cg-key" x="40" y="586" width="8" height="8" rx="2"/>
+<text class="cg-nb" x="56" y="594">LOOP.md → PROTOCOL.md; HANDOFF.md dropped — your signed decisions/ are the record of conclusions.</text>
+<rect class="cg-key" x="40" y="606" width="8" height="8" rx="2"/>
+<text class="cg-nb" x="56" y="614">Added INBOX.md for proposed nodes; access and quick-reference tables; files tagged with the steps that use them.</text>
+<rect class="cg-key" x="40" y="626" width="8" height="8" rx="2"/>
+<text class="cg-nb" x="56" y="634">Cumulative tiers decided: supported → tested → established. Equations enter as claims.</text>
+</g>
+<g class="cg-phase" id="cg-ph5" opacity="0">
+<text class="cg-ph" x="40" y="40">PHASE 6 OF 8 · NOV – DEC 2026</text>
+<text class="cg-evt" x="40" y="72">The test bench, argued from the literature</text>
+<text class="cg-evs" x="40" y="96">A grill session with cited sources settled what each check must show</text>
+<line class="cg-rule" x1="40" y1="112" x2="1240" y2="112"/>
+<text class="cg-h2" x="40" y="138">① ROLES</text>
+<rect class="cg-key" x="40" y="146" width="285" height="50" rx="7"/>
+<text class="cg-lbl" x="52" y="165" style="font-size:13px">You — Scientific Director</text>
+<text class="cg-sm" x="52" y="180">PERSON · write CONTEXT · PROTOCOL</text>
+<text class="cg-sm" x="52" y="193"></text>
+<rect class="cg-think" x="345" y="146" width="285" height="50" rx="7"/>
+<text class="cg-lbl" x="357" y="165" style="font-size:13px">Orchestrator</text>
+<text class="cg-sm" x="357" y="180">MAIN AGENT · keeps STATUS · TRIED · LOG</text>
+<text class="cg-sm" x="357" y="193"></text>
+<rect class="cg-think" x="650" y="146" width="285" height="50" rx="7"/>
+<text class="cg-lbl" x="662" y="165" style="font-size:13px">Literature agent</text>
+<text class="cg-sm" x="662" y="180">SUBAGENT · writes claims · INBOX</text>
+<text class="cg-sm" x="662" y="193"></text>
+<rect class="cg-think" x="955" y="146" width="285" height="50" rx="7"/>
+<text class="cg-lbl" x="967" y="165" style="font-size:13px">Test agent — blind</text>
+<text class="cg-sm" x="967" y="180">SUBAGENT · never sees papers</text>
+<text class="cg-sm" x="967" y="193"></text>
+<text class="cg-h2" x="40" y="228">② STANDING FILES</text>
+<rect class="cg-doc" x="40" y="236" width="143" height="50" rx="7"/>
+<text class="cg-lbl" x="52" y="255" style="font-size:12px">STATUS.md</text>
+<text class="cg-sm" x="52" y="270">orchestrator writes</text>
+<rect class="cg-doc" x="191" y="236" width="143" height="50" rx="7"/>
+<text class="cg-lbl" x="203" y="255" style="font-size:12px">INBOX.md</text>
+<text class="cg-sm" x="203" y="270">proposed nodes</text>
+<rect class="cg-doc" x="342" y="236" width="143" height="50" rx="7"/>
+<text class="cg-lbl" x="354" y="255" style="font-size:12px">benchmarks.yaml</text>
+<text class="cg-sm" x="354" y="270">agent adds · you OK</text>
+<rect class="cg-log" x="493" y="236" width="143" height="50" rx="7"/>
+<text class="cg-lbl" x="505" y="255" style="font-size:12px">TRIED.md</text>
+<text class="cg-sm" x="505" y="270">append-only</text>
+<rect class="cg-log" x="644" y="236" width="143" height="50" rx="7"/>
+<text class="cg-lbl" x="656" y="255" style="font-size:12px">LOG.md</text>
+<text class="cg-sm" x="656" y="270">append-only</text>
+<rect class="cg-key" x="795" y="236" width="143" height="50" rx="7"/>
+<text class="cg-lbl" x="807" y="255" style="font-size:12px">CONTEXT.md</text>
+<text class="cg-sm" x="807" y="270">you write</text>
+<rect class="cg-key" x="946" y="236" width="143" height="50" rx="7"/>
+<text class="cg-lbl" x="958" y="255" style="font-size:12px">PROTOCOL.md</text>
+<text class="cg-sm" x="958" y="270">renamed from LOOP</text>
+<rect class="cg-key" x="1097" y="236" width="143" height="50" rx="7"/>
+<text class="cg-lbl" x="1109" y="255" style="font-size:12px">decisions/</text>
+<text class="cg-sm" x="1109" y="270">replaces HANDOFF</text>
+<text class="cg-h2" x="40" y="328">③ PIPELINE</text>
+<rect class="cg-doc" x="40" y="336" width="170" height="110" rx="7"/>
+<rect class="cg-new" x="37" y="333" width="176" height="116" rx="9"/>
+<text class="cg-lbl" x="52" y="355" style="font-size:13px">Queue</text>
+<text class="cg-badge" x="52" y="369">FILE</text>
+<text class="cg-sm" x="52" y="384">current edges first</text>
+<text class="cg-sm" x="52" y="397">then proposed edges</text>
+<path class="cg-edge" d="M210,392 H244"/>
+<rect class="cg-think" x="246" y="336" width="170" height="110" rx="7"/>
+<rect class="cg-new" x="243" y="333" width="176" height="116" rx="9"/>
+<text class="cg-lbl" x="258" y="355" style="font-size:13px">1 · Extract</text>
+<text class="cg-badge" x="258" y="369">LITERATURE SUBAGENT</text>
+<text class="cg-sm" x="258" y="384">corroboration search</text>
+<text class="cg-sm" x="258" y="397">agree + disagree</text>
+<path class="cg-edge" d="M416,392 H450"/>
+<rect class="cg-code" x="452" y="336" width="170" height="110" rx="7"/>
+<rect class="cg-new" x="449" y="333" width="176" height="116" rx="9"/>
+<text class="cg-lbl" x="464" y="355" style="font-size:13px">2 · Plan the test</text>
+<text class="cg-badge" x="464" y="369">SCRIPT</text>
+<text class="cg-sm" x="464" y="384">counts storms</text>
+<text class="cg-sm" x="464" y="397">per regime</text>
+<path class="cg-edge" d="M622,392 H656"/>
+<rect class="cg-code" x="658" y="336" width="170" height="110" rx="7"/>
+<rect class="cg-new" x="655" y="333" width="176" height="116" rx="9"/>
+<text class="cg-lbl" x="670" y="355" style="font-size:13px">3 · Test bench</text>
+<text class="cg-badge" x="670" y="369">SUBAGENT + SCRIPTS</text>
+<text class="cg-sm" x="670" y="384">9 checks incl.</text>
+<text class="cg-sm" x="670" y="397">whole-graph</text>
+<path class="cg-edge" d="M828,392 H862"/>
+<rect class="cg-code" x="864" y="336" width="170" height="110" rx="7"/>
+<rect class="cg-new" x="861" y="333" width="176" height="116" rx="9"/>
+<text class="cg-lbl" x="876" y="355" style="font-size:13px">4 · Card</text>
+<text class="cg-badge" x="876" y="369">SCRIPT</text>
+<text class="cg-sm" x="876" y="384">pass / fail per check</text>
+<text class="cg-sm" x="876" y="397">+ one-line advice</text>
+<path class="cg-edge" d="M1034,392 H1068"/>
+<rect class="cg-key" x="1070" y="336" width="170" height="110" rx="7"/>
+<text class="cg-lbl" x="1082" y="355" style="font-size:13px">5 · You decide</text>
+<text class="cg-badge" x="1082" y="369">YOU</text>
+<text class="cg-sm" x="1082" y="384">decisions/E-xx.md</text>
+<text class="cg-sm" x="1082" y="397">INDEX.md rebuilt</text>
+<rect class="cg-data" x="246" y="472" width="170" height="48" rx="7"/>
+<text class="cg-lbl" x="258" y="491" style="font-size:13px">Papers</text>
+<text class="cg-sm" x="258" y="506">pinned · alerts · yours</text>
+<rect class="cg-data" x="658" y="472" width="170" height="48" rx="7"/>
+<rect class="cg-new" x="655" y="469" width="176" height="54" rx="9"/>
+<text class="cg-lbl" x="670" y="491" style="font-size:13px">Storm data</text>
+<text class="cg-sm" x="670" y="506">ERA5 + IBTrACS · built once</text>
+<rect class="cg-code" x="1070" y="472" width="170" height="48" rx="7"/>
+<text class="cg-lbl" x="1082" y="491" style="font-size:13px">graph.yaml</text>
+<text class="cg-sm" x="1082" y="506">signed decisions only</text>
+<line class="cg-rule" x1="40" y1="556" x2="1240" y2="556"/>
+<text class="cg-badge" x="40" y="574">WHAT CHANGED</text>
+<rect class="cg-key" x="40" y="586" width="8" height="8" rx="2"/>
+<text class="cg-nb" x="56" y="594">Nine checks, including a whole-graph check that the graph's predicted independences hold in the data.</text>
+<rect class="cg-key" x="40" y="606" width="8" height="8" rx="2"/>
+<text class="cg-nb" x="56" y="614">ENSO handled as a regime; known shared drivers controlled; you see every pass and fail and decide.</text>
+<rect class="cg-key" x="40" y="626" width="8" height="8" rx="2"/>
+<text class="cg-nb" x="56" y="634">Storm data enters as a prepared table, built once — no data search per claim. Synthetic system moves inside calibration.</text>
+</g>
+<g class="cg-phase" id="cg-ph6" opacity="0">
+<text class="cg-ph" x="40" y="40">PHASE 7 OF 8 · DEC 2026</text>
+<text class="cg-evt" x="40" y="72">Final decisions: data, stages and a script test bench</text>
+<text class="cg-evs" x="40" y="96">Storm stages and data sources settled with corroborated definitions</text>
+<line class="cg-rule" x1="40" y1="112" x2="1240" y2="112"/>
+<text class="cg-h2" x="40" y="138">① ROLES</text>
+<rect class="cg-key" x="40" y="146" width="285" height="50" rx="7"/>
+<text class="cg-lbl" x="52" y="165" style="font-size:13px">You — Scientific Director</text>
+<text class="cg-sm" x="52" y="180">PERSON · write CONTEXT · PROTOCOL</text>
+<text class="cg-sm" x="52" y="193"></text>
+<rect class="cg-think" x="345" y="146" width="285" height="50" rx="7"/>
+<text class="cg-lbl" x="357" y="165" style="font-size:13px">Orchestrator</text>
+<text class="cg-sm" x="357" y="180">MAIN AGENT · keeps STATUS · TRIED · LOG</text>
+<text class="cg-sm" x="357" y="193"></text>
+<rect class="cg-think" x="650" y="146" width="285" height="50" rx="7"/>
+<rect class="cg-new" x="647" y="143" width="291" height="56" rx="9"/>
+<text class="cg-lbl" x="662" y="165" style="font-size:13px">Literature agent</text>
+<text class="cg-sm" x="662" y="180">SUBAGENT · literature-search skill</text>
+<text class="cg-sm" x="662" y="193"></text>
+<rect class="cg-code" x="955" y="146" width="285" height="50" rx="7"/>
+<rect class="cg-new" x="952" y="143" width="291" height="56" rx="9"/>
+<text class="cg-lbl" x="967" y="165" style="font-size:13px">Scripts</text>
+<text class="cg-sm" x="967" y="180">NO LLM · steps 2 · 3 · 4 + graph.yaml</text>
+<text class="cg-sm" x="967" y="193"></text>
+<text class="cg-h2" x="40" y="228">② STANDING FILES</text>
+<rect class="cg-doc" x="40" y="236" width="143" height="50" rx="7"/>
+<text class="cg-lbl" x="52" y="255" style="font-size:12px">STATUS.md</text>
+<text class="cg-sm" x="52" y="270">orchestrator writes</text>
+<rect class="cg-doc" x="191" y="236" width="143" height="50" rx="7"/>
+<text class="cg-lbl" x="203" y="255" style="font-size:12px">INBOX.md</text>
+<text class="cg-sm" x="203" y="270">proposed nodes</text>
+<rect class="cg-doc" x="342" y="236" width="143" height="50" rx="7"/>
+<text class="cg-lbl" x="354" y="255" style="font-size:12px">benchmarks.yaml</text>
+<text class="cg-sm" x="354" y="270">agent adds · you OK</text>
+<rect class="cg-log" x="493" y="236" width="143" height="50" rx="7"/>
+<text class="cg-lbl" x="505" y="255" style="font-size:12px">TRIED.md</text>
+<text class="cg-sm" x="505" y="270">append-only</text>
+<rect class="cg-log" x="644" y="236" width="143" height="50" rx="7"/>
+<text class="cg-lbl" x="656" y="255" style="font-size:12px">LOG.md</text>
+<text class="cg-sm" x="656" y="270">append-only</text>
+<rect class="cg-key" x="795" y="236" width="143" height="50" rx="7"/>
+<text class="cg-lbl" x="807" y="255" style="font-size:12px">CONTEXT.md</text>
+<text class="cg-sm" x="807" y="270">you write</text>
+<rect class="cg-key" x="946" y="236" width="143" height="50" rx="7"/>
+<text class="cg-lbl" x="958" y="255" style="font-size:12px">PROTOCOL.md</text>
+<text class="cg-sm" x="958" y="270">renamed from LOOP</text>
+<rect class="cg-key" x="1097" y="236" width="143" height="50" rx="7"/>
+<text class="cg-lbl" x="1109" y="255" style="font-size:12px">decisions/</text>
+<text class="cg-sm" x="1109" y="270">replaces HANDOFF</text>
+<text class="cg-h2" x="40" y="328">③ PIPELINE</text>
+<rect class="cg-doc" x="40" y="336" width="170" height="110" rx="7"/>
+<text class="cg-lbl" x="52" y="355" style="font-size:13px">Queue</text>
+<text class="cg-badge" x="52" y="369">FILE</text>
+<text class="cg-sm" x="52" y="384">current edges first</text>
+<text class="cg-sm" x="52" y="397">then proposed edges</text>
+<path class="cg-edge" d="M210,392 H244"/>
+<rect class="cg-think" x="246" y="336" width="170" height="110" rx="7"/>
+<rect class="cg-new" x="243" y="333" width="176" height="116" rx="9"/>
+<text class="cg-lbl" x="258" y="355" style="font-size:13px">1 · Extract</text>
+<text class="cg-badge" x="258" y="369">LITERATURE SUBAGENT</text>
+<text class="cg-sm" x="258" y="384">corroboration search</text>
+<text class="cg-sm" x="258" y="397">arXiv second pass</text>
+<path class="cg-edge" d="M416,392 H450"/>
+<rect class="cg-code" x="452" y="336" width="170" height="110" rx="7"/>
+<text class="cg-lbl" x="464" y="355" style="font-size:13px">2 · Plan the test</text>
+<text class="cg-badge" x="464" y="369">SCRIPT</text>
+<text class="cg-sm" x="464" y="384">counts storms</text>
+<text class="cg-sm" x="464" y="397">prediction first</text>
+<path class="cg-edge" d="M622,392 H656"/>
+<rect class="cg-code" x="658" y="336" width="170" height="110" rx="7"/>
+<rect class="cg-new" x="655" y="333" width="176" height="116" rx="9"/>
+<text class="cg-lbl" x="670" y="355" style="font-size:13px">3 · Test bench</text>
+<text class="cg-badge" x="670" y="369">SCRIPT</text>
+<text class="cg-sm" x="670" y="384">9 fixed checks</text>
+<text class="cg-sm" x="670" y="397">no papers, no prediction</text>
+<path class="cg-edge" d="M828,392 H862"/>
+<rect class="cg-code" x="864" y="336" width="170" height="110" rx="7"/>
+<text class="cg-lbl" x="876" y="355" style="font-size:13px">4 · Card</text>
+<text class="cg-badge" x="876" y="369">SCRIPT</text>
+<text class="cg-sm" x="876" y="384">pass / fail per check</text>
+<text class="cg-sm" x="876" y="397">+ one-line advice</text>
+<path class="cg-edge" d="M1034,392 H1068"/>
+<rect class="cg-key" x="1070" y="336" width="170" height="110" rx="7"/>
+<text class="cg-lbl" x="1082" y="355" style="font-size:13px">5 · You decide</text>
+<text class="cg-badge" x="1082" y="369">YOU</text>
+<text class="cg-sm" x="1082" y="384">decisions/E-xx.md</text>
+<text class="cg-sm" x="1082" y="397">INDEX.md rebuilt</text>
+<rect class="cg-data" x="246" y="472" width="170" height="48" rx="7"/>
+<text class="cg-lbl" x="258" y="491" style="font-size:13px">Papers</text>
+<text class="cg-sm" x="258" y="506">pinned · alerts · yours</text>
+<rect class="cg-data" x="658" y="472" width="170" height="48" rx="7"/>
+<rect class="cg-new" x="655" y="469" width="176" height="54" rx="9"/>
+<text class="cg-lbl" x="670" y="491" style="font-size:13px">Storm data</text>
+<text class="cg-sm" x="670" y="506">ERA5 · GLORYS · HURDAT2</text>
+<rect class="cg-code" x="1070" y="472" width="170" height="48" rx="7"/>
+<text class="cg-lbl" x="1082" y="491" style="font-size:13px">graph.yaml</text>
+<text class="cg-sm" x="1082" y="506">signed decisions only</text>
+<line class="cg-rule" x1="40" y1="556" x2="1240" y2="556"/>
+<text class="cg-badge" x="40" y="574">WHAT CHANGED</text>
+<rect class="cg-key" x="40" y="586" width="8" height="8" rx="2"/>
+<text class="cg-nb" x="56" y="594">The test agent becomes a plain script: blindness is guaranteed by which files it reads.</text>
+<rect class="cg-key" x="40" y="606" width="8" height="8" rx="2"/>
+<text class="cg-nb" x="56" y="614">Stages: formation (main interest, from −120 h) · early development · RI (30 kt / 24 h, 7 sources) · neither.</text>
+<rect class="cg-key" x="40" y="626" width="8" height="8" rx="2"/>
+<text class="cg-nb" x="56" y="634">Nodes: u10, v10 dropped; Wind10 → near_storm_wind; intensity from best track; ocean from GLORYS12.</text>
+</g>
+<g class="cg-phase" id="cg-ph7" opacity="0">
+<text class="cg-ph" x="40" y="40">PHASE 8 OF 8 · DEC 2026</text>
+<text class="cg-evt" x="40" y="72">Ceiba — the current architecture</text>
+<text class="cg-evs" x="40" y="96">Agentic Literature-to-Graph Experiments for Storm Formation and Intensification</text>
+<line class="cg-rule" x1="40" y1="112" x2="1240" y2="112"/>
+<g transform="translate(73.5,77.7) scale(0.8852)">
+
+
+
+<rect class="cg-key" x="40" y="56" width="14" height="10" rx="2"/><text class="cg-el" x="60" y="65">files human director writes</text>
+<rect class="cg-think" x="199" y="56" width="14" height="10" rx="2"/><text class="cg-el" x="219" y="65">agent (LLM)</text>
+<rect class="cg-code" x="297" y="56" width="14" height="10" rx="2"/><text class="cg-el" x="317" y="65">script (no LLM)</text>
+<rect class="cg-doc" x="408" y="56" width="14" height="10" rx="2"/><text class="cg-el" x="428" y="65">file agent writes to</text>
+<rect class="cg-data" x="533" y="56" width="14" height="10" rx="2"/><text class="cg-el" x="553" y="65">outside the loop</text>
+<path class="cg-loop" d="M648,61 H680" style="stroke-width:1.8"/><text class="cg-el" x="688" y="65">literature agent writes here</text>
+<circle class="cg-pc" cx="836.6" cy="61" r="7"/><text class="cg-chipt" x="836.6" y="64">2</text>
+<text class="cg-el" x="849" y="65">pipeline step that uses the file</text>
+<line class="cg-rule" x1="40" y1="78" x2="1240" y2="78"/>
+<text class="cg-h2" x="40" y="96">① ROLES</text>
+<rect class="cg-key" x="40" y="106" width="285" height="58" rx="7"/>
+<text class="cg-btm" x="54" y="125">You — Scientific Director</text>
+<text class="cg-badge" x="315" y="124" text-anchor="end">PERSON</text>
+<text class="cg-bm" x="54" y="142">set queue order · triage papers</text>
+<text class="cg-bm" x="54" y="156">write CONTEXT · PROTOCOL · decisions</text>
+<rect class="cg-think" x="345" y="106" width="285" height="58" rx="7"/>
+<text class="cg-btm" x="359" y="125">Orchestrator</text>
+<text class="cg-badge" x="620" y="124" text-anchor="end">MAIN AGENT</text>
+<text class="cg-bm" x="359" y="142">the session you talk to · launches subagents</text>
+<text class="cg-bm" x="359" y="156">keeps STATUS · TRIED · LOG · queue</text>
+<rect class="cg-think" x="650" y="106" width="285" height="58" rx="7"/>
+<text class="cg-btm" x="664" y="125">Literature agent</text>
+<text class="cg-badge" x="925" y="124" text-anchor="end">SUBAGENT</text>
+<text class="cg-bm" x="664" y="142">extracts proposed edges, delays, benchmarks</text>
+<text class="cg-bm" x="664" y="156">with page + quote · draws no conclusions</text>
+<rect class="cg-code" x="955" y="106" width="285" height="58" rx="7"/>
+<text class="cg-btm" x="969" y="125">Scripts</text>
+<text class="cg-badge" x="1230" y="124" text-anchor="end">NO LLM</text>
+<text class="cg-bm" x="969" y="142">steps 2 · 3 · 4 and graph.yaml</text>
+<text class="cg-bm" x="969" y="156">test script never sees papers</text>
+<line class="cg-rule" x1="40" y1="182" x2="1240" y2="182"/>
+<text class="cg-h2" x="40" y="200">② STANDING FILES</text>
+<rect class="cg-doc" x="40" y="210" width="143" height="74" rx="6"/>
+<text class="cg-btm cg-mono" x="50" y="228">STATUS.md</text>
+<text class="cg-bm" x="50" y="244">where we are · next</text>
+<text class="cg-wl" x="50" y="258">Orchestrator writes</text>
+<text class="cg-badge" x="50" y="275">ALL STEPS</text>
+<rect class="cg-doc" x="191" y="210" width="143" height="74" rx="6"/>
+<text class="cg-btm cg-mono" x="201" y="228">INBOX.md</text>
+<text class="cg-bm" x="201" y="244">proposed nodes · append</text>
+<text class="cg-wl" x="201" y="258">Literature agent adds</text>
+<circle class="cg-pt" cx="208.0" cy="271" r="7"/><text class="cg-chipt" x="208.0" y="274">1</text>
+<rect class="cg-doc" x="342" y="210" width="143" height="74" rx="6"/>
+<text class="cg-btm cg-mono" x="352" y="228">benchmarks.yaml</text>
+<text class="cg-bm" x="352" y="244">datasets + equations</text>
+<text class="cg-wl" x="352" y="258">Lit. agent adds · you OK</text>
+<circle class="cg-pt" cx="359.0" cy="271" r="7"/><text class="cg-chipt" x="359.0" y="274">1</text>
+<circle class="cg-pc" cx="376.0" cy="271" r="7"/><text class="cg-chipt" x="376.0" y="274">2</text>
+<circle class="cg-pc" cx="393.0" cy="271" r="7"/><text class="cg-chipt" x="393.0" y="274">3</text>
+<rect class="cg-doc" x="493" y="210" width="143" height="74" rx="6"/>
+<text class="cg-btm cg-mono" x="503" y="228">TRIED.md</text>
+<text class="cg-bm" x="503" y="244">claims tested · append</text>
+<text class="cg-wl" x="503" y="258">Orchestrator appends</text>
+<circle class="cg-pc" cx="510.0" cy="271" r="7"/><text class="cg-chipt" x="510.0" y="274">2</text>
+<circle class="cg-pc" cx="527.0" cy="271" r="7"/><text class="cg-chipt" x="527.0" y="274">3</text>
+<rect class="cg-doc" x="644" y="210" width="143" height="74" rx="6"/>
+<text class="cg-btm cg-mono" x="654" y="228">LOG.md</text>
+<text class="cg-bm" x="654" y="244">every run · append-only</text>
+<text class="cg-wl" x="654" y="258">Orchestrator appends</text>
+<text class="cg-badge" x="654" y="275">ALL STEPS</text>
+<rect class="cg-key" x="795" y="210" width="143" height="74" rx="6"/>
+<text class="cg-btm cg-mono" x="805" y="228">CONTEXT.md</text>
+<text class="cg-bm" x="805" y="244">goal · nodes · regimes</text>
+<text class="cg-wl" x="805" y="258">You write</text>
+<circle class="cg-pt" cx="812.0" cy="271" r="7"/><text class="cg-chipt" x="812.0" y="274">1</text>
+<circle class="cg-pc" cx="829.0" cy="271" r="7"/><text class="cg-chipt" x="829.0" y="274">2</text>
+<circle class="cg-pc" cx="846.0" cy="271" r="7"/><text class="cg-chipt" x="846.0" y="274">3</text>
+<rect class="cg-key" x="946" y="210" width="143" height="74" rx="6"/>
+<text class="cg-btm cg-mono" x="956" y="228">PROTOCOL.md</text>
+<text class="cg-bm" x="956" y="244">rules · verdict table</text>
+<text class="cg-wl" x="956" y="258">You write</text>
+<text class="cg-badge" x="956" y="275">ALL STEPS</text>
+<rect class="cg-key" x="1097" y="210" width="143" height="74" rx="6"/>
+<text class="cg-btm cg-mono" x="1107" y="228">decisions/</text>
+<text class="cg-bm" x="1107" y="244">your verdict + why</text>
+<text class="cg-wl" x="1107" y="258">You write</text>
+<circle class="cg-pk" cx="1114.0" cy="271" r="7"/><text class="cg-chipt" x="1114.0" y="274">5</text>
+<line class="cg-rule" x1="40" y1="304" x2="1240" y2="304"/>
+<text class="cg-h2" x="40" y="322">③ PIPELINE</text>
+<rect class="cg-doc" x="40" y="344" width="170" height="172" rx="8"/>
+<text class="cg-bt" x="52" y="368">Queue</text>
+<text class="cg-badge" x="52" y="382">FILE · queue.yaml</text>
+<text class="cg-bd" x="52" y="401">current edges first, then</text>
+<text class="cg-bd" x="52" y="414">proposed edges · conflicts</text>
+<line class="cg-rule" x1="50" y1="426" x2="200" y2="426"/>
+<text class="cg-wl" x="52" y="441">Orchestrator adds</text>
+<text class="cg-wl" x="52" y="454">you set the order</text>
+<text class="cg-it" x="52" y="472">≤ 3 in testing at once</text>
+<rect class="cg-think" x="246" y="344" width="170" height="172" rx="8"/>
+<circle class="cg-pt" cx="264" cy="363" r="9"/><text class="cg-num" x="264" y="367">1</text>
+<text class="cg-bt" x="280" y="368">Extract</text>
+<text class="cg-badge" x="258" y="382">LITERATURE SUBAGENT</text>
+<text class="cg-bd" x="258" y="401">corroboration search, then</text>
+<text class="cg-bd" x="258" y="414">proposed edges from papers</text>
+<line class="cg-rule" x1="256" y1="426" x2="406" y2="426"/>
+<text class="cg-io" x="258" y="441">in : queue item</text>
+<text class="cg-io" x="258" y="453.5">     paper</text>
+<text class="cg-io" x="258" y="469.0">out: claims.yaml</text>
+<text class="cg-io" x="258" y="481.5">     INBOX.md</text>
+<text class="cg-io" x="258" y="494.0">     benchmarks.yaml</text>
+<rect class="cg-code" x="452" y="344" width="170" height="172" rx="8"/>
+<circle class="cg-pc" cx="470" cy="363" r="9"/><text class="cg-num" x="470" y="367">2</text>
+<text class="cg-bt" x="486" y="368">Plan the test</text>
+<text class="cg-badge" x="464" y="382">SCRIPT</text>
+<text class="cg-bd" x="464" y="401">counts storms per regime</text>
+<text class="cg-bd" x="464" y="414">writes expected result first</text>
+<line class="cg-rule" x1="462" y1="426" x2="612" y2="426"/>
+<text class="cg-io" x="464" y="441">in : claims.yaml</text>
+<text class="cg-io" x="464" y="453.5">     TRIED.md</text>
+<text class="cg-io" x="464" y="466.0">     benchmarks.yaml</text>
+<text class="cg-io" x="464" y="481.5">out: test_request.yaml</text>
+<rect class="cg-code" x="864" y="344" width="170" height="172" rx="8"/>
+<circle class="cg-pc" cx="882" cy="363" r="9"/><text class="cg-num" x="882" y="367">4</text>
+<text class="cg-bt" x="898" y="368">Card</text>
+<text class="cg-badge" x="876" y="382">SCRIPT</text>
+<text class="cg-bd" x="876" y="401">pass / fail per check</text>
+<text class="cg-bd" x="876" y="414">+ one-line recommendation</text>
+<line class="cg-rule" x1="874" y1="426" x2="1024" y2="426"/>
+<text class="cg-io" x="876" y="441">in : claims.yaml</text>
+<text class="cg-io" x="876" y="453.5">     result.json</text>
+<text class="cg-io" x="876" y="469.0">out: card.md</text>
+<rect class="cg-key" x="1070" y="344" width="170" height="172" rx="8"/>
+<circle class="cg-pk" cx="1088" cy="363" r="9"/><text class="cg-num" x="1088" y="367">5</text>
+<text class="cg-bt" x="1104" y="368">You decide</text>
+<text class="cg-badge" x="1082" y="382">YOU</text>
+<text class="cg-bd" x="1082" y="401">confirm or override verdict</text>
+<text class="cg-bd" x="1082" y="414">1–3 min · override = reason</text>
+<line class="cg-rule" x1="1080" y1="426" x2="1230" y2="426"/>
+<text class="cg-io" x="1082" y="441">in : card.md</text>
+<text class="cg-io" x="1082" y="456.5">out: decisions/E-xx.md</text>
+<rect class="cg-code" x="658" y="344" width="170" height="172" rx="8"/>
+<circle class="cg-pc" cx="676" cy="363" r="9"/><text class="cg-num" x="676" y="367">3</text>
+<text class="cg-bt" x="692" y="368">Test bench</text>
+<text class="cg-badge" x="670" y="382">SCRIPT</text>
+<text class="cg-bd" x="670" y="401">9 fixed checks per regime</text>
+<text class="cg-bd" x="670" y="414">blind: no papers, no prediction</text>
+<line class="cg-rule" x1="668" y1="426" x2="818" y2="426"/>
+<text class="cg-io" x="670" y="441">in : test_request.yaml</text>
+<text class="cg-io" x="670" y="453.5">     storm_table</text>
+<text class="cg-io" x="670" y="469.0">out: result.json</text>
+<path class="cg-edge" d="M210,404 H244"/>
+<path class="cg-edge" d="M416,404 H450"/>
+<path class="cg-edge" d="M622,404 H656"/>
+<path class="cg-edge" d="M828,404 H862"/>
+<path class="cg-edge" d="M1034,404 H1068"/>
+<path class="cg-loop" d="M290,344 V286"/>
+<text class="cg-el" x="282" y="334" text-anchor="end">proposed nodes</text>
+<path class="cg-loop" d="M380,344 V286"/>
+<text class="cg-el" x="388" y="334">candidate benchmarks</text>
+<path class="cg-edge" d="M1168,344 V286"/>
+<text class="cg-el" x="1160" y="334" text-anchor="end">your decision</text>
+<rect class="cg-data" x="246" y="546" width="170" height="44" rx="7"/>
+<text class="cg-btm" x="258" y="564">Papers</text>
+<text class="cg-bm" x="258" y="579">pinned journals · alerts · yours</text>
+<path class="cg-edge" d="M331,546 V518"/>
+<path class="cg-loop" d="M266,516 V542 H125 V520"/>
+<text class="cg-el" x="133" y="558">new claims</text>
+<rect class="cg-data" x="658" y="546" width="170" height="58" rx="7"/>
+<text class="cg-btm" x="670" y="564">Storm data</text>
+<text class="cg-bm" x="670" y="579">ERA5 · GLORYS12 · HURDAT2</text>
+<text class="cg-bm" x="670" y="593">incl. intensity · from −120 h</text>
+<path class="cg-edge" d="M743,546 V518"/>
+<line class="cg-rule" x1="40" y1="630" x2="1240" y2="630"/>
+<text class="cg-h2" x="40" y="648">④ OUTPUT</text>
+<rect class="cg-rd" x="40" y="662" width="660" height="58" rx="8"/>
+<text class="cg-bt" x="56" y="684">Regimes</text>
+<text class="cg-bd" x="56" y="700">Verdict per regime: formation · early development · rapid intensification · neither, × ENSO phase.</text>
+<text class="cg-bd" x="56" y="713">graph.yaml tags each edge with its regimes — pick a regime to get that regime's graph.</text>
+<rect class="cg-data" x="740" y="662" width="270" height="58" rx="8"/>
+<text class="cg-bt" x="756" y="684">DAG-GP model</text>
+<text class="cg-bd" x="756" y="700">reads graph.yaml · never edits it</text>
+<text class="cg-bd" x="756" y="713">training and inference live here</text>
+<rect class="cg-code" x="1070" y="662" width="170" height="58" rx="8"/>
+<text class="cg-bt cg-mono" x="1084" y="684">graph.yaml</text>
+<text class="cg-bd" x="1084" y="700">nodes · edges · lags · extent</text>
+<text class="cg-bd" x="1084" y="713">signed decisions only</text>
+<path class="cg-edge" d="M1155,516 V660"/>
+<text class="cg-el" x="1147" y="572" text-anchor="end">writes to script once decided</text>
+<path class="cg-edge" d="M1070,691 H1012"/>
+<text class="cg-it" x="40" y="742">Agents never supply an edge, lag, footprint, threshold, or causal conclusion. They may propose a new node, with a source, to INBOX.md — never remove one.</text>
+</g>
+</g>
+<g id="cg-ctl">
+<g class="cg-ctl" data-k="0"><title>Phase 1</title><circle cx="1086" cy="36" r="11" fill="transparent"/><circle class="cg-dot" id="cg-d0" cx="1086" cy="36" r="5"/></g>
+<g class="cg-ctl" data-k="1"><title>Phase 2</title><circle cx="1108" cy="36" r="11" fill="transparent"/><circle class="cg-dot" id="cg-d1" cx="1108" cy="36" r="5"/></g>
+<g class="cg-ctl" data-k="2"><title>Phase 3</title><circle cx="1130" cy="36" r="11" fill="transparent"/><circle class="cg-dot" id="cg-d2" cx="1130" cy="36" r="5"/></g>
+<g class="cg-ctl" data-k="3"><title>Phase 4</title><circle cx="1152" cy="36" r="11" fill="transparent"/><circle class="cg-dot" id="cg-d3" cx="1152" cy="36" r="5"/></g>
+<g class="cg-ctl" data-k="4"><title>Phase 5</title><circle cx="1174" cy="36" r="11" fill="transparent"/><circle class="cg-dot" id="cg-d4" cx="1174" cy="36" r="5"/></g>
+<g class="cg-ctl" data-k="5"><title>Phase 6</title><circle cx="1196" cy="36" r="11" fill="transparent"/><circle class="cg-dot" id="cg-d5" cx="1196" cy="36" r="5"/></g>
+<g class="cg-ctl" data-k="6"><title>Phase 7</title><circle cx="1218" cy="36" r="11" fill="transparent"/><circle class="cg-dot" id="cg-d6" cx="1218" cy="36" r="5"/></g>
+<g class="cg-ctl" data-k="7"><title>Phase 8</title><circle cx="1240" cy="36" r="11" fill="transparent"/><circle class="cg-dot" id="cg-d7" cx="1240" cy="36" r="5"/></g>
+<g class="cg-ctl" id="cg-pp"><title>Pause / play</title><rect class="cg-btn" x="1041" y="25" width="22" height="22" rx="5"/><g id="cg-ipause"><rect class="cg-btni" x="1047" y="30" width="3.5" height="12"/><rect class="cg-btni" x="1053.5" y="30" width="3.5" height="12"/></g><path id="cg-iplay" class="cg-btni" d="M1048,30 L1058,36 L1048,42 Z" style="display:none"/></g>
+<text class="cg-hint" x="1246" y="58" text-anchor="end">click a dot to jump · ← → while presenting</text>
+</g>
+
+      </svg>
+      <div class="grain"></div>
+    </div>
+  </div>
+</section>
+<p class="say"><b>Say:</b> walk the eight phases, from September's hand-drawn graph to the current file-driven pipeline. While presenting, → / ← step through the phases. Past phase 8, → moves to the next slide. In scroll view it auto-plays every 6 s, and the dots jump to a phase.</p>
+</div>
+
+<div class="sl" data-sid="s19">
+<!-- ============================ INVENTORY ============================ -->
+<div class="cap"><span>07 · What Ceiba stands on</span><span><b>2 · your setup</b> · 1:00</span></div>
+<section class="slide">
+  <div class="panels" style="grid-template-columns:1fr">
+    <div class="p-ink"><div class="mg"></div>
+      <div class="ab lbl dim" style="left:2.6cqw;top:2.4cqw">Inventory · December 2026</div>
+      <div class="ab disp c-cream" style="left:2.4cqw;top:5.4cqw;font-size:3.6cqw">What Ceiba <span class="c-plumtxt">stands on</span></div>
+      <div class="ab iv-leg" style="right:2.6cqw;top:2.6cqw">
+        <span class="iv-built"><i class="iv-sq"></i>Built by me</span><span class="iv-adapt"><i class="iv-sq"></i>Adapted by me</span>
+        <span class="iv-lev"><i class="iv-sq"></i>Used as-is</span><span class="iv-plan"><i class="iv-sq"></i>Planned</span></div>
+      <div class="ab blurb s c-cream" style="right:2.6cqw;top:6.4cqw;opacity:.7;text-align:right">10 of 27 pieces built or adapted by me</div>
+      <div class="ab iv-grid" style="left:2.6cqw;right:2.6cqw;top:11cqw"><div class="iv-col"><div class="iv-cat"><div class="iv-h"><span class="iv-c">Agents</span><span class="iv-k">04</span></div><div class="iv-i iv-lev" title="Earendil Works"><i class="iv-sq"></i><div class="iv-b"><div class="iv-r"><span class="iv-n">pi</span><span class="iv-t">AS-IS</span></div><div class="iv-d">coding-agent harness the whole system runs in</div></div></div><div class="iv-i iv-built" title="~/.pi/agent/agents/ · 15 Oct"><i class="iv-sq"></i><div class="iv-b"><div class="iv-r"><span class="iv-n">literature-search (profile)</span><span class="iv-t">BUILT</span></div><div class="iv-d">subagent pinned to Opus 5.5 · xhigh</div></div></div><div class="iv-i iv-plan" title="docs/design/agents.md"><i class="iv-sq"></i><div class="iv-b"><div class="iv-r"><span class="iv-n">ceiba-literature (profile)</span><span class="iv-t">PLANNED</span></div><div class="iv-d">Sonnet 5.5 · loads literature-search + extension</div></div></div><div class="iv-i iv-plan" title="Sonnet 5.5 · medium"><i class="iv-sq"></i><div class="iv-b"><div class="iv-r"><span class="iv-n">Orchestrator</span><span class="iv-t">PLANNED</span></div><div class="iv-d">main session · launches subagents · keeps logs</div></div></div></div><div class="iv-cat"><div class="iv-h"><span class="iv-c">Tools</span><span class="iv-k">04</span></div><div class="iv-i iv-lev" title="Nico Bailon · npm, MIT"><i class="iv-sq"></i><div class="iv-b"><div class="iv-r"><span class="iv-n">pi-subagents</span><span class="iv-t">AS-IS</span></div><div class="iv-d">launch / run subagents &amp; workflows</div></div></div><div class="iv-i iv-lev" title="askprash · npm, MIT"><i class="iv-sq"></i><div class="iv-b"><div class="iv-r"><span class="iv-n">show-not-tell</span><span class="iv-t">AS-IS</span></div><div class="iv-d">walkthrough pages · figkit diagram library</div></div></div><div class="iv-i iv-lev" title="MIT (prash) · npm"><i class="iv-sq"></i><div class="iv-b"><div class="iv-r"><span class="iv-n">mit-parley-pi-extension</span><span class="iv-t">AS-IS</span></div><div class="iv-d">MIT model access (Claude via Bedrock)</div></div></div><div class="iv-i iv-lev" title="npm CLI · v1.53"><i class="iv-sq"></i><div class="iv-b"><div class="iv-r"><span class="iv-n">backlog.md</span><span class="iv-t">AS-IS</span></div><div class="iv-d">task tracking for the build (prefix rama)</div></div></div></div></div><div class="iv-col"><div class="iv-cat"><div class="iv-h"><span class="iv-c">Skills</span><span class="iv-k">09</span></div><div class="iv-i iv-built" title="+ 6 Python API scripts · 15 Oct"><i class="iv-sq"></i><div class="iv-b"><div class="iv-r"><span class="iv-n">/literature-search</span><span class="iv-t">BUILT</span></div><div class="iv-d">journal + arXiv search, DOI rule, full-text check</div></div></div><div class="iv-i iv-built" title="created from your feedback · 16 Oct"><i class="iv-sq"></i><div class="iv-b"><div class="iv-r"><span class="iv-n">/break-it-down</span><span class="iv-t">BUILT</span></div><div class="iv-d">plain-language briefings with full context</div></div></div><div class="iv-i iv-adapt" title="class skills (P. Prakash) ← M. Pocock"><i class="iv-sq"></i><div class="iv-b"><div class="iv-r"><span class="iv-n">/grill-me</span><span class="iv-t">ADAPTED</span></div><div class="iv-d">design interview · now calls literature-search</div></div></div><div class="iv-i iv-adapt" title="class skills (P. Prakash)"><i class="iv-sq"></i><div class="iv-b"><div class="iv-r"><span class="iv-n">/figure-styling</span><span class="iv-t">ADAPTED</span></div><div class="iv-d">Matplotlib style for papers &amp; slides · your edits</div></div></div><div class="iv-i iv-lev" title="class skills ← M. Pocock"><i class="iv-sq"></i><div class="iv-b"><div class="iv-r"><span class="iv-n">/grill-with-docs</span><span class="iv-t">AS-IS</span></div><div class="iv-d">interview + glossary / decision records</div></div></div><div class="iv-i iv-lev" title="class skills (P. Prakash)"><i class="iv-sq"></i><div class="iv-b"><div class="iv-r"><span class="iv-n">/fight-me</span><span class="iv-t">AS-IS</span></div><div class="iv-d">argue against a proposal</div></div></div><div class="iv-i iv-lev" title="class skills ← M. Pocock"><i class="iv-sq"></i><div class="iv-b"><div class="iv-r"><span class="iv-n">/tdd</span><span class="iv-t">AS-IS</span></div><div class="iv-d">test-first scientific code</div></div></div><div class="iv-i iv-lev" title="show-not-tell package"><i class="iv-sq"></i><div class="iv-b"><div class="iv-r"><span class="iv-n">/walkthrough</span><span class="iv-t">AS-IS</span></div><div class="iv-d">source-linked explanation pages</div></div></div><div class="iv-i iv-lev" title="pi-subagents package"><i class="iv-sq"></i><div class="iv-b"><div class="iv-r"><span class="iv-n">/pi-subagents · /council-mode</span><span class="iv-t">AS-IS</span></div><div class="iv-d">delegation &amp; advisor council</div></div></div></div></div><div class="iv-col"><div class="iv-cat"><div class="iv-h"><span class="iv-c">Code</span><span class="iv-k">04</span></div><div class="iv-i iv-built" title="docs/img/"><i class="iv-sq"></i><div class="iv-b"><div class="iv-r"><span class="iv-n">build8.py · build_evolution.py</span><span class="iv-t">BUILT</span></div><div class="iv-d">overview, reference &amp; evolution figures</div></div></div><div class="iv-i iv-built" title="runs in headless Chrome"><i class="iv-sq"></i><div class="iv-b"><div class="iv-r"><span class="iv-n">check.js</span><span class="iv-t">BUILT</span></div><div class="iv-d">layout check: overlaps, lines through text</div></div></div><div class="iv-i iv-lev" title="your earlier repo · Ayton et al. 2022"><i class="iv-sq"></i><div class="iv-b"><div class="iv-r"><span class="iv-n">daggp-epvr (DAG-GP)</span><span class="iv-t">AS-IS</span></div><div class="iv-d">downstream model; holds the original graph</div></div></div><div class="iv-i iv-plan" title="backlog RAMA-4 … RAMA-14"><i class="iv-sq"></i><div class="iv-b"><div class="iv-r"><span class="iv-n">test bench · data prep · card</span><span class="iv-t">PLANNED</span></div><div class="iv-d">9 checks, storm table, cards (no LLM)</div></div></div></div><div class="iv-cat"><div class="iv-h"><span class="iv-c">Design docs</span><span class="iv-k">03</span></div><div class="iv-i iv-built" title="templates, you fill in"><i class="iv-sq"></i><div class="iv-b"><div class="iv-r"><span class="iv-n">README · CONTEXT · PROTOCOL</span><span class="iv-t">BUILT</span></div><div class="iv-d">how to run · science · rules</div></div></div><div class="iv-i iv-built" title="30+ references with DOIs"><i class="iv-sq"></i><div class="iv-b"><div class="iv-r"><span class="iv-n">test-bench_reasoning.md</span><span class="iv-t">BUILT</span></div><div class="iv-d">every decision A–F, with sources</div></div></div><div class="iv-i iv-built" title="file formats &amp; numbers"><i class="iv-sq"></i><div class="iv-b"><div class="iv-r"><span class="iv-n">docs/design/ (4 files)</span><span class="iv-t">BUILT</span></div><div class="iv-d">formats · agents · whole-graph · model</div></div></div></div><div class="iv-cat"><div class="iv-h"><span class="iv-c">Data</span><span class="iv-k">03</span></div><div class="iv-i iv-lev" title="Copernicus"><i class="iv-sq"></i><div class="iv-b"><div class="iv-r"><span class="iv-n">ERA5 · GLORYS12</span><span class="iv-t">AS-IS</span></div><div class="iv-d">atmosphere (hourly) · ocean (daily)</div></div></div><div class="iv-i iv-lev" title="NOAA NHC · NCEI · CPC"><i class="iv-sq"></i><div class="iv-b"><div class="iv-r"><span class="iv-n">HURDAT2 · IBTrACS · ONI</span><span class="iv-t">AS-IS</span></div><div class="iv-d">tracks + intensity · ENSO phase</div></div></div><div class="iv-i iv-lev" title="arXiv:2601.08116"><i class="iv-sq"></i><div class="iv-b"><div class="iv-r"><span class="iv-n">Gee &amp; Ravela 2026</span><span class="iv-t">AS-IS</span></div><div class="iv-d">intensity equation for the known-answer model</div></div></div></div></div></div>
+      <div class="ab credit c-cream" style="left:2.6cqw;bottom:1.5cqw;opacity:.45;width:70cqw">Labels from skill-repo history, npm package metadata, file dates in ~/.pi/agent and session logs. Hover an item for its source.</div>
+      <div class="grain"></div>
+    </div>
+  </div>
+</section>
+<p class="say"><b>Say:</b> what I built versus what I stood on. Point at the plum squares, which mark the pieces I built or adapted. Everything else is other people's work used as-is, or still planned.</p>
+</div>
+
+<div class="sl" data-sid="s06">
+<!-- ============================ 06 SETUP / FLOWCHART ============================ -->
+<div class="cap"><span>08 · The setup, as one flowchart</span><span><b>2 · your setup</b> · 2:00</span></div>
+<section class="slide">
+  <div class="panels" style="grid-template-rows:20fr 80fr">
+    <div class="p-ink"><div class="mg"></div>
+      <div class="ab disp d-m c-cream" style="left:2.6cqw;top:2.1cqw">How I <span class="c-plumtxt">work</span> with it now</div>
+      <div class="ab" style="right:2.6cqw;top:2.8cqw;display:flex;gap:1.6cqw;align-items:center">
+        <span class="lbl" style="display:flex;gap:.6cqw;align-items:center"><i style="width:1.2cqw;height:1.2cqw;background:var(--cream);display:inline-block"></i>Agent</span>
+        <span class="lbl" style="display:flex;gap:.6cqw;align-items:center"><i style="width:1.2cqw;height:1.2cqw;background:var(--ink);box-shadow:inset 0 0 0 1px #fff6;display:inline-block"></i>Me</span>
+        <span class="lbl" style="display:flex;gap:.6cqw;align-items:center"><span class="stop" style="width:1.6cqw;height:1.6cqw;font-size:0"></span>Agent stops</span>
+      </div>
+    </div>
+    <div class="p-paper">
+      <div class="ab" style="left:3cqw;right:3cqw;top:6cqw;display:flex;align-items:center;justify-content:space-between">
+        <div class="step ink lift"><span class="lbl">01</span><b>Frame it</b></div>
+        <span class="lbl c-ink">→</span>
+        <div class="step lift"><span class="lbl">02 · /grill-me</span><b>Plan</b></div>
+        <span class="stop lift">STOP</span>
+        <div class="step lift"><span class="lbl">03 · test first</span><b>Build</b></div>
+        <span class="stop lift">STOP</span>
+        <div class="step ink lift"><span class="lbl">04</span><b>Check</b></div>
+      </div>
+      <div class="ab" style="left:3cqw;right:3cqw;top:20cqw;display:flex;gap:2cqw">
+        <div class="card cut1 lift-soft" style="flex:1"><span class="lbl">It can see</span><div class="blurb s">Repo · data · handbook</div></div>
+        <div class="card cut2 lift-soft" style="flex:1"><span class="lbl">It can do</span><div class="blurb s">Code · tests · lit search</div></div>
+        <div class="card plum cut1 lift-soft" style="flex:1"><span class="lbl">I decide</span><div class="blurb s">Scope · physics · sign-off</div></div>
+      </div>
+      <img class="ab lift-soft drift" src="img/cygnss_c.png" alt="" style="right:2.5cqw;bottom:1.5cqw;width:9cqw;--r:6deg">
+      <div class="grain"></div>
+    </div>
+  </div>
+</section>
+<p class="say"><b>Say:</b> build the talk around this slide and come back to it later. Point to each STOP and say what you check there. Confirm that the "see", "do" and "I decide" cards match what you really did.</p>
+</div>
+
+<div class="sl" data-sid="s13">
+<!-- ============================ 12 GAINS ============================ -->
+<div class="cap"><span>09 · What it unlocked</span><span><b>5 · gains</b> · 1:30</span></div>
+<section class="slide">
+  <div class="panels" style="grid-template-columns:1fr 1fr;grid-template-rows:56fr 44fr">
+    <div class="p-photo" style="grid-row:1/3"><img src="img/glider_deployed.jpg" alt="Ocean glider floating at the surface" style="filter:saturate(.8) contrast(1.05)">
+      <div class="ab" style="inset:0;background:linear-gradient(180deg,rgba(11,10,12,.62) 0%,rgba(11,10,12,.18) 38%,rgba(11,10,12,0) 60%)"></div>
+      <div class="ab disp d-l c-cream" style="inset: 2.8cqw auto auto 2.66cqw; width: 40.56cqw;" data-norm="1">What it<br>un­locked</div>
+      <img class="ab lift" src="img/maria_plum.png" alt="" style="width: 48.53cqw; inset: 19.02cqw auto auto 8.95cqw; rotate: -14deg;" data-norm="1">
+      <div class="grain"></div></div>
+    <div class="p-cream">
+      <div class="ab" style="left:2.2cqw;top:2.4cqw;right:2cqw;display:grid;grid-template-columns:1fr 1fr;gap:1.6cqw 2cqw">
+        <div><div class="lbl c-plum">Project management</div><div class="blurb s">Significantly increased<div><br></div><div>Side quests more organized</div></div></div>
+        <div><div class="lbl c-plum">/grill-me</div><div class="blurb s">Was able to catch gaps in a lot of my current research content that I either hadn’t filled or filled in my brain but did not translate concretely</div></div>
+        <div><div class="lbl c-plum">PhD ideas</div><div class="blurb s">Able to explore more paths to strengthen outputs<div><br></div><div>Started building pedagogical UI tools to support translating this information to community leaders</div></div></div>
+        <div><div class="lbl c-plum">Small add-ins</div><div class="blurb s">Lightweight probes that reframe research problems</div></div>
+      </div>
+      <div class="grain"></div></div>
+    <div class="p-ink"><div class="mg"></div>
+      <div class="ab" style="left:2.2cqw;top:2.2cqw;right:2cqw">
+        <div class="lbl c-plumtxt">Under the hood</div>
+        <div class="blurb" style="margin-top:.6cqw">CYGNSS processing went from hazy to clear, and I could talk shop with its designer</div>
+      </div>
+      <div class="grain"></div></div>
+  </div>
+</section>
+<p class="say"><b>Say:</b> what you could not have done last semester. Lead with the CYGNSS conversation, because it is your most concrete gain.</p>
+</div>
+
+<div class="sl" data-sid="s20">
+<!-- ============================ MISTAKES → FIXES (board) ============================ -->
+<div class="cap"><span>10 · Mistakes → fixes</span><span><b>4 · a failure</b> · 1:30</span></div>
+<section class="slide">
+  <div class="panels" style="grid-template-columns:1fr">
+    <div class="p-plum"><div class="mg"></div>
+      <div class="ab lbl" style="left:3.2cqw;top:2.6cqw;opacity:.7">Where I went wrong · Sep → Dec</div>
+      <div class="ab disp c-cream" style="left:3cqw;top:5.6cqw;font-size:5cqw">Mistakes <span style="color:#D7AEDA">→ fixes</span></div>
+      <div class="ab postit pi-a" style="left:3.20cqw;top:15.2cqw;width:21.0cqw;rotate:-2.0deg">
+        <i class="pin"></i>
+        <span class="lbl pi-k">01 · Mistake</span>
+        <div class="pi-h">Dumped my whole head in</div>
+        <div class="blurb s pi-n">It can't compartmentalize. I had to.</div>
+        <div class="pi-fix"><span class="lbl">Fix</span><div class="blurb s">One chat, one job · CONTEXT &amp; STATUS files hold the rest</div></div>
+      </div>
+      <div class="ab postit pi-b" style="left:26.75cqw;top:16.1cqw;width:21.0cqw;rotate:1.6deg">
+        <i class="pin"></i>
+        <span class="lbl pi-k">02 · Mistake</span>
+        <div class="pi-h">Opus for everything</div>
+        <div class="blurb s pi-n">Never changed the model or the effort level</div>
+        <div class="pi-fix"><span class="lbl">Fix</span><div class="blurb s">Model pinned per role · effort matched to the task</div></div>
+      </div>
+      <div class="ab postit pi-c" style="left:50.30cqw;top:15.2cqw;width:21.0cqw;rotate:-1.2deg">
+        <i class="pin"></i>
+        <span class="lbl pi-k">03 · Mistake</span>
+        <div class="pi-h">“I don’t understand” → more words</div>
+        <div class="blurb s pi-n">Walls of jargon fed my procrastination</div>
+        <div class="pi-fix"><span class="lbl">Fix</span><div class="blurb s"><b>/break-it-down</b> (still tuning) · ask for plain words up front</div></div>
+      </div>
+      <div class="ab postit pi-d" style="left:73.85cqw;top:16.1cqw;width:21.0cqw;rotate:2.2deg">
+        <i class="pin"></i>
+        <span class="lbl pi-k">04 · Mistake</span>
+        <div class="pi-h">Assumed it knew where I stood</div>
+        <div class="blurb s pi-n">…and that its first answer was right</div>
+        <div class="pi-fix"><span class="lbl">Fix</span><div class="blurb s"><b>/grill-me</b> interviews me first · <b>/literature-search</b> checks claims with DOIs</div></div>
+      </div>
+      <div class="ab blurb s c-cream" style="left:3.2cqw;bottom:2.6cqw;opacity:.72">Each fix is now part of how I work, and the skills are in the inventory.</div>
+      <div class="grain"></div>
+    </div>
+  </div>
+</section>
+<p class="say"><b>Say:</b> four mistakes, each with what I changed. Spend the most time on 03: asking "I don't understand" got me more words, not clearer ones, which is why I built /break-it-down. 04 is the "illusion of knowledge" point from Shreya's talk.</p>
+</div>
+
+<div class="sl" data-sid="s16">
+<!-- ============================ 16 CLOSE (slide-5 layout) ============================ -->
+<div class="cap"><span>11 · Thank you</span><span><b>end</b> · 0:30</span></div>
+<section class="slide">
+  <div class="panels" style="grid-template-columns:40fr 60fr">
+    <div class="p-photo ht"><img src="img/glider_ballasting_2.jpg" alt="Glider ballasting" style="filter:saturate(.7) contrast(1.05)"></div>
+    <div class="p-ink"><div class="mg"></div>
+      <div class="ab lbl dim" style="left:3cqw;top:3cqw">THE end</div>
+      <div class="ab quote c-cream" style="left:3cqw;top:8.5cqw;width:50cqw;font-size:2.3cqw;line-height:1.18;font-style:italic;font-weight:500">&ldquo;Beyond the techniques for building agents, this class helped sharpen research skills I&rsquo;ve yet to concretely practice as a graduate student.&rdquo;</div>
+      <div class="ab disp d-l c-plumtxt" style="left:2.8cqw;top:26cqw">Thank you.</div>
+      <div class="ab" style="left:3cqw;bottom:4cqw;display:flex;gap:1.4cqw">
+        <div class="card cut1" style="width:16cqw"><span class="lbl">Questions</span><div class="blurb s">Ask me anything</div></div>
+        <div class="card cut2" style="width:16cqw"><span class="lbl">Contact</span><div class="blurb s">adfarrar@mit.edu</div></div>
+        <div class="card plum cut1" style="width:16cqw"><span class="lbl">Next</span><div class="blurb s">Ceiba runs on real storms</div></div>
+      </div>
+      <div class="grain"></div>
+    </div>
+  </div>
+</section>
+<p class="say"><b>Say:</b> read the quote, then say thank you. This uses slide 5's layout, so the talk ends by mirroring "One chat. One model. Blind trust." Check the email and the "Next" card before presenting.</p>
+</div>
+
+<div class="sl" data-sid="s17">
+<!-- ============================ 16 IMAGE CREDITS ============================ -->
+<div class="cap"><span>12 · Image credits</span><span><b>end</b> · leave up / skip</span></div>
+<section class="slide">
+  <div class="panels" style="grid-template-columns:1fr">
+    <div class="p-ink"><div class="mg"></div>
+      <div class="ab lbl dim" style="left:3.4cqw;top:3.4cqw">Image credits</div>
+      <div class="ab" style="left:3.4cqw;right:3.4cqw;top:8cqw;display:grid;grid-template-columns:1fr 1fr;gap:1.6cqw 4cqw">
+        <div><div class="lbl c-plumtxt">Hurricane Maria</div><div class="blurb s">GOES-16, 18–19 Sep 2017 · NOAA · public domain · cut out &amp; recoloured</div></div>
+        <div><div class="lbl c-plumtxt">Ceiba tree, Vieques</div><div class="blurb s">“The 300-year-old ceiba tree, Vieques, Puerto Rico” · Kst447 · CC BY-SA 3.0 · cut out</div></div>
+        <div><div class="lbl c-plumtxt">CYGNSS spacecraft</div><div class="blurb s">Vandenberg AFB, 2016 · U.S. Air Force / R. Beaudoin · public domain · cut out</div></div>
+        <div><div class="lbl c-plumtxt">Puerto Rico aerial survey</div><div class="blurb s">27 Sep 2017 · U.S. Air Force, SSgt. M. Y. Alvarez-Rea · public domain</div></div>
+        <div><div class="lbl c-plumtxt">Puerto Rico, after Maria</div><div class="blurb s">22 Sep 2017 · U.S. Department of Agriculture · public domain</div></div>
+        <div><div class="lbl c-plumtxt">Field photos</div><div class="blurb s">CARICOOS glider deployment &amp; crew, NWS San Juan · Allegra Farrar</div></div>
+      </div>
+      <div class="grain"></div>
+    </div>
+  </div>
+</section>
+<p class="say"><b>Say:</b> nothing. Leave this up after Q&amp;A or skip it. Confirm who took the field photos.</p>
+</div>
+
+<div class="sl" data-sid="s15">
+<!-- ============================ 14 ONE THING TO ADOPT ============================ -->
+<div class="cap"><span>13 · One thing to adopt</span><span><b>6 · one thing</b> · 0:45</span></div>
+<section class="slide">
+  <div class="panels" style="grid-template-columns:1fr">
+    <div class="p-ink"><div class="mg"></div>
+      <div class="ab lbl dim" style="left:3cqw;top:3cqw">Tell your labmate</div>
+      <div class="ab disp c-cream" style="left:2.6cqw;top:10cqw;font-size:9cqw">Let it<br><span class="c-plumtxt">grill you</span><br>first.</div>
+      <img class="ab lift" src="img/maria_plum.png" alt="" style="right:3cqw;top:4cqw;width:30cqw;animation:slowspin 240s linear infinite">
+      <div class="ab card cut2 lift" style="right:6cqw;bottom:4cqw;width:22cqw"><span class="lbl">How</span><div class="blurb s">Before you build, have it interview you until the plan has no holes</div></div>
+      <div class="grain"></div>
+    </div>
+  </div>
+</section>
+<p class="say"><b>Say:</b> one practice, said plainly. The alternative, if you'd rather: "Keep each chat on one thing."</p>
+</div>
+
+<div class="sl" data-sid="s14">
+<!-- ============================ 13 TAKEAWAYS ============================ -->
+<div class="cap"><span>14 · Lessons</span><span><b>takeaways</b> · 1:30</span></div>
+<section class="slide">
+  <div class="panels" style="grid-template-columns:1fr 1fr 1fr">
+    <div class="p-cream">
+      <div class="ab num-b c-plum" style="left:2.4cqw;top:2.6cqw">01</div>
+      <div class="ab disp d-s c-ink" style="left:2.4cqw;top:8cqw;width:26cqw">Be specific</div>
+      <div class="ab blurb s" style="left:2.4cqw;top:15cqw;width:25cqw">Vague asks show the holes, and you find them sooner</div>
+      <div class="ab photo stick lift-soft cut1" style="left:3cqw;bottom:3cqw;width:24cqw;height:16cqw;transform:rotate(-1.5deg)"><img src="img/glider_ballasting_2.jpg" alt=""></div>
+      <div class="grain"></div></div>
+    <div class="p-ink"><div class="mg"></div>
+      <div class="ab num-b c-plumtxt" style="left:2.4cqw;top:2.6cqw">02</div>
+      <div class="ab disp d-s c-cream" style="left:2.4cqw;top:8cqw;width:26cqw">One chat,<br>one thing</div>
+      <div class="ab blurb s" style="left:2.4cqw;top:18cqw;width:25cqw;opacity:.8">It can't compartmentalize, so you do it for it</div>
+      <img class="ab lift" src="img/cygnss_c.png" alt="" style="left:7cqw;bottom:3cqw;width:16cqw;transform:rotate(-4deg)">
+      <div class="grain"></div></div>
+    <div class="p-paper">
+      <div class="ab num-b c-ink" style="left:2.4cqw;top:2.6cqw">03</div>
+      <div class="ab disp d-s c-ink" style="left:2.4cqw;top:8cqw;width:26cqw">Beware the illusion of knowledge</div>
+      <div class="ab lbl c-ink" style="left:2.4cqw;top:22cqw;opacity:.75">— via Shreya</div>
+      <img class="ab lift-soft" src="img/maria_plum.png" alt="" style="left:5cqw;bottom:2cqw;width:20cqw;transform:rotate(20deg)">
+      <div class="grain"></div></div>
+  </div>
+</section>
+<p class="say"><b>Say:</b> three lessons, about thirty seconds each. Extras for the Q&amp;A if needed: lower barrier to entry means less procrastination (as Kazuki said), these tools aren't marketed for research use, and you read literature faster with your own model design in mind.</p>
+</div>
+
+<div class="sl" data-sid="s12">
+<!-- ============================ 11 APPLICATION EVOLUTION ============================ -->
+<div class="cap"><span>15 · How the app evolved</span><span><b>5 · gains</b> · 1:00</span></div>
+<section class="slide">
+  <div class="panels" style="grid-template-columns:30fr 70fr">
+    <div class="p-ink"><div class="mg"></div>
+      <div class="ab disp d-m c-cream" style="left:2.4cqw;top:3cqw">From<br>science<br>to <span class="c-plumtxt">action</span></div>
+      <div class="ab blurb s" style="left:2.6cqw;bottom:3.4cqw;width:22cqw;opacity:.75">A teaching toolkit grew out of the model</div>
+      <div class="grain"></div></div>
+    <div class="p-paper">
+      <div class="ab" style="left:3cqw;right:3cqw;top:4cqw;display:grid;grid-template-columns:1fr 1fr 1fr;gap:2.4cqw">
+        <div><div class="shot lift-soft cut1" style="height:19cqw;transform:rotate(-1.5deg)">Screenshot v1</div><div class="lbl" style="margin-top:1.2cqw">Sep · script</div></div>
+        <div><div class="shot lift-soft cut2" style="height:19cqw;transform:rotate(1deg)">Screenshot v2</div><div class="lbl" style="margin-top:1.2cqw">Oct · model demo</div></div>
+        <div><div class="shot lift-soft cut1" style="height:19cqw;transform:rotate(-.6deg);border-color:var(--plum);color:var(--plum)">Screenshot v3</div><div class="lbl c-plum" style="margin-top:1.2cqw">Nov · toolkit</div></div>
+      </div>
+      <div class="ab blurb" style="left:3cqw;bottom:3.4cqw">The coolest thing I started this term</div>
+      <div class="grain"></div></div>
+  </div>
+</section>
+<p class="say"><b>Say:</b> three snapshots of the app. Drop in real screenshots. Each stage title is a placeholder, so rename it to what actually changed.</p>
+</div>
+
+<div class="sl" data-sid="s11">
+<!-- ============================ 10 MONTH BY MONTH ============================ -->
+<div class="cap"><span>16 · Month by month</span><span><b>5 · gains &amp; costs</b> · 1:00</span></div>
+<section class="slide">
+  <div class="panels" style="grid-template-columns:1fr 1fr 1fr">
+    <div class="p-ink"><div class="mg"></div>
+      <div class="ab month c-cream" style="left:1.8cqw;top:2.6cqw">Sep</div>
+      <div class="ab photo stick lift cut1" style="left:3cqw;top:17cqw;width:24cqw;height:15cqw;transform:rotate(-2deg)"><img src="img/caricoos_team.jpg" alt=""></div>
+      <div class="ab blurb" style="left:2.4cqw;bottom:3.4cqw;width:26cqw">Learning the tools</div>
+      <div class="grain"></div></div>
+    <div class="p-paper">
+      <div class="ab month c-ink" style="left:1.8cqw;top:2.6cqw">Oct</div>
+      <img class="ab lift-soft" src="img/maria_plum.png" alt="" style="width: 20cqw; inset: 21.13cqw auto auto 5.17cqw; rotate: 10deg;" data-norm="1"><img class="ab lift-soft" src="img/maria_plum.png" alt="" style="width: 20cqw; inset: 15.22cqw auto auto -0.6cqw; rotate: 10deg;" data-norm="1">
+      <div class="ab blurb c-ink" style="left:2.4cqw;bottom:3.4cqw;width:26cqw">So much planning, some building</div>
+      <div class="grain"></div></div>
+    <div class="p-paper">
+      <div class="ab month c-plum" style="left:1.8cqw;top:2.6cqw">Nov</div>
+      <img class="ab lift-soft" src="img/cygnss_b.png" alt="" style="left:4cqw;top:17cqw;width:22cqw;transform:rotate(-5deg)">
+      <div class="ab blurb" style="left:2.4cqw;bottom:3.4cqw;width:26cqw">Execution</div>
+      <div class="grain"></div></div>
+  </div>
+</section>
+<p class="say"><b>Say:</b> where the time went: learning, specifying, reviewing, redoing. Mention the cost in credits. Then explain how the way you work changed between September and now.</p>
+</div>
+
+<div class="sl" data-sid="s08">
+<!-- ============================ 07 VERIFICATION ============================ -->
+<div class="cap"><span>17 · How I know it's right</span><span><b>3 · verification</b> · 2:00</span></div>
+<section class="slide">
+  <div class="panels" style="grid-template-columns:44fr 56fr">
+    <div class="p-cream">
+      <div class="ab disp d-l c-ink" style="left:2.6cqw;top:3cqw">Trust,<br>then <span class="c-plum">verify</span></div>
+      <div class="ab" style="left:2.6cqw;bottom:3.4cqw;width:34cqw;display:grid;grid-template-columns:1fr 1fr;gap:1.2cqw 2cqw">
+        <div><div class="lbl c-plum">Known answer</div><div class="blurb s">Recover a graph I planted</div></div>
+        <div><div class="lbl c-plum">Physics</div><div class="blurb s">Stays inside real limits</div></div>
+        <div><div class="lbl c-plum">Tests first</div><div class="blurb s">Red → green, every step</div></div>
+        <div><div class="lbl c-plum">The source</div><div class="blurb s">Checked against the handbook</div></div>
+      </div>
+      <div class="grain"></div>
+    </div>
+    <div class="p-paper">
+      <img class="ab lift-soft" src="img/cygnss_a.png" alt="CYGNSS spacecraft" style="left:5cqw;top:3cqw;width:17cqw;transform:rotate(-4deg)">
+      <div class="ab card cut2 lift" style="left:24cqw;top:9cqw;width:24cqw;padding:1.8cqw">
+        <span class="lbl">Caught</span>
+        <div class="quote" style="font-size:2.3cqw">Errors in the CYGNSS handbook</div>
+        <div class="blurb s" style="margin-top:.9cqw;opacity:.7">Now reviewing them with Scott, who designed the onboard processing</div>
+      </div>
+      <div class="grain"></div>
+    </div>
+  </div>
+</section>
+<p class="say"><b>Say:</b> what you tested against: a known answer, a physical limit, tests and the source document. The handbook catch is the strongest proof here. Checking the agent's work against the source exposed the source's own mistakes.</p>
+</div>
+
+<div class="sl" data-sid="s09">
+<!-- ============================ 08 FAILURES ============================ -->
+<div class="cap"><span>18 · Where it broke</span><span><b>4 · a failure</b> · 2:00</span></div>
+<section class="slide">
+  <div class="panels" style="grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr">
+    <div class="p-ink" style="grid-row:1/3"><div class="mg"></div>
+      <div class="ab lbl dim" style="left:2.6cqw;top:3cqw">Where it broke</div>
+      <div class="ab disp d-l c-cream" style="left:2.4cqw;top:9cqw">"I don't<br>under&shy;stand."</div>
+      <div class="ab disp d-m c-plumtxt" style="left:2.4cqw;top:29cqw">→ More<br>words.</div>
+      <div class="ab blurb s" style="left:2.6cqw;bottom:3.4cqw;width:34cqw;opacity:.7">Walls of text made me put the work off, which defeats the point</div>
+      <div class="grain"></div>
+    </div>
+    <div class="p-paper">
+      <div class="ab" style="left:2.2cqw;top:2.2cqw;right:2cqw;display:grid;grid-template-columns:1fr 1fr;gap:1.6cqw">
+        <div><div class="lbl c-plum">Brain dump</div><div class="blurb s">I compartmentalize. It doesn't.</div></div>
+        <div><div class="lbl c-plum">Big model, small job</div><div class="blurb s">Opus for everything. Never tried lower effort.</div></div>
+        <div><div class="lbl c-plum">Jargon</div><div class="blurb s">Had to keep asking for plain words</div></div>
+        <div><div class="lbl c-plum">Assumed context</div><div class="blurb s">It didn't know where I was coming from</div></div>
+      </div>
+      <div class="grain"></div>
+    </div>
+    <div class="p-photo"><img src="img/nws_sjo.jpg" alt="NWS San Juan"></div>
+  </div>
+</section>
+<p class="say"><b>Say:</b> pick one failure and tell it in full. What it got wrong, how you noticed, what you changed. "Assumed context" is a good parallel for how badly engineering processes often get explained to newcomers.</p>
+</div>
+
+<div class="sl" data-sid="s05">
+<!-- ============================ 05 BEFORE ============================ -->
+<div class="cap"><span>19 · Before this class</span><span><b>context</b> · 1:00</span></div>
+<section class="slide">
+  <div class="panels" style="grid-template-columns:40fr 60fr">
+    <div class="p-photo ht"><img src="img/glider_ballasting.jpg" alt="Glider ballasting" style="filter:saturate(.7) contrast(1.05)"></div>
+    <div class="p-ink"><div class="mg"></div>
+      <div class="ab lbl dim" style="left:3cqw;top:3cqw">September</div>
+      <div class="ab disp d-l c-cream" style="left:2.8cqw;top:8cqw">One chat.<br>One model.<br><span class="c-plumtxt">Blind trust.</span></div>
+      <div class="ab" style="left:3cqw;bottom:4cqw;display:flex;gap:1.4cqw">
+        <div class="card cut1" style="width:16cqw"><span class="lbl">Bottleneck</span><div class="blurb s">Asked for answers, not plans</div></div>
+        <div class="card cut2" style="width:16cqw"><span class="lbl">Blind spot</span><div class="blurb s">Couldn't tell when it was wrong</div></div>
+        <div class="card plum cut1" style="width:16cqw"><span class="lbl">The graph</span><div class="blurb s">Too fuzzy to specify</div></div>
+      </div>
+      <div class="grain"></div>
+    </div>
+  </div>
+</section>
+<p class="say"><b>Say:</b> how you used agents before this class. Give one concrete example of where it stalled. Explain why the graph work was hard to hand off when your own understanding of it was still fuzzy.</p>
+</div>
+
+<div class="sl" data-sid="s04">
+<!-- ============================ 04 WHY CAUSAL ============================ -->
+<div class="cap"><span>20 · Why a causal model</span><span><b>1 · the problem</b> · 1:00</span></div>
+<section class="slide">
+  <div class="panels" style="grid-template-columns:1fr 1fr 1fr;grid-template-rows:58fr 42fr">
+    <div class="p-paper" style="grid-column:1/3;grid-row:1">
+      <div class="ab disp d-l c-ink" style="left:2.6cqw;top:3cqw">Why<br><span class="c-plum">causal?</span></div>
+      <img class="ab lift-soft" src="img/maria_sky.png" alt="" style="right:2cqw;top:1.5cqw;width:24cqw;transform:rotate(-8deg)">
+      <div class="grain"></div>
+    </div>
+    <div class="p-photo duo blue" style="grid-column:3;grid-row:1/3"><img src="img/caricoos_crew_glider.jpg" alt="CARICOOS crew with ocean glider"></div>
+    <div class="p-ink"><div class="mg"></div>
+      <div class="ab" style="left:2.2cqw;top:2.2cqw;right:2cqw"><div class="lbl c-plumtxt">01</div><div class="blurb" style="margin-top:.6cqw">Explains <i>why</i> a storm changes</div></div><div class="grain"></div></div>
+    <div class="p-ink"><div class="mg"></div>
+      <div class="ab" style="left:2.2cqw;top:2.2cqw;right:2cqw"><div class="lbl c-plumtxt">02</div><div class="blurb" style="margin-top:.6cqw">Light enough to run on the satellite</div></div><div class="grain"></div></div>
+  </div>
+</section>
+<p class="say"><b>Say:</b> correlation tells you what usually happens. A causal graph tells the satellite which lever matters, so it can point at the right patch of ocean. It is also cheap enough for onboard use.</p>
+</div>
+
+<div class="sl" data-sid="s03">
+<!-- ============================ 03 INFERENCE PROBLEM + GRAPH ============================ -->
+<div class="cap"><span>21 · The inference problem, and the graph</span><span><b>1 · the problem</b> · 1:30</span></div>
+<section class="slide">
+  <div class="panels" style="grid-template-columns:36fr 64fr">
+    <div class="p-ink"><div class="mg"></div>
+      <div class="ab lbl dim" style="left:2.6cqw;top:3cqw">The question</div>
+      <div class="ab disp d-m c-cream" style="left:2.4cqw;top:9cqw;width:30cqw">What is the storm <span class="c-plumtxt">about to do?</span></div>
+      <div class="ab blurb s" style="left:2.6cqw;bottom:4cqw;width:27cqw;opacity:.75">One satellite. Real time. No supercomputer.</div>
+      <div class="grain"></div>
+    </div>
+    <div class="p-paper">
+      <!-- the graph, built from real photos -->
+      <svg class="ab" viewBox="0 0 100 56" style="inset:0;width:100%;height:100%">
+        <defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0B0A0C"/></marker></defs>
+        <g stroke="#0B0A0C" stroke-width=".28" fill="none" marker-end="url(#a)">
+          <path d="M21 17 L40 25"/><path d="M21 40 L40 31"/><path d="M57 28 L74 18"/><path d="M57 30 L74 40"/><path d="M84 25 L84 33"/>
+        </g>
+      </svg>
+      <div class="node lift-soft" style="left:5cqw;top:5cqw;width:11cqw;height:11cqw"><img src="img/glider_deployed.jpg" alt=""></div>
+      <div class="nlab c-ink" style="left:5.2cqw;top:17.4cqw">Ocean heat</div>
+      <div class="node lift-soft" style="left:5cqw;top:27cqw;width:11cqw;height:11cqw"><img src="img/pr_usda.jpg" alt=""></div>
+      <div class="nlab c-ink" style="left:5.2cqw;top:39.4cqw">Ground conditions</div>
+      <img class="ab lift-soft" src="img/maria_plum.png" alt="" style="left:24cqw;top:9cqw;width:16cqw">
+      <div class="nlab c-ink" style="left:26cqw;top:25.5cqw">Storm state</div>
+      <img class="ab lift-soft" src="img/cygnss_b.png" alt="" style="left:45cqw;top:4cqw;width:13cqw;transform:rotate(-6deg)">
+      <div class="nlab c-ink" style="left:46cqw;top:12.4cqw">Where to look</div>
+      <div class="node lift-soft" style="left:47cqw;top:25cqw;width:9cqw;height:9cqw"><img src="img/nws_sjo.jpg" alt=""></div>
+      <div class="nlab c-ink" style="left:46cqw;top:35.4cqw">Local warning</div>
+      <div class="ab card cut2 lift-soft" style="left:24cqw;bottom:2.4cqw;width:24cqw"><span class="lbl">The graph</span><div class="blurb s">Cause → effect, so the satellite knows why, not just what</div></div>
+      <div class="grain"></div>
+    </div>
+  </div>
+</section>
+<p class="say"><b>Say:</b> the inference problem in one sentence, then walk the graph from left to right. Every node is a real photo, so the graph stays a story rather than a figure.</p>
+</div>
+
+<div class="sl" data-sid="s10">
+<!-- ============================ 09 THE HONEST QUOTE ============================ -->
+<div class="cap"><span>22 · The planning trap</span><span><b>4 · a failure</b> · 1:00</span></div>
+<section class="slide">
+  <div class="panels" style="grid-template-columns:62fr 38fr">
+    <div class="p-plum">
+      <div class="ab disp" style="left:2.6cqw;top:1cqw;font-size:14cqw;color:var(--plum-txt);line-height:1">“</div>
+      <div class="ab quote c-cream" style="left:3cqw;top:13cqw;width:50cqw;font-size:3.6cqw">My understanding that I shared was actually incorrect.</div>
+      <div class="ab lbl" style="left:3cqw;bottom:3.4cqw;opacity:.7">— the agent, mid-planning, often</div>
+      <div class="grain"></div>
+    </div>
+    <div class="p-paper">
+      <div class="ab" style="left:2.4cqw;top:3cqw;right:2.4cqw;display:flex;flex-direction:column;gap:1.4cqw">
+        <div><div class="lbl dim">Cost</div><div class="blurb">Longer planning: fill every hole first</div></div>
+        <div class="rule"></div>
+        <div><div class="lbl dim">Still</div><div class="blurb">Faster than going it alone</div></div>
+        <div class="rule"></div>
+        <div><div class="lbl c-plum">My fix, in progress</div><div class="blurb"><code style="font-family:var(--mono);font-weight:600">/break-it-down</code></div></div>
+      </div>
+      <div class="grain"></div>
+    </div>
+  </div>
+</section>
+<p class="say"><b>Say:</b> due diligence versus exhaustion. You wrote a skill to cope with it, and it still needs tuning. That is honest and specific, which is what the brief asks for.</p>
+</div>
+
+</div><!-- /#deck -->
+</div><!-- /.doc -->
+<div class="hint">← → · ESC</div>
+<script>
+(() => {
+  let i=0; const list=()=>[...document.querySelectorAll('#deck > .sl:not(.is-hidden) .slide')];
+  const show=()=>{const L=list();i=Math.max(0,Math.min(i,L.length-1));document.querySelectorAll('.slide').forEach(s=>s.classList.remove('on'));if(L[i])L[i].classList.add('on');};
+  const enter=()=>{if(document.body.classList.contains('sorting'))window.__sorter&&window.__sorter.close();i=0;document.body.classList.add('present');show();document.documentElement.requestFullscreen?.().catch(()=>{});};
+  const exit=()=>{document.body.classList.remove('present');document.fullscreenElement&&document.exitFullscreen();};
+  document.getElementById('go').onclick=enter;
+  addEventListener('keydown',e=>{
+    if(e.target.closest&&e.target.closest('[contenteditable="true"],input,textarea'))return;
+    if((e.key==='p'||e.key==='P')&&!e.metaKey&&!e.ctrlKey){document.body.classList.contains('present')?exit():enter();}
+    if(!document.body.classList.contains('present'))return;
+    if(['ArrowRight',' ','PageDown'].includes(e.key)){i++;show();}
+    if(['ArrowLeft','PageUp'].includes(e.key)){i--;show();}
+    if(e.key==='Escape')exit();
+  });
+})();
+</script>
+
+<div class="toast" id="toast"></div>
+<div id="sorter">
+  <div class="so-h"><h2>Reorder slides</h2><span>Drag to move · ◀ ▶ nudge · 👁 hide/show · Esc or Done to close</span>
+    <button class="btn" id="so-undo">Undo</button><button class="btn" id="so-done">Done</button></div>
+  <div class="so-grid" id="so-grid"></div>
+</div>
+
+<div id="selui"><div class="sb"></div><i class="h-rot" title="Drag to rotate (Shift snaps 15°)"></i><i class="h-res" title="Drag to resize (Shift keeps proportions)"></i>
+  <div class="bar">
+    <button data-a="front" title="Bring to front">Front</button><button data-a="back" title="Send to back">Back</button>
+    <button data-a="dup" title="Duplicate (⌘D)">Duplicate</button><button data-a="smaller" title="Smaller text">A−</button><button data-a="bigger" title="Bigger text">A+</button>
+    <button data-a="frame" title="Toggle cream sticker border">Border</button><button data-a="shadow" title="Toggle drop shadow">Shadow</button>
+    <button data-a="straight" title="Reset rotation">0°</button><button data-a="del" title="Delete (⌫)" class="danger">Delete</button>
+  </div>
+</div>
+<div id="addmenu">
+  <div class="am-h">Add to the current slide</div>
+  <div class="am-row">
+    <button data-add="headline">Headline</button><button data-add="text">Text</button><button data-add="label">Label</button>
+    <button data-add="card">Card</button><button data-add="tag">Plum tag</button>
+  </div>
+  <div class="am-h">Images · click to add</div>
+  <div class="am-lib" id="amlib"></div>
+  <div class="am-row"><button data-add="upload">Upload image…</button><span class="am-tip">or drag an image file onto a slide</span></div>
+  <input type="file" id="amfile" accept="image/*" hidden>
+</div>
+<script>
+(() => {
+  const BUILD='pub1', KEY='deck-state-'+BUILD;
+  const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+  const body=document.body, deck=$('#deck'), wraps=$$('#deck > .sl'), slides=wraps.map(w=>$('.slide',w)), says=wraps.map(w=>$('.say',w));
+  const TXT='.rv-b,.rv-ph,.rv-badge b,.rv-delay span,.pi-h,.disp,.blurb,.quote,.lbl,.nlab,.month,.num-b,.credit,.step b,.tag,.shot,.ov-t,.ov-w,.ov-d,.ov-in,.ov-f,.ov-loop span,.iv-n,.iv-d,.iv-c';
+  const MOV='.ab,.node,.nlab';
+  const LIB=['maria_plum.png','maria_real.png','maria_sky.png','maria_paper.png','ceiba_real.png','ceiba_plum.png','cygnss_a.png','cygnss_b.png','cygnss_c.png','pr_aerial.jpg','pr_usda.jpg','pr_guard.jpg','goes_maria_full.jpg','goes_maria_2015.jpg','glider_deployed.jpg','glider_ballasting.jpg','glider_ballasting_2.jpg','caricoos_team.jpg','caricoos_crew_glider.jpg','nws_sjo.jpg'];
+  const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2000);};
+
+  /* ---------- state: save / restore / undo ---------- */
+  const clean=node=>{const c=node.cloneNode(true);$$('[contenteditable]',c).forEach(e=>e.removeAttribute('contenteditable'));$$('.is-sel',c).forEach(e=>e.classList.remove('is-sel'));return c.innerHTML;};
+  const snapshot=()=>JSON.stringify({s:slides.map(clean),n:says.map(e=>e.innerHTML),order:$$('#deck > .sl').map(w=>w.dataset.sid),hidden:wraps.filter(w=>w.classList.contains('is-hidden')).map(w=>w.dataset.sid)});
+  const apply=json=>{const o=JSON.parse(json);if(!o.s||o.s.length!==slides.length)return false;slides.forEach((s,i)=>s.innerHTML=o.s[i]);says.forEach((e,i)=>{if(o.n&&o.n[i]!=null)e.innerHTML=o.n[i];});
+    if(o.order&&o.order.length===wraps.length){o.order.forEach(id=>{const w=wraps.find(x=>x.dataset.sid===id);if(w)deck.appendChild(w);});}
+    wraps.forEach(w=>w.classList.toggle('is-hidden',!!(o.hidden&&o.hidden.includes(w.dataset.sid))));
+    window.__renumber&&window.__renumber();return true;};
+  try{const st=localStorage.getItem(KEY);if(st)apply(st);}catch(e){}
+  let saveT;const persist=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,snapshot());}catch(e){toast('Too big to autosave here. Use Save copy');}},200);};
+  const undo=[];const pushUndo=()=>{undo.push(snapshot());if(undo.length>80)undo.shift();};
+  window.__deckState={persist:()=>persist(),pushUndo:()=>pushUndo()};
+  const doUndo=()=>{if(!undo.length){toast('Nothing to undo');return;}deselect();apply(undo.pop());persist();toast('Undone');};
+
+  /* ---------- text edit mode ---------- */
+  let editing=false;const eb=$('#edit');
+  const setEdit=v=>{if(v&&arranging)setArrange(false);editing=v;body.classList.toggle('editing',v);eb.classList.toggle('on',v);eb.textContent=v?'Done editing':'Edit text';
+    $$('.slide :is('+TXT+'), .say').forEach(el=>{if(v)el.setAttribute('contenteditable','true');else el.removeAttribute('contenteditable');});
+    if(!v){persist();toast('Saved in this browser');}};
+  eb.onclick=()=>setEdit(!editing);
+  document.addEventListener('focusin',e=>{if(e.target.closest&&e.target.closest('[contenteditable="true"]'))pushUndo();});
+  document.addEventListener('input',e=>{if(e.target.closest('[contenteditable]'))persist();});
+  document.addEventListener('paste',e=>{if(!e.target.closest||!e.target.closest('[contenteditable]'))return;e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'));});
+
+  /* ---------- arrange mode ---------- */
+  let arranging=false,sel=null,lastPanel=null;const ab=$('#arrange'),ui=$('#selui');
+  const setArrange=v=>{if(v&&editing)setEdit(false);arranging=v;body.classList.toggle('arranging',v);ab.classList.toggle('on',v);ab.textContent=v?'Done arranging':'Arrange';
+    if(!v){deselect();$('#addmenu').classList.remove('on');persist();}};
+  ab.onclick=()=>setArrange(!arranging);
+  const cqOf=el=>el.closest('.slide').getBoundingClientRect().width/100;
+  const select=el=>{if(sel)sel.classList.remove('is-sel');sel=el;el.classList.add('is-sel');ui.classList.add('on');place();};
+  const deselect=()=>{if(sel)sel.classList.remove('is-sel');sel=null;ui.classList.remove('on');};
+  const place=()=>{if(!sel||!sel.isConnected){deselect();return;}const r=sel.getBoundingClientRect();
+    Object.assign(ui.style,{left:r.left+scrollX+'px',top:r.top+scrollY+'px',width:r.width+'px',height:r.height+'px'});
+    $('.bar',ui).style.top=(r.top<120?r.height+16:-70)+'px';};
+  addEventListener('scroll',place,{passive:true});addEventListener('resize',place);
+  const pick=(t,slide)=>{let el=t.closest(MOV);while(el&&slide.contains(el)){const p=el.closest('.panels > *');
+      if(p){const a=el.getBoundingClientRect(),b=p.getBoundingClientRect();if(a.width*a.height<0.9*b.width*b.height)return el;}
+      el=el.parentElement&&el.parentElement.closest(MOV);}return null;};
+  function normalize(el){const cq=cqOf(el),st=el.style;
+    if(!el.dataset.norm){const tb=(st.top&&st.bottom&&st.top!=='auto'&&st.bottom!=='auto')||!!st.inset;
+      const L=el.offsetLeft/cq,T=el.offsetTop/cq,W=el.offsetWidth/cq,H=el.offsetHeight/cq;
+      st.inset='';st.left=L.toFixed(2)+'cqw';st.top=T.toFixed(2)+'cqw';st.right='auto';st.bottom='auto';st.width=W.toFixed(2)+'cqw';
+      if(el.tagName!=='IMG'&&(tb||st.height))st.height=H.toFixed(2)+'cqw';
+      const m=(st.transform||'').match(/rotate\((-?[\d.]+)deg\)/);if(m){st.rotate=m[1]+'deg';st.transform=st.transform.replace(m[0],'').trim();}
+      el.dataset.norm='1';}}
+  function startDrag(e,el,mode){normalize(el);pushUndo();const cq=cqOf(el),sx=e.clientX,sy=e.clientY,st=el.style;
+    const L0=parseFloat(st.left),T0=parseFloat(st.top),W0=parseFloat(st.width),H0=st.height?parseFloat(st.height):null;
+    const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,rot0=parseFloat(st.rotate)||0,a0=Math.atan2(sy-cy,sx-cx);let moved=false;
+    const mv=ev=>{const dx=(ev.clientX-sx)/cq,dy=(ev.clientY-sy)/cq;if(Math.abs(dx)+Math.abs(dy)>.05)moved=true;
+      if(mode==='move'){st.left=(L0+dx).toFixed(2)+'cqw';st.top=(T0+dy).toFixed(2)+'cqw';}
+      else if(mode==='resize'){const w=Math.max(1,W0+dx);if(H0!=null)st.height=(ev.shiftKey?H0*w/W0:Math.max(.5,H0+dy)).toFixed(2)+'cqw';st.width=w.toFixed(2)+'cqw';}
+      else{let a=rot0+(Math.atan2(ev.clientY-cy,ev.clientX-cx)-a0)*180/Math.PI;if(ev.shiftKey)a=Math.round(a/15)*15;st.rotate=a.toFixed(1)+'deg';}
+      place();};
+    const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);if(moved)persist();else undo.pop();};
+    addEventListener('pointermove',mv);addEventListener('pointerup',up);}
+  document.addEventListener('pointerdown',e=>{if(!arranging)return;
+    if(e.target.closest('#selui .bar,#addmenu,.doc__head'))return;
+    if(e.target.closest('#selui i')){e.preventDefault();startDrag(e,sel,e.target.classList.contains('h-rot')?'rotate':'resize');return;}
+    const slide=e.target.closest('.slide');if(!slide){deselect();return;}
+    lastPanel=e.target.closest('.panels > *')||lastPanel;
+    if(e.target.closest('[contenteditable="true"]'))return;
+    const el=pick(e.target,slide);if(!el){deselect();return;}
+    e.preventDefault();select(el);startDrag(e,el,'move');});
+  document.addEventListener('dblclick',e=>{if(!arranging)return;const t=e.target.closest(TXT);if(!t||!t.closest('.slide'))return;
+    t.setAttribute('contenteditable','true');t.focus();const rg=document.caretRangeFromPoint&&document.caretRangeFromPoint(e.clientX,e.clientY);
+    if(rg){const s=getSelection();s.removeAllRanges();s.addRange(rg);}
+    t.addEventListener('blur',()=>{t.removeAttribute('contenteditable');persist();place();},{once:true});});
+  const scaleText=(el,f)=>{const cq=cqOf(el);[el,...$$(TXT,el)].forEach(n=>{const px=parseFloat(getComputedStyle(n).fontSize);n.style.fontSize=(px*f/cq).toFixed(2)+'cqw';});};
+  const act={
+    front:el=>{const p=el.parentElement,g=$(':scope > .grain',p);const z=Math.max(0,...[...p.children].map(c=>parseInt(c.style.zIndex)||0));el.style.zIndex=z+1;if(g)p.insertBefore(el,g);},
+    back:el=>{const p=el.parentElement;el.style.zIndex=0;const mg=$(':scope > .mg',p);p.insertBefore(el,mg?mg.nextSibling:p.firstChild);},
+    dup:el=>{normalize(el);const c=el.cloneNode(true);c.classList.remove('is-sel');c.style.left=(parseFloat(el.style.left)+1.5)+'cqw';c.style.top=(parseFloat(el.style.top)+1.5)+'cqw';el.after(c);select(c);},
+    smaller:el=>scaleText(el,1/1.1),bigger:el=>scaleText(el,1.1),
+    frame:el=>el.classList.toggle('stick'),shadow:el=>{if(el.classList.contains('lift')||el.classList.contains('lift-soft')){el.classList.remove('lift','lift-soft');}else el.classList.add('lift');},
+    straight:el=>{normalize(el);el.style.rotate='0deg';},
+    del:el=>{el.remove();deselect();}};
+  $$('#selui .bar button').forEach(b=>b.onclick=()=>{if(!sel)return;pushUndo();act[b.dataset.a](sel);persist();place();});
+  document.addEventListener('keydown',e=>{
+    if(e.target.closest&&e.target.closest('[contenteditable="true"]')){e.stopPropagation();return;}
+    const k=e.key.toLowerCase(),mod=e.metaKey||e.ctrlKey;
+    if(mod&&k==='z'&&(arranging||editing)){e.preventDefault();e.stopPropagation();doUndo();return;}
+    if(!arranging||!sel)return;
+    const s=e.shiftKey?2:.25,d={arrowleft:[-s,0],arrowright:[s,0],arrowup:[0,-s],arrowdown:[0,s]}[k];
+    if(d){e.preventDefault();e.stopPropagation();normalize(sel);pushUndo();sel.style.left=(parseFloat(sel.style.left)+d[0]).toFixed(2)+'cqw';sel.style.top=(parseFloat(sel.style.top)+d[1]).toFixed(2)+'cqw';persist();place();return;}
+    if(k==='delete'||k==='backspace'){e.preventDefault();e.stopPropagation();pushUndo();act.del(sel);persist();return;}
+    if(mod&&k==='d'){e.preventDefault();e.stopPropagation();pushUndo();act.dup(sel);persist();return;}
+    if(k==='escape'){e.stopPropagation();deselect();}
+  },true);
+
+  /* ---------- add items ---------- */
+  const menu=$('#addmenu');
+  $('#amlib').innerHTML=LIB.map(f=>'<button data-img="'+f+'" title="'+f+'"><img src="img/'+f+'" alt="" loading="lazy"></button>').join('');
+  const visibleSlide=()=>{let best=slides[0],bv=-1;slides.forEach(s=>{const r=s.getBoundingClientRect();const v=Math.min(r.bottom,innerHeight)-Math.max(r.top,0);if(v>bv){bv=v;best=s;}});return best;};
+  const targetPanel=()=>{const s=visibleSlide();return (lastPanel&&s.contains(lastPanel))?lastPanel:$('.panels > *',s);};
+  const insert=(html,w,at)=>{if(!arranging)setArrange(true);const p=at?at.panel:targetPanel(),cq=cqOf(p);
+    const t=document.createElement('div');t.innerHTML=html.trim();const el=t.firstChild;
+    const pr=p.getBoundingClientRect();const L=at?(at.x-pr.left)/cq-w/2:(pr.width/cq-w)/2,T=at?(at.y-pr.top)/cq-w/4:(pr.height/cq)/2-w/4;
+    Object.assign(el.style,{left:L.toFixed(2)+'cqw',top:Math.max(1,T).toFixed(2)+'cqw',width:w+'cqw'});el.dataset.norm='1';
+    pushUndo();const g=$(':scope > .grain',p);g?p.insertBefore(el,g):p.appendChild(el);select(el);persist();menu.classList.remove('on');
+    el.scrollIntoView({block:'nearest',behavior:'smooth'});return el;};
+  const T={headline:['<div class="ab disp d-m">Headline</div>',30],text:['<div class="ab blurb">Your text here</div>',22],
+    label:['<div class="ab lbl">Label</div>',12],card:['<div class="ab card cut1 lift-soft"><span class="lbl">Label</span><div class="blurb s">Short blurb</div></div>',17],
+    tag:['<span class="ab tag">Tag</span>',8]};
+  const addImg=(src,at)=>{const png=/\.png$|^data:image\/png/.test(src);insert('<img class="ab '+(png?'lift':'stick lift')+'" src="'+src+'" alt="">',png?20:24,at);};
+  const readFile=(file,at)=>{if(!file||!file.type.startsWith('image/'))return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{
+      const k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height);const alpha=/png|webp|gif/.test(file.type);
+      addImg(c.toDataURL(alpha?'image/png':'image/jpeg',.85),at);toast('Image added (stored inside the deck)');};im.src=fr.result;};fr.readAsDataURL(file);};
+  $('#add').onclick=e=>{e.stopPropagation();if(!arranging)setArrange(true);menu.classList.toggle('on');};
+  menu.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.img)addImg('img/'+b.dataset.img);else if(b.dataset.add==='upload')$('#amfile').click();else if(T[b.dataset.add])insert(...T[b.dataset.add]);});
+  $('#amfile').onchange=e=>{readFile(e.target.files[0]);e.target.value='';};
+  document.addEventListener('click',e=>{if(!e.target.closest('#addmenu,#add'))menu.classList.remove('on');});
+  slides.forEach(s=>{s.addEventListener('dragover',e=>{if([...e.dataTransfer.types].includes('Files'))e.preventDefault();});
+    s.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(!f)return;e.preventDefault();const p=document.elementFromPoint(e.clientX,e.clientY)?.closest('.panels > *')||$('.panels > *',s);
+      if(!arranging)setArrange(true);readFile(f,{panel:p,x:e.clientX,y:e.clientY});});});
+
+  /* ---------- save / reset ---------- */
+  const buildCopy=()=>{if(editing)setEdit(false);deselect();const c=document.documentElement.cloneNode(true);
+    $$('[contenteditable]',c).forEach(e=>e.removeAttribute('contenteditable'));$$('.is-sel',c).forEach(e=>e.classList.remove('is-sel'));
+    c.querySelector('body').classList.remove('editing','arranging','present','sorting');$('#addmenu',c).classList.remove('on');$('#selui',c).classList.remove('on');$('#amlib',c).innerHTML='';
+    return '<!doctype html>\n'+c.outerHTML.replace("const BUILD='"+BUILD+"'","const BUILD='s"+Date.now()+"'");};
+  window.__deckCopy=buildCopy;
+  $('#save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buildCopy()],{type:'text/html'}));a.download='deck-mock.html';a.click();toast('Downloaded deck-mock.html. Put it in mockups/deck/');};
+  $('#undo').onclick=doUndo;
+  $('#reset').onclick=()=>{if(confirm('Discard all edits (text, positions, added items) saved in this browser?')){localStorage.removeItem(KEY);location.reload();}};
+})();
+</script>
+<script>
+(() => {
+  const N=8, HOLD=6000; let cur=0, paused=false, timer=null;
+  const root=()=>document.querySelector('section[data-cg]');
+  const q=(id)=>root()&&root().querySelector('#cg-'+id);
+  function show(n){const r=root();if(!r)return;cur=Math.max(0,Math.min(N-1,n));
+    for(let k=0;k<N;k++){const g=q('ph'+k);if(!g)continue;g.setAttribute('opacity','1');g.style.opacity=k===cur?1:0;g.style.pointerEvents=k===cur?'auto':'none';
+      const d=q('d'+k);if(d)d.setAttribute('class',k===cur?'cg-doton':'cg-dot');}}
+  const presenting=()=>document.body.classList.contains('present');
+  function schedule(){clearTimeout(timer);if(paused||presenting())return;timer=setTimeout(()=>{show((cur+1)%N);schedule();},HOLD);}
+  function setPaused(v){paused=v;const a=q('ipause'),b=q('iplay');if(a)a.style.display=v?'none':'inline';if(b)b.style.display=v?'inline':'none';schedule();}
+  document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('section[data-cg] .cg-ctl');if(!c)return;
+    if(document.body.classList.contains('arranging'))return;
+    if(c.id==='cg-pp'){setPaused(!paused);return;} const k=c.getAttribute('data-k');if(k!=null){show(+k);schedule();}});
+  // presenter keys: step phases first, then hand off to slide navigation
+  addEventListener('keydown',e=>{if(!presenting())return;const on=document.querySelector('.slide.on');if(!on||!on.hasAttribute('data-cg'))return;
+    if(e.target.closest&&e.target.closest('[contenteditable="true"]'))return;
+    const fwd=['ArrowRight',' ','PageDown'].includes(e.key),back=['ArrowLeft','PageUp'].includes(e.key);
+    if(fwd&&cur<N-1){e.preventDefault();e.stopImmediatePropagation();show(cur+1);}
+    else if(back&&cur>0){e.preventDefault();e.stopImmediatePropagation();show(cur-1);}},true);
+  // restart at phase 1 when the slide comes up in present mode; resume autoplay when leaving it
+  let lastDir=1; addEventListener('keydown',e=>{if(['ArrowLeft','PageUp'].includes(e.key))lastDir=-1;else if(['ArrowRight',' ','PageDown'].includes(e.key))lastDir=1;},true);
+  new MutationObserver(()=>{const r=root();if(!r)return;if(presenting()&&r.classList.contains('on')){if(!r._shown){r._shown=1;show(lastDir<0?N-1:0);}clearTimeout(timer);}else{r._shown=0;schedule();}})
+    .observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+  window.__cg={show,get cur(){return cur}};
+  show(0);setPaused(false);
+})();
+</script>
+<script>
+(() => {
+  const $=(q,r=document)=>r.querySelector(q), $$=(q,r=document)=>[...r.querySelectorAll(q)];
+  const deck=$('#deck'), grid=$('#so-grid'), body=document.body;
+  const order=()=>$$('#deck > .sl');
+  const title=w=>{const c=$('.cap span',w);return c?c.textContent.replace(/^\d+\s*·\s*/,''):w.dataset.sid;};
+  const tip=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),1800);};
+  // keep the visible "NN ·" caption numbers in sync with the live order (hidden slides keep a dash)
+  const renumber=()=>{let n=0;order().forEach(w=>{const sp=$('.cap span',w);if(!sp)return;const hid=w.classList.contains('is-hidden');if(!hid)n++;
+    sp.textContent=sp.textContent.replace(/^(\d+|—)\s*·\s*/,(hid?'—':String(n).padStart(2,'0'))+' · ');});};
+  window.__renumber=renumber;
+  const save=()=>{renumber();window.__deckState&&window.__deckState.persist();};
+  function build(){grid.innerHTML='';let n=0;
+    order().forEach((w,idx)=>{const hid=w.classList.contains('is-hidden');if(!hid)n++;
+      const c=document.createElement('div');c.className='so-card'+(hid?' hid':'');c.draggable=true;c.dataset.sid=w.dataset.sid;
+      const th=document.createElement('div');th.className='so-thumb';const cl=$('.slide',w).cloneNode(true);cl.classList.remove('on');
+      $$('[id]',cl).forEach(e=>e.removeAttribute('id'));cl.removeAttribute('data-cg');th.appendChild(cl);
+      const m=document.createElement('div');m.className='so-meta';
+      m.innerHTML='<span class="so-n">'+(hid?'—':n)+'</span><span class="so-t"></span><button data-m="-1" title="Move earlier">◀</button><button data-m="1" title="Move later">▶</button><button data-m="h" title="Hide / show when presenting">'+(hid?'show':'hide')+'</button>';
+      $('.so-t',m).textContent=title(w);c.append(th,m);grid.appendChild(c);});
+    requestAnimationFrame(fit);}
+  function fit(){$$('.so-thumb',grid).forEach(t=>{const s=t.firstChild;if(s)s.style.transform='scale('+(t.clientWidth/1280)+')';});}
+  addEventListener('resize',()=>{if(body.classList.contains('sorting'))fit();});
+  const moveTo=(sid,targetSid,after)=>{const w=order().find(x=>x.dataset.sid===sid),t=order().find(x=>x.dataset.sid===targetSid);if(!w||!t||w===t)return;
+    window.__deckState&&window.__deckState.pushUndo();after?t.after(w):t.before(w);save();build();};
+  grid.addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(!b)return;const sid=b.closest('.so-card').dataset.sid;const L=order();const k=L.findIndex(x=>x.dataset.sid===sid);
+    window.__deckState&&window.__deckState.pushUndo();
+    if(b.dataset.m==='h'){L[k].classList.toggle('is-hidden');}
+    else{const j=k+(+b.dataset.m);if(j<0||j>=L.length)return;(+b.dataset.m<0)?L[j].before(L[k]):L[j].after(L[k]);}
+    save();build();});
+  let dragSid=null;
+  grid.addEventListener('dragstart',e=>{const c=e.target.closest('.so-card');if(!c)return;dragSid=c.dataset.sid;c.classList.add('drag');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',dragSid);});
+  grid.addEventListener('dragend',()=>{dragSid=null;$$('.so-card',grid).forEach(c=>c.classList.remove('drag','over-l','over-r'));});
+  grid.addEventListener('dragover',e=>{const c=e.target.closest('.so-card');if(!c||!dragSid)return;e.preventDefault();const r=c.getBoundingClientRect(),after=e.clientX>r.left+r.width/2;
+    $$('.so-card',grid).forEach(x=>x.classList.remove('over-l','over-r'));c.classList.add(after?'over-r':'over-l');});
+  grid.addEventListener('drop',e=>{const c=e.target.closest('.so-card');if(!c||!dragSid)return;e.preventDefault();const r=c.getBoundingClientRect();moveTo(dragSid,c.dataset.sid,e.clientX>r.left+r.width/2);});
+  const open=()=>{if(body.classList.contains('present'))return;['edit','arrange'].forEach(id=>{const b=$('#'+id);if(b&&b.classList.contains('on'))b.click();});
+    body.classList.add('sorting');$('#sort').classList.add('on');build();};
+  const close=()=>{body.classList.remove('sorting');$('#sort').classList.remove('on');grid.innerHTML='';tip('Slide order saved');};
+  window.__sorter={open,close};
+  $('#sort').onclick=()=>body.classList.contains('sorting')?close():open();
+  $('#so-done').onclick=close;
+  $('#so-undo').onclick=()=>{$('#undo').click();renumber();build();};
+  addEventListener('keydown',e=>{if(!body.classList.contains('sorting'))return;if(e.key==='Escape'){e.stopImmediatePropagation();close();}
+    if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.stopImmediatePropagation();$('#so-undo').click();}},true);
+  renumber();
+})();
+</script>
+<script>
+(() => {
+  // restart the storm animation whenever its slide is shown while presenting
+  const sec=()=>document.querySelector('section[data-storm]');
+  const send=m=>{const f=sec()&&sec().querySelector('iframe');if(f&&f.contentWindow)f.contentWindow.postMessage({storm:m},'*');};
+  let was=false;
+  new MutationObserver(()=>{const s=sec();if(!s)return;const now=document.body.classList.contains('present')&&s.classList.contains('on');
+    if(now&&!was)send('restart');was=now;}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+  window.__storm={send};
+})();
+</script>
+<script>
+// ?present or #present opens straight into present mode (click once if the browser blocks fullscreen)
+if(/[?&]present\b/.test(location.search)||location.hash==='#present'){addEventListener('load',()=>setTimeout(()=>document.getElementById('go').click(),300));}
+</script>
+</body>
+
+</html>
