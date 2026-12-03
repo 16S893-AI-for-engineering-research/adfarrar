@@ -223,6 +223,17 @@
   /* ---- storm causal demo ---- */
   .storm-frame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:var(--paper)}
   body.arranging .storm-frame{pointer-events:none}
+
+  /* ---- recommendations grid ---- */
+  .rc-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:1.4cqw}
+  .rc{position:relative;padding:1.6cqw 1.8cqw 1.4cqw 6.4cqw;display:flex;flex-direction:column;justify-content:center;background:var(--cream);box-shadow:inset 0 0 0 .12cqw rgba(11,10,12,.18)}
+  .rc.r-b{background:#DCE6F8}
+  .rc.r-hot{background:var(--plum);color:var(--cream);box-shadow:.15cqw .45cqw .8cqw rgba(60,20,60,.25)}
+  .rc-n{position:absolute;left:1.7cqw;top:50%;transform:translateY(-50%);font:400 3.2cqw/1 var(--disp);color:var(--plum);opacity:.9}
+  .r-b .rc-n{color:var(--blue)} .r-hot .rc-n{color:#E7C4E9}
+  .rc-h{font:700 1.75cqw/1.08 var(--sans);letter-spacing:-.015em}
+  .rc-d{margin-top:.6cqw;opacity:.78;font-size:1.3cqw}
+  .r-hot .rc-d{opacity:.9}
 </style>
 </head>
 <body>
@@ -1215,7 +1226,7 @@
         <div class="card cut2 lift-soft" style="flex:1"><span class="lbl">It can do</span><div class="blurb s">Code · tests · lit search</div></div>
         <div class="card plum cut1 lift-soft" style="flex:1"><span class="lbl">I decide</span><div class="blurb s">Scope · physics · sign-off</div></div>
       </div>
-      <img class="ab lift-soft drift" src="img/cygnss_c.png" alt="" style="right:2.5cqw;bottom:1.5cqw;width:9cqw;--r:6deg">
+      
       <div class="grain"></div>
     </div>
   </div>
@@ -1244,7 +1255,7 @@
     <div class="p-ink"><div class="mg"></div>
       <div class="ab" style="left:2.2cqw;top:2.2cqw;right:2cqw">
         <div class="lbl c-plumtxt">Under the hood</div>
-        <div class="blurb" style="margin-top:.6cqw">CYGNSS processing went from hazy to clear, and I could talk shop with its designer</div>
+        <div class="blurb" style="margin-top:.6cqw"><div>Causal graph build was completely static, backed by a short list of papers. Current build was not going to be attempted until after graduation</div><div><br></div>CYGNSS processing went from hazy to clear, and I could talk shop with its designer</div>
       </div>
       <div class="grain"></div></div>
   </div>
@@ -1260,18 +1271,18 @@
     <div class="p-plum"><div class="mg"></div>
       <div class="ab lbl" style="left:3.2cqw;top:2.6cqw;opacity:.7">Where I went wrong · Sep → Dec</div>
       <div class="ab disp c-cream" style="left:3cqw;top:5.6cqw;font-size:5cqw">Mistakes <span style="color:#D7AEDA">→ fixes</span></div>
-      <div class="ab postit pi-a" style="left:3.20cqw;top:15.2cqw;width:21.0cqw;rotate:-2.0deg">
+      <div class="ab postit pi-a" style="width: 21cqw; rotate: -2deg; inset: 15.19cqw auto auto 3.2cqw;" data-norm="1">
         <i class="pin"></i>
         <span class="lbl pi-k">01 · Mistake</span>
-        <div class="pi-h">Dumped my whole head in</div>
-        <div class="blurb s pi-n">It can't compartmentalize. I had to.</div>
-        <div class="pi-fix"><span class="lbl">Fix</span><div class="blurb s">One chat, one job · CONTEXT &amp; STATUS files hold the rest</div></div>
+        <div class="pi-h">Dump my stream of consciousness into the chat</div>
+        <div class="blurb s pi-n">Agent can't compartmentalize, so I learned to condense and organize the information &nbsp;before delivering</div>
+        <div class="pi-fix"><span class="lbl">Fix</span><div class="blurb s">Constrain each chat to one job</div></div>
       </div>
-      <div class="ab postit pi-b" style="left:26.75cqw;top:16.1cqw;width:21.0cqw;rotate:1.6deg">
+      <div class="ab postit pi-b" style="width: 21cqw; rotate: 1.6deg; inset: 16.13cqw auto auto 26.74cqw;" data-norm="1">
         <i class="pin"></i>
         <span class="lbl pi-k">02 · Mistake</span>
-        <div class="pi-h">Opus for everything</div>
-        <div class="blurb s pi-n">Never changed the model or the effort level</div>
+        <div class="pi-h">Was hesitant at first to explore different models</div>
+        <div class="blurb s pi-n">Was hesitant to explore other models</div>
         <div class="pi-fix"><span class="lbl">Fix</span><div class="blurb s">Model pinned per role · effort matched to the task</div></div>
       </div>
       <div class="ab postit pi-c" style="left:50.30cqw;top:15.2cqw;width:21.0cqw;rotate:-1.2deg">
@@ -1279,16 +1290,16 @@
         <span class="lbl pi-k">03 · Mistake</span>
         <div class="pi-h">“I don’t understand” → more words</div>
         <div class="blurb s pi-n">Walls of jargon fed my procrastination</div>
-        <div class="pi-fix"><span class="lbl">Fix</span><div class="blurb s"><b>/break-it-down</b> (still tuning) · ask for plain words up front</div></div>
+        <div class="pi-fix"><span class="lbl">Fix</span><div class="blurb s"><b>/walkthrough +&nbsp;</b><div><b>/break-it-down</b>&nbsp;(still tuning) · ask for plain words up front</div></div></div>
       </div>
-      <div class="ab postit pi-d" style="left:73.85cqw;top:16.1cqw;width:21.0cqw;rotate:2.2deg">
+      <div class="ab postit pi-d" style="width: 21cqw; rotate: 2.2deg; inset: 16.13cqw auto auto 73.84cqw;" data-norm="1">
         <i class="pin"></i>
         <span class="lbl pi-k">04 · Mistake</span>
-        <div class="pi-h">Assumed it knew where I stood</div>
-        <div class="blurb s pi-n">…and that its first answer was right</div>
-        <div class="pi-fix"><span class="lbl">Fix</span><div class="blurb s"><b>/grill-me</b> interviews me first · <b>/literature-search</b> checks claims with DOIs</div></div>
+        <div class="pi-h">Pre this class, I would assume the agent understood intent for tasks&nbsp;</div>
+        <div class="blurb s pi-n">…led to a lot of frustrating back and forths</div>
+        <div class="pi-fix"><span class="lbl">Fix</span><div class="blurb s"><b>/grill-me</b>&nbsp;to review initial output · <b>/literature-search</b> checks claims with DOIs<div><br></div></div></div>
       </div>
-      <div class="ab blurb s c-cream" style="left:3.2cqw;bottom:2.6cqw;opacity:.72">Each fix is now part of how I work, and the skills are in the inventory.</div>
+      <div class="ab blurb s c-cream" style="left:3.2cqw;bottom:2.6cqw;opacity:.72"><br></div>
       <div class="grain"></div>
     </div>
   </div>
@@ -1296,17 +1307,45 @@
 <p class="say"><b>Say:</b> four mistakes, each with what I changed. Spend the most time on 03: asking "I don't understand" got me more words, not clearer ones, which is why I built /break-it-down. 04 is the "illusion of knowledge" point from Shreya's talk.</p>
 </div>
 
+<div class="sl" data-sid="s23">
+<!-- ============================ RECOMMENDATIONS ============================ -->
+<div class="cap"><span>11 · What I'd tell a labmate</span><span><b>6 · one thing to adopt</b> · 1:30</span></div>
+<section class="slide">
+  <div class="panels" style="grid-template-columns:31fr 69fr">
+    <div class="p-ink"><div class="mg"></div>
+      <div class="ab lbl dim rv-14" style="left:2.6cqw;top:2.6cqw">Recommendations</div>
+      <div class="ab disp c-cream" style="left:2.4cqw;top:6.4cqw;font-size:4.6cqw">What I&rsquo;d<br>tell a<br><span class="c-plumtxt">labmate</span></div>
+      <div class="ab blurb c-cream" style="left:2.6cqw;top:24.6cqw;width:24cqw;opacity:.75;font-size:1.35cqw">Six habits that make agents useful for research</div>
+      <div class="ab blurb s c-cream" style="left:2.6cqw;bottom:3cqw;width:24cqw;opacity:.6">Built for everyday tasks. Research takes practice.</div>
+      <div class="grain"></div>
+    </div>
+    <div class="p-paper"><div class="mg"></div>
+      <div class="ab rc-grid" style="left:2.6cqw;right:2.6cqw;top:2.6cqw;bottom:2.6cqw">
+        <div class="rc r-a"><span class="rc-n">01</span><div class="rc-h">One chat, one job</div><div class="blurb s rc-d">You do the compartmentalizing</div></div>
+        <div class="rc r-b"><span class="rc-n">02</span><div class="rc-h">Be painfully specific</div><div class="blurb s rc-d">Precise asks expose holes early</div></div>
+        <div class="rc r-hot"><span class="rc-n">03</span><div class="rc-h">Let it grill you first</div><div class="blurb s rc-d">/grill-me before you build</div></div>
+        <div class="rc r-b"><span class="rc-n">04</span><div class="rc-h">Match the model to the job</div><div class="blurb s rc-d">Small task, small model, low effort</div></div>
+        <div class="rc r-a"><span class="rc-n">05</span><div class="rc-h">Demand plain words</div><div class="blurb s rc-d">More words isn’t clearer</div></div>
+        <div class="rc r-b"><span class="rc-n">06</span><div class="rc-h">Beware the illusion of knowledge</div><div class="blurb s rc-d">Check claims against the source</div></div>
+      </div>
+      <div class="grain"></div>
+    </div>
+  </div>
+</section>
+<p class="say"><b>Say:</b> if you remember one thing, make it 03: let the agent interview you before you build. The rest: one chat per task, be specific (it forces your own problem statement to sharpen), right-size the model, insist on plain language, and verify against the source. "Illusion of knowledge" is Shreya's phrase.</p>
+</div>
+
 <div class="sl" data-sid="s16">
 <!-- ============================ 16 CLOSE (slide-5 layout) ============================ -->
-<div class="cap"><span>11 · Thank you</span><span><b>end</b> · 0:30</span></div>
+<div class="cap"><span>12 · Thank you</span><span><b>end</b> · 0:30</span></div>
 <section class="slide">
   <div class="panels" style="grid-template-columns:40fr 60fr">
     <div class="p-photo ht"><img src="img/glider_ballasting_2.jpg" alt="Glider ballasting" style="filter:saturate(.7) contrast(1.05)"></div>
     <div class="p-ink"><div class="mg"></div>
       <div class="ab lbl dim" style="left:3cqw;top:3cqw">THE end</div>
-      <div class="ab quote c-cream" style="left:3cqw;top:8.5cqw;width:50cqw;font-size:2.3cqw;line-height:1.18;font-style:italic;font-weight:500">&ldquo;Beyond the techniques for building agents, this class helped sharpen research skills I&rsquo;ve yet to concretely practice as a graduate student.&rdquo;</div>
+      <div class="ab quote c-cream" style="left:3cqw;top:8.5cqw;width:50cqw;font-size:2.3cqw;line-height:1.18;font-style:italic;font-weight:500">“Beyond the techniques for building agents, this class helped sharpen research skills I’ve yet to concretely practice as a graduate student.”</div>
       <div class="ab disp d-l c-plumtxt" style="left:2.8cqw;top:26cqw">Thank you.</div>
-      <div class="ab" style="left:3cqw;bottom:4cqw;display:flex;gap:1.4cqw">
+      <div class="ab" style="display: flex; row-gap: 1.4cqw; column-gap: 1.4cqw; inset: 42.51cqw auto auto 2.98cqw; width: 50.8cqw;" data-norm="1">
         <div class="card cut1" style="width:16cqw"><span class="lbl">Questions</span><div class="blurb s">Ask me anything</div></div>
         <div class="card cut2" style="width:16cqw"><span class="lbl">Contact</span><div class="blurb s">adfarrar@mit.edu</div></div>
         <div class="card plum cut1" style="width:16cqw"><span class="lbl">Next</span><div class="blurb s">Ceiba runs on real storms</div></div>
@@ -1320,7 +1359,7 @@
 
 <div class="sl" data-sid="s17">
 <!-- ============================ 16 IMAGE CREDITS ============================ -->
-<div class="cap"><span>12 · Image credits</span><span><b>end</b> · leave up / skip</span></div>
+<div class="cap"><span>13 · Image credits</span><span><b>end</b> · leave up / skip</span></div>
 <section class="slide">
   <div class="panels" style="grid-template-columns:1fr">
     <div class="p-ink"><div class="mg"></div>
@@ -1342,7 +1381,7 @@
 
 <div class="sl" data-sid="s15">
 <!-- ============================ 14 ONE THING TO ADOPT ============================ -->
-<div class="cap"><span>13 · One thing to adopt</span><span><b>6 · one thing</b> · 0:45</span></div>
+<div class="cap"><span>14 · One thing to adopt</span><span><b>6 · one thing</b> · 0:45</span></div>
 <section class="slide">
   <div class="panels" style="grid-template-columns:1fr">
     <div class="p-ink"><div class="mg"></div>
@@ -1359,7 +1398,7 @@
 
 <div class="sl" data-sid="s14">
 <!-- ============================ 13 TAKEAWAYS ============================ -->
-<div class="cap"><span>14 · Lessons</span><span><b>takeaways</b> · 1:30</span></div>
+<div class="cap"><span>15 · Lessons</span><span><b>takeaways</b> · 1:30</span></div>
 <section class="slide">
   <div class="panels" style="grid-template-columns:1fr 1fr 1fr">
     <div class="p-cream">
@@ -1387,7 +1426,7 @@
 
 <div class="sl" data-sid="s12">
 <!-- ============================ 11 APPLICATION EVOLUTION ============================ -->
-<div class="cap"><span>15 · How the app evolved</span><span><b>5 · gains</b> · 1:00</span></div>
+<div class="cap"><span>16 · How the app evolved</span><span><b>5 · gains</b> · 1:00</span></div>
 <section class="slide">
   <div class="panels" style="grid-template-columns:30fr 70fr">
     <div class="p-ink"><div class="mg"></div>
@@ -1409,7 +1448,7 @@
 
 <div class="sl" data-sid="s11">
 <!-- ============================ 10 MONTH BY MONTH ============================ -->
-<div class="cap"><span>16 · Month by month</span><span><b>5 · gains &amp; costs</b> · 1:00</span></div>
+<div class="cap"><span>17 · Month by month</span><span><b>5 · gains &amp; costs</b> · 1:00</span></div>
 <section class="slide">
   <div class="panels" style="grid-template-columns:1fr 1fr 1fr">
     <div class="p-ink"><div class="mg"></div>
@@ -1434,7 +1473,7 @@
 
 <div class="sl" data-sid="s08">
 <!-- ============================ 07 VERIFICATION ============================ -->
-<div class="cap"><span>17 · How I know it's right</span><span><b>3 · verification</b> · 2:00</span></div>
+<div class="cap"><span>18 · How I know it's right</span><span><b>3 · verification</b> · 2:00</span></div>
 <section class="slide">
   <div class="panels" style="grid-template-columns:44fr 56fr">
     <div class="p-cream">
@@ -1463,7 +1502,7 @@
 
 <div class="sl" data-sid="s09">
 <!-- ============================ 08 FAILURES ============================ -->
-<div class="cap"><span>18 · Where it broke</span><span><b>4 · a failure</b> · 2:00</span></div>
+<div class="cap"><span>19 · Where it broke</span><span><b>4 · a failure</b> · 2:00</span></div>
 <section class="slide">
   <div class="panels" style="grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr">
     <div class="p-ink" style="grid-row:1/3"><div class="mg"></div>
@@ -1490,7 +1529,7 @@
 
 <div class="sl" data-sid="s05">
 <!-- ============================ 05 BEFORE ============================ -->
-<div class="cap"><span>19 · Before this class</span><span><b>context</b> · 1:00</span></div>
+<div class="cap"><span>20 · Before this class</span><span><b>context</b> · 1:00</span></div>
 <section class="slide">
   <div class="panels" style="grid-template-columns:40fr 60fr">
     <div class="p-photo ht"><img src="img/glider_ballasting.jpg" alt="Glider ballasting" style="filter:saturate(.7) contrast(1.05)"></div>
@@ -1511,7 +1550,7 @@
 
 <div class="sl" data-sid="s04">
 <!-- ============================ 04 WHY CAUSAL ============================ -->
-<div class="cap"><span>20 · Why a causal model</span><span><b>1 · the problem</b> · 1:00</span></div>
+<div class="cap"><span>21 · Why a causal model</span><span><b>1 · the problem</b> · 1:00</span></div>
 <section class="slide">
   <div class="panels" style="grid-template-columns:1fr 1fr 1fr;grid-template-rows:58fr 42fr">
     <div class="p-paper" style="grid-column:1/3;grid-row:1">
@@ -1531,7 +1570,7 @@
 
 <div class="sl" data-sid="s03">
 <!-- ============================ 03 INFERENCE PROBLEM + GRAPH ============================ -->
-<div class="cap"><span>21 · The inference problem, and the graph</span><span><b>1 · the problem</b> · 1:30</span></div>
+<div class="cap"><span>22 · The inference problem, and the graph</span><span><b>1 · the problem</b> · 1:30</span></div>
 <section class="slide">
   <div class="panels" style="grid-template-columns:36fr 64fr">
     <div class="p-ink"><div class="mg"></div>
@@ -1568,7 +1607,7 @@
 
 <div class="sl" data-sid="s10">
 <!-- ============================ 09 THE HONEST QUOTE ============================ -->
-<div class="cap"><span>22 · The planning trap</span><span><b>4 · a failure</b> · 1:00</span></div>
+<div class="cap"><span>23 · The planning trap</span><span><b>4 · a failure</b> · 1:00</span></div>
 <section class="slide">
   <div class="panels" style="grid-template-columns:62fr 38fr">
     <div class="p-plum">
@@ -1641,10 +1680,10 @@
 </div>
 <script>
 (() => {
-  const BUILD='pub1', KEY='deck-state-'+BUILD;
+  const BUILD='pub2', KEY='deck-state-'+BUILD;
   const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
   const body=document.body, deck=$('#deck'), wraps=$$('#deck > .sl'), slides=wraps.map(w=>$('.slide',w)), says=wraps.map(w=>$('.say',w));
-  const TXT='.rv-b,.rv-ph,.rv-badge b,.rv-delay span,.pi-h,.disp,.blurb,.quote,.lbl,.nlab,.month,.num-b,.credit,.step b,.tag,.shot,.ov-t,.ov-w,.ov-d,.ov-in,.ov-f,.ov-loop span,.iv-n,.iv-d,.iv-c';
+  const TXT='.rc-h,.rv-b,.rv-ph,.rv-badge b,.rv-delay span,.pi-h,.disp,.blurb,.quote,.lbl,.nlab,.month,.num-b,.credit,.step b,.tag,.shot,.ov-t,.ov-w,.ov-d,.ov-in,.ov-f,.ov-loop span,.iv-n,.iv-d,.iv-c';
   const MOV='.ab,.node,.nlab';
   const LIB=['maria_plum.png','maria_real.png','maria_sky.png','maria_paper.png','ceiba_real.png','ceiba_plum.png','cygnss_a.png','cygnss_b.png','cygnss_c.png','pr_aerial.jpg','pr_usda.jpg','pr_guard.jpg','goes_maria_full.jpg','goes_maria_2015.jpg','glider_deployed.jpg','glider_ballasting.jpg','glider_ballasting_2.jpg','caricoos_team.jpg','caricoos_crew_glider.jpg','nws_sjo.jpg'];
   const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2000);};
