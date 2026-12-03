@@ -1,0 +1,937 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How the Ceiba build evolved — 8 phases</title>
+<style>
+  html,body{margin:0;height:100%;background:#fff}
+  @media (prefers-color-scheme:dark){html,body{background:#0d1117}}
+  body{display:flex;align-items:center;justify-content:center}
+  svg{width:100%;height:auto;max-height:100vh;display:block}
+</style></head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 760" width="1280" height="760" role="img" aria-labelledby="t d">
+<title id="t">How the Ceiba build evolved — 8 phases</title>
+<desc id="d">Animated sequence of 8 phases: the original satellite driver-attribution plan; the unverified-graph gap; the first six-step evidence loop; the simplified five-module pipeline; who writes what; the literature-argued test bench; final data, stage and script decisions; and the current architecture. Click a dot to jump to a phase; use the button to pause or play.</desc>
+<style>
+  :root{
+    --bg:#ffffff; --ink:#1f2328; --muted:#57606a; --line:#8c959f; --rule:#d8dee4;
+    --doc-f:#e9f1fb;  --doc-s:#3b6ea5;
+    --key-f:#fff2e8;  --key-s:#c2410c;
+    --log-f:#e6f4ec;  --log-s:#2b7a4b;
+    --code-f:#f2eafb; --code-s:#6f42c1;
+    --data-f:#f1f2f4; --data-s:#6e7781;
+    --think-f:#fdeaf0;--think-s:#b02a4a;
+    --wr-f:#fff4c2;   --wr-s:#9a6700;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d1117; --ink:#e6edf3; --muted:#9198a1; --line:#6e7681; --rule:#30363d;
+      --doc-f:#10233a;  --doc-s:#5b9bd5;
+      --key-f:#3a1d0c;  --key-s:#f0883e;
+      --log-f:#0d2a1a;  --log-s:#3fb950;
+      --code-f:#231437; --code-s:#a371f7;
+      --data-f:#161b22; --data-s:#8b949e;
+      --think-f:#3a1020;--think-s:#f0637c;
+      --wr-f:#3b2e00;   --wr-s:#d4a72c;
+    }
+  }
+  .bg{fill:var(--bg)}
+  text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; fill:var(--ink)}
+  .h1{font-size:22px;font-weight:700}
+  .h2{font-size:12px;font-weight:700;fill:var(--muted);letter-spacing:.7px}
+  .sub{font-size:12.5px;fill:var(--muted)}
+  .bt{font-size:13.5px;font-weight:700}
+  .btm{font-size:12px;font-weight:700}
+  .bd{font-size:10.6px;fill:var(--ink)}
+  .bm{font-size:10.6px;fill:var(--muted)}
+  .it{font-size:9.8px;fill:var(--muted);font-style:italic}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .io{font-size:10px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:var(--muted)}
+  .el{font-size:9.8px;fill:var(--muted)}
+  .num{font-size:11px;font-weight:700;text-anchor:middle;fill:#fff}
+
+  .doc{fill:var(--doc-f);stroke:var(--doc-s);stroke-width:1.4}
+  .key{fill:var(--key-f);stroke:var(--key-s);stroke-width:1.8}
+  .log{fill:var(--log-f);stroke:var(--log-s);stroke-width:1.4}
+  .code{fill:var(--code-f);stroke:var(--code-s);stroke-width:1.4}
+  .data{fill:var(--data-f);stroke:var(--data-s);stroke-width:1.2;stroke-dasharray:4 3}
+  .think{fill:var(--think-f);stroke:var(--think-s);stroke-width:1.4}
+  .wr{fill:var(--wr-f);stroke:var(--wr-s);stroke-width:1.2}
+  .rd{fill:none;stroke:var(--rule);stroke-width:1}
+  .outer{fill:none;stroke:var(--line);stroke-width:1.4}
+  .wt{font-size:10.6px;font-weight:700;fill:var(--ink)}
+  .rt{font-size:10.6px;fill:var(--ink)}
+  .nt{font-size:10.6px;fill:var(--muted)}
+  .badge{font-size:8.6px;font-weight:700;letter-spacing:.7px;fill:var(--muted)}
+  .wl{font-size:9.8px;font-weight:700;fill:var(--ink)}
+  .chipt{font-size:8.6px;font-weight:700;text-anchor:middle;fill:#fff}
+  .pn{fill:var(--line)}
+  .pk{fill:var(--key-s)} .pd{fill:var(--doc-s)} .pc{fill:var(--code-s)} .pt{fill:var(--think-s)}
+
+  .edge{fill:none;stroke:var(--line);stroke-width:1.6;marker-end:url(#ah)}
+  .loop{fill:none;stroke:var(--think-s);stroke-width:2.2;marker-end:url(#aht)}
+  .ah{fill:var(--line)} .aht{fill:var(--think-s)}
+  .rule{stroke:var(--rule);stroke-width:1}
+
+  .new{fill:none;stroke:#d4a72c;stroke-width:3}
+  .gone{fill:none;stroke:var(--muted);stroke-width:1.2;stroke-dasharray:3 3}
+  .ph{font-size:13px;font-weight:700;fill:var(--muted);letter-spacing:.6px}
+  .pt{font-size:24px;font-weight:700}
+  .ps{font-size:13.5px;fill:var(--muted)}
+  .nb{font-size:11.5px;fill:var(--ink)}
+  .nbb{font-size:11.5px;font-weight:700;fill:var(--ink)}
+  .dot{fill:var(--rule)} .doton{fill:var(--key-s)}
+  .lbl{font-size:12.5px;font-weight:700}
+  .sm{font-size:11px;fill:var(--muted)}
+  .ctl{cursor:pointer}
+  .ctl:hover .dot{fill:var(--line)}
+  .btn{fill:var(--bg);stroke:var(--line);stroke-width:1.2}
+  .btni{fill:var(--ink)}
+  .hint{font-size:10px;fill:var(--muted)}
+</style>
+<defs>
+  <marker id="ah"  viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah"  d="M0,0 L10,5 L0,10 z"/></marker>
+  <marker id="aht" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path class="aht" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="bg" width="1280" height="760"/>
+<g class="phase" id="ph0" opacity="1"><animate class="auto" attributeName="opacity" dur="48.0s" repeatCount="indefinite" keyTimes="0.0000;0.0167;0.1250;0.1417;0.9833;1.0000" values="1;1;1;0;0;1"/>
+<text class="ph" x="40" y="40">PHASE 1 OF 8 · SEP 2026</text>
+<text class="pt" x="40" y="72">The original plan: satellite driver attribution</text>
+<text class="ps" x="40" y="96">Name which factor is driving a storm, using only what a satellite can see</text>
+<line class="rule" x1="40" y1="112" x2="1240" y2="112"/>
+<rect class="data" x="40" y="170" width="230" height="92" rx="7"/>
+<text class="lbl" x="52" y="189" style="font-size:13px">Hard-coded graph</text>
+<text class="sm" x="52" y="204">6 variables, 9 arrows</text>
+<text class="sm" x="52" y="217">sst → msl → winds</text>
+<text class="sm" x="52" y="230">written by hand</text>
+<rect class="code" x="330" y="170" width="260" height="92" rx="7"/>
+<text class="lbl" x="342" y="189" style="font-size:13px">DAG-GP model</text>
+<text class="sm" x="342" y="204">multi-output Gaussian process</text>
+<text class="sm" x="342" y="217">sparsified by the graph</text>
+<text class="sm" x="342" y="230">(Ayton, Camilli &amp; Williams 2022)</text>
+<rect class="data" x="650" y="170" width="250" height="92" rx="7"/>
+<text class="lbl" x="662" y="189" style="font-size:13px">Satellite input only</text>
+<text class="sm" x="662" y="204">CYGNSS winds</text>
+<text class="sm" x="662" y="217">sparse, irregular sampling</text>
+<text class="sm" x="662" y="230">Hurricane Maria, 2017</text>
+<rect class="key" x="960" y="170" width="280" height="92" rx="7"/>
+<text class="lbl" x="972" y="189" style="font-size:13px">Driver attribution</text>
+<text class="sm" x="972" y="204">which factor is driving</text>
+<text class="sm" x="972" y="217">the storm right now?</text>
+<text class="sm" x="972" y="230">not forecast skill</text>
+<path class="edge" d="M270,216 H328"/>
+<path class="edge" d="M590,216 H648"/>
+<path class="edge" d="M900,216 H958"/>
+<rect class="code" x="330" y="320" width="260" height="70" rx="7"/>
+<text class="lbl" x="342" y="339" style="font-size:13px">Synthetic ground truth</text>
+<text class="sm" x="342" y="354">intensity dynamics from</text>
+<text class="sm" x="342" y="367">Gee &amp; Ravela</text>
+<path class="edge" d="M460,320 V264"/>
+<text class="nbb" x="640" y="470">Every arrow carries a physical delay and a spatial footprint.</text>
+<text class="nb" x="640" y="492">The experiment asks: does attribution survive the sampling cadence satellites actually have?</text>
+<line class="rule" x1="40" y1="628" x2="1240" y2="628"/>
+<text class="badge" x="40" y="646">WHAT CHANGED</text>
+<rect class="key" x="40" y="658" width="8" height="8" rx="2"/>
+<text class="nb" x="56" y="666">Starting point: the session handoff for the causal-graph attribution project.</text>
+<rect class="key" x="40" y="678" width="8" height="8" rx="2"/>
+<text class="nb" x="56" y="686">The graph feeding the model was assumed correct — it was never checked against the literature.</text>
+<circle class="doton" cx="1086" cy="36" r="5"/>
+<circle class="dot" cx="1108" cy="36" r="5"/>
+<circle class="dot" cx="1130" cy="36" r="5"/>
+<circle class="dot" cx="1152" cy="36" r="5"/>
+<circle class="dot" cx="1174" cy="36" r="5"/>
+<circle class="dot" cx="1196" cy="36" r="5"/>
+<circle class="dot" cx="1218" cy="36" r="5"/>
+<circle class="dot" cx="1240" cy="36" r="5"/>
+</g>
+<g class="phase" id="ph1" opacity="0"><animate class="auto" attributeName="opacity" dur="48.0s" repeatCount="indefinite" keyTimes="0.0000;0.1250;0.1417;0.2500;0.2667;1.0000" values="0;0;1;1;0;0"/>
+<text class="ph" x="40" y="40">PHASE 2 OF 8 · OCT 2026</text>
+<text class="pt" x="40" y="72">The gap: the graph itself was never verified</text>
+<text class="ps" x="40" y="96">Before attribution can mean anything, the arrows, delays and footprints need evidence</text>
+<line class="rule" x1="40" y1="112" x2="1240" y2="112"/>
+<rect class="data" x="40" y="170" width="230" height="92" rx="7"/>
+<rect class="new" x="37" y="167" width="236" height="98" rx="9"/>
+<text class="lbl" x="52" y="189" style="font-size:13px">Hard-coded graph</text>
+<text class="sm" x="52" y="204">6 variables, 9 arrows</text>
+<text class="sm" x="52" y="217">u10, v10 → Wind10 is a definition,</text>
+<text class="sm" x="52" y="230">not a cause</text>
+<rect class="code" x="330" y="170" width="260" height="92" rx="7"/>
+<text class="lbl" x="342" y="189" style="font-size:13px">DAG-GP model</text>
+<text class="sm" x="342" y="204">unchanged</text>
+<text class="sm" x="342" y="217">now downstream</text>
+<rect class="doc" x="650" y="170" width="590" height="92" rx="7"/>
+<rect class="new" x="647" y="167" width="596" height="98" rx="9"/>
+<text class="lbl" x="662" y="189" style="font-size:13px">New goal: a repeatable way to build the graph from the literature</text>
+<text class="sm" x="662" y="204">comb through papers → derive experiments → decide nodes, edges, delays, spatial extent</text>
+<text class="sm" x="662" y="217">modelled on the optimization-loop and autoresearch figures from class</text>
+<path class="edge" d="M270,216 H328"/>
+<text class="nbb" x="40" y="330">Problems surfaced</text>
+<text class="nb" x="56" y="356">·  Papers disagree, and rarely state the conditions their claims hold under.</text>
+<text class="nb" x="56" y="378">·  Some arrows are definitions (wind speed from u and v), not causes.</text>
+<text class="nb" x="56" y="400">·  No record of which papers support which arrow, or how strongly.</text>
+<text class="nb" x="56" y="422">·  Learning the graph from data was ruled out: too many storm-to-storm one-offs.</text>
+<line class="rule" x1="40" y1="628" x2="1240" y2="628"/>
+<text class="badge" x="40" y="646">WHAT CHANGED</text>
+<rect class="key" x="40" y="658" width="8" height="8" rx="2"/>
+<text class="nb" x="56" y="666">The project splits: graph-building becomes its own system; attribution stays in the DAG-GP project.</text>
+<rect class="key" x="40" y="678" width="8" height="8" rx="2"/>
+<text class="nb" x="56" y="686">Decision: the graph comes from papers. Data only checks claims; it never proposes edges.</text>
+<circle class="dot" cx="1086" cy="36" r="5"/>
+<circle class="doton" cx="1108" cy="36" r="5"/>
+<circle class="dot" cx="1130" cy="36" r="5"/>
+<circle class="dot" cx="1152" cy="36" r="5"/>
+<circle class="dot" cx="1174" cy="36" r="5"/>
+<circle class="dot" cx="1196" cy="36" r="5"/>
+<circle class="dot" cx="1218" cy="36" r="5"/>
+<circle class="dot" cx="1240" cy="36" r="5"/>
+</g>
+<g class="phase" id="ph2" opacity="0"><animate class="auto" attributeName="opacity" dur="48.0s" repeatCount="indefinite" keyTimes="0.0000;0.2500;0.2667;0.3750;0.3917;1.0000" values="0;0;1;1;0;0"/>
+<text class="ph" x="40" y="40">PHASE 3 OF 8 · 22 OCT 2026</text>
+<text class="pt" x="40" y="72">First architecture: a six-step evidence loop</text>
+<text class="ps" x="40" y="96">Detailed draft for the pod clinic — roles, standing files, loop, test bench, downstream</text>
+<line class="rule" x1="40" y1="112" x2="1240" y2="112"/>
+<rect class="think" x="40" y="170" width="175" height="72" rx="7"/>
+<text class="lbl" x="52" y="189" style="font-size:13px">1 · Extract</text>
+<text class="sm" x="52" y="204">claim + scope card</text>
+<path class="edge" d="M215,206 H243"/>
+<rect class="code" x="245" y="170" width="175" height="72" rx="7"/>
+<text class="lbl" x="257" y="189" style="font-size:13px">2 · Scope check</text>
+<text class="sm" x="257" y="204">vs your regimes</text>
+<path class="edge" d="M420,206 H448"/>
+<rect class="code" x="450" y="170" width="175" height="72" rx="7"/>
+<text class="lbl" x="462" y="189" style="font-size:13px">3 · Translate</text>
+<text class="sm" x="462" y="204">what it would change</text>
+<path class="edge" d="M625,206 H653"/>
+<rect class="code" x="655" y="170" width="175" height="72" rx="7"/>
+<text class="lbl" x="667" y="189" style="font-size:13px">4 · Blind test</text>
+<text class="sm" x="667" y="204">test bench on regime data</text>
+<path class="edge" d="M830,206 H858"/>
+<rect class="code" x="860" y="170" width="175" height="72" rx="7"/>
+<text class="lbl" x="872" y="189" style="font-size:13px">5 · Compare</text>
+<text class="sm" x="872" y="204">agrees / conflicts</text>
+<path class="edge" d="M1035,206 H1063"/>
+<rect class="key" x="1065" y="170" width="175" height="72" rx="7"/>
+<text class="lbl" x="1077" y="189" style="font-size:13px">6 · Review card</text>
+<text class="sm" x="1077" y="204">you decide</text>
+<rect class="key" x="40" y="280" width="380" height="92" rx="7"/>
+<text class="lbl" x="52" y="299" style="font-size:13px">Roles</text>
+<text class="sm" x="52" y="314">you · orchestrator · literature agent · test agent</text>
+<text class="sm" x="52" y="327">neither agent sees the other's work</text>
+<rect class="doc" x="450" y="280" width="380" height="92" rx="7"/>
+<text class="lbl" x="462" y="299" style="font-size:13px">Standing files</text>
+<text class="sm" x="462" y="314">STATUS · HANDOFF · CONTEXT · LOOP</text>
+<text class="sm" x="462" y="327">data-registry · LOG</text>
+<rect class="code" x="860" y="280" width="380" height="92" rx="7"/>
+<text class="lbl" x="872" y="299" style="font-size:13px">Test bench</text>
+<text class="sm" x="872" y="314">T0 definition · T1 lag · T2 independence</text>
+<text class="sm" x="872" y="327">T3 drop-a-node · S footprint · T4 emulator</text>
+<rect class="data" x="40" y="400" width="1200" height="60" rx="7"/>
+<text class="lbl" x="52" y="419" style="font-size:13px">Downstream: regime loop · training · inference — all read graph.yaml, none edit it</text>
+<line class="rule" x1="40" y1="628" x2="1240" y2="628"/>
+<text class="badge" x="40" y="646">WHAT CHANGED</text>
+<rect class="key" x="40" y="658" width="8" height="8" rx="2"/>
+<text class="nb" x="56" y="666">First full draft: six loop steps, four roles, six standing files, a T0–T4 test bench.</text>
+<rect class="key" x="40" y="678" width="8" height="8" rx="2"/>
+<text class="nb" x="56" y="686">Feedback: too much detail to follow — "I need to see it before I can dig into the details."</text>
+<circle class="dot" cx="1086" cy="36" r="5"/>
+<circle class="dot" cx="1108" cy="36" r="5"/>
+<circle class="doton" cx="1130" cy="36" r="5"/>
+<circle class="dot" cx="1152" cy="36" r="5"/>
+<circle class="dot" cx="1174" cy="36" r="5"/>
+<circle class="dot" cx="1196" cy="36" r="5"/>
+<circle class="dot" cx="1218" cy="36" r="5"/>
+<circle class="dot" cx="1240" cy="36" r="5"/>
+</g>
+<g class="phase" id="ph3" opacity="0"><animate class="auto" attributeName="opacity" dur="48.0s" repeatCount="indefinite" keyTimes="0.0000;0.3750;0.3917;0.5000;0.5167;1.0000" values="0;0;1;1;0;0"/>
+<text class="ph" x="40" y="40">PHASE 4 OF 8 · 4 NOV 2026</text>
+<text class="pt" x="40" y="72">Simplified: five modules joined by files</text>
+<text class="ps" x="40" y="96">Each module takes a file in and hands a file on</text>
+<line class="rule" x1="40" y1="112" x2="1240" y2="112"/>
+<text class="h2" x="40" y="138">① ROLES</text>
+<rect class="key" x="40" y="146" width="285" height="50" rx="7"/>
+<text class="lbl" x="52" y="165" style="font-size:13px">You — Scientific Director</text>
+<text class="sm" x="52" y="180">set queue order · decide</text>
+<text class="sm" x="52" y="193"></text>
+<rect class="think" x="345" y="146" width="285" height="50" rx="7"/>
+<text class="lbl" x="357" y="165" style="font-size:13px">Orchestrator</text>
+<text class="sm" x="357" y="180">main agent · launches subagents</text>
+<text class="sm" x="357" y="193"></text>
+<rect class="think" x="650" y="146" width="285" height="50" rx="7"/>
+<text class="lbl" x="662" y="165" style="font-size:13px">Literature agent</text>
+<text class="sm" x="662" y="180">extracts claims · page + quote</text>
+<text class="sm" x="662" y="193"></text>
+<rect class="think" x="955" y="146" width="285" height="50" rx="7"/>
+<text class="lbl" x="967" y="165" style="font-size:13px">Test agent — blind</text>
+<text class="sm" x="967" y="180">runs fixed tests · no papers</text>
+<text class="sm" x="967" y="193"></text>
+<text class="h2" x="40" y="228">② STANDING FILES</text>
+<rect class="doc" x="40" y="236" width="143" height="50" rx="7"/>
+<text class="lbl" x="52" y="255" style="font-size:12px">STATUS.md</text>
+<text class="sm" x="52" y="270">where we are</text>
+<rect class="doc" x="191" y="236" width="143" height="50" rx="7"/>
+<text class="lbl" x="203" y="255" style="font-size:12px">HANDOFF.md</text>
+<text class="sm" x="203" y="270">goal · decisions</text>
+<rect class="key" x="342" y="236" width="143" height="50" rx="7"/>
+<text class="lbl" x="354" y="255" style="font-size:12px">CONTEXT.md</text>
+<text class="sm" x="354" y="270">nodes · regimes</text>
+<rect class="key" x="493" y="236" width="143" height="50" rx="7"/>
+<text class="lbl" x="505" y="255" style="font-size:12px">LOOP.md</text>
+<text class="sm" x="505" y="270">agent rules</text>
+<rect class="doc" x="644" y="236" width="143" height="50" rx="7"/>
+<rect class="new" x="641" y="233" width="149" height="56" rx="9"/>
+<text class="lbl" x="656" y="255" style="font-size:12px">benchmarks.yaml</text>
+<text class="sm" x="656" y="270">datasets</text>
+<rect class="log" x="795" y="236" width="143" height="50" rx="7"/>
+<rect class="new" x="792" y="233" width="149" height="56" rx="9"/>
+<text class="lbl" x="807" y="255" style="font-size:12px">TRIED.md</text>
+<text class="sm" x="807" y="270">claims tried</text>
+<rect class="log" x="946" y="236" width="143" height="50" rx="7"/>
+<text class="lbl" x="958" y="255" style="font-size:12px">LOG.md</text>
+<text class="sm" x="958" y="270">every run</text>
+<text class="h2" x="40" y="328">③ PIPELINE</text>
+<rect class="doc" x="40" y="336" width="170" height="110" rx="7"/>
+<rect class="new" x="37" y="333" width="176" height="116" rx="9"/>
+<text class="lbl" x="52" y="355" style="font-size:13px">Queue</text>
+<text class="badge" x="52" y="369">FILE</text>
+<text class="sm" x="52" y="384">open questions</text>
+<text class="sm" x="52" y="397">≤ 3 in testing</text>
+<path class="edge" d="M210,392 H244"/>
+<rect class="think" x="246" y="336" width="170" height="110" rx="7"/>
+<text class="lbl" x="258" y="355" style="font-size:13px">1 · Extract</text>
+<text class="badge" x="258" y="369">AGENT</text>
+<text class="sm" x="258" y="384">claims as fields:</text>
+<text class="sm" x="258" y="397">exists · sign · lag</text>
+<path class="edge" d="M416,392 H450"/>
+<rect class="code" x="452" y="336" width="170" height="110" rx="7"/>
+<rect class="new" x="449" y="333" width="176" height="116" rx="9"/>
+<text class="lbl" x="464" y="355" style="font-size:13px">2 · Plan the test</text>
+<text class="badge" x="464" y="369">SCRIPT</text>
+<text class="sm" x="464" y="384">map fields → tests</text>
+<text class="sm" x="464" y="397">prediction first</text>
+<path class="edge" d="M622,392 H656"/>
+<rect class="code" x="658" y="336" width="170" height="110" rx="7"/>
+<text class="lbl" x="670" y="355" style="font-size:13px">3 · Test bench</text>
+<text class="badge" x="670" y="369">SCRIPT</text>
+<text class="sm" x="670" y="384">benchmarks pass</text>
+<text class="sm" x="670" y="397">fixed causal tests</text>
+<path class="edge" d="M828,392 H862"/>
+<rect class="code" x="864" y="336" width="170" height="110" rx="7"/>
+<rect class="new" x="861" y="333" width="176" height="116" rx="9"/>
+<text class="lbl" x="876" y="355" style="font-size:13px">4 · Card</text>
+<text class="badge" x="876" y="369">SCRIPT</text>
+<text class="sm" x="876" y="384">n independent papers</text>
+<text class="sm" x="876" y="397">✓ ✗ n/a · one plot</text>
+<path class="edge" d="M1034,392 H1068"/>
+<rect class="key" x="1070" y="336" width="170" height="110" rx="7"/>
+<text class="lbl" x="1082" y="355" style="font-size:13px">5 · You decide</text>
+<text class="badge" x="1082" y="369">YOU</text>
+<text class="sm" x="1082" y="384">1–3 min per card</text>
+<text class="sm" x="1082" y="397">override = reason</text>
+<rect class="data" x="246" y="472" width="170" height="48" rx="7"/>
+<text class="lbl" x="258" y="491" style="font-size:13px">Papers</text>
+<text class="sm" x="258" y="506">targeted search + alerts</text>
+<rect class="data" x="658" y="472" width="170" height="48" rx="7"/>
+<text class="lbl" x="670" y="491" style="font-size:13px">Synthetic system</text>
+<text class="sm" x="670" y="506">tests proven first</text>
+<rect class="code" x="1070" y="472" width="170" height="48" rx="7"/>
+<rect class="new" x="1067" y="469" width="176" height="54" rx="9"/>
+<text class="lbl" x="1082" y="491" style="font-size:13px">graph.yaml</text>
+<text class="sm" x="1082" y="506">→ DAG-GP model</text>
+<line class="rule" x1="40" y1="556" x2="1240" y2="556"/>
+<text class="badge" x="40" y="574">WHAT CHANGED</text>
+<rect class="key" x="40" y="586" width="8" height="8" rx="2"/>
+<text class="nb" x="56" y="594">Six loop steps → five modules; the queue becomes the entry point; ≥ 3 / ≥ 5 independent papers on each card.</text>
+<rect class="key" x="40" y="606" width="8" height="8" rx="2"/>
+<text class="nb" x="56" y="614">Added TRIED.md (append-only, no repeats) and benchmarks.yaml; downstream shrinks to one file: graph.yaml.</text>
+<circle class="dot" cx="1086" cy="36" r="5"/>
+<circle class="dot" cx="1108" cy="36" r="5"/>
+<circle class="dot" cx="1130" cy="36" r="5"/>
+<circle class="doton" cx="1152" cy="36" r="5"/>
+<circle class="dot" cx="1174" cy="36" r="5"/>
+<circle class="dot" cx="1196" cy="36" r="5"/>
+<circle class="dot" cx="1218" cy="36" r="5"/>
+<circle class="dot" cx="1240" cy="36" r="5"/>
+</g>
+<g class="phase" id="ph4" opacity="0"><animate class="auto" attributeName="opacity" dur="48.0s" repeatCount="indefinite" keyTimes="0.0000;0.5000;0.5167;0.6250;0.6417;1.0000" values="0;0;1;1;0;0"/>
+<text class="ph" x="40" y="40">PHASE 5 OF 8 · 10 NOV – 1 DEC 2026</text>
+<text class="pt" x="40" y="72">Who writes what</text>
+<text class="ps" x="40" y="96">Every box names its writer; human-only files are yours alone</text>
+<line class="rule" x1="40" y1="112" x2="1240" y2="112"/>
+<text class="h2" x="40" y="138">① ROLES</text>
+<rect class="key" x="40" y="146" width="285" height="50" rx="7"/>
+<rect class="new" x="37" y="143" width="291" height="56" rx="9"/>
+<text class="lbl" x="52" y="165" style="font-size:13px">You — Scientific Director</text>
+<text class="sm" x="52" y="180">PERSON · write CONTEXT · PROTOCOL</text>
+<text class="sm" x="52" y="193"></text>
+<rect class="think" x="345" y="146" width="285" height="50" rx="7"/>
+<rect class="new" x="342" y="143" width="291" height="56" rx="9"/>
+<text class="lbl" x="357" y="165" style="font-size:13px">Orchestrator</text>
+<text class="sm" x="357" y="180">MAIN AGENT · keeps STATUS · TRIED · LOG</text>
+<text class="sm" x="357" y="193"></text>
+<rect class="think" x="650" y="146" width="285" height="50" rx="7"/>
+<rect class="new" x="647" y="143" width="291" height="56" rx="9"/>
+<text class="lbl" x="662" y="165" style="font-size:13px">Literature agent</text>
+<text class="sm" x="662" y="180">SUBAGENT · writes claims · INBOX</text>
+<text class="sm" x="662" y="193"></text>
+<rect class="think" x="955" y="146" width="285" height="50" rx="7"/>
+<rect class="new" x="952" y="143" width="291" height="56" rx="9"/>
+<text class="lbl" x="967" y="165" style="font-size:13px">Test agent — blind</text>
+<text class="sm" x="967" y="180">SUBAGENT · never sees papers</text>
+<text class="sm" x="967" y="193"></text>
+<text class="h2" x="40" y="228">② STANDING FILES</text>
+<rect class="doc" x="40" y="236" width="143" height="50" rx="7"/>
+<text class="lbl" x="52" y="255" style="font-size:12px">STATUS.md</text>
+<text class="sm" x="52" y="270">orchestrator writes</text>
+<rect class="doc" x="191" y="236" width="143" height="50" rx="7"/>
+<rect class="new" x="188" y="233" width="149" height="56" rx="9"/>
+<text class="lbl" x="203" y="255" style="font-size:12px">INBOX.md</text>
+<text class="sm" x="203" y="270">proposed nodes</text>
+<rect class="doc" x="342" y="236" width="143" height="50" rx="7"/>
+<text class="lbl" x="354" y="255" style="font-size:12px">benchmarks.yaml</text>
+<text class="sm" x="354" y="270">agent adds · you OK</text>
+<rect class="log" x="493" y="236" width="143" height="50" rx="7"/>
+<text class="lbl" x="505" y="255" style="font-size:12px">TRIED.md</text>
+<text class="sm" x="505" y="270">append-only</text>
+<rect class="log" x="644" y="236" width="143" height="50" rx="7"/>
+<text class="lbl" x="656" y="255" style="font-size:12px">LOG.md</text>
+<text class="sm" x="656" y="270">append-only</text>
+<rect class="key" x="795" y="236" width="143" height="50" rx="7"/>
+<text class="lbl" x="807" y="255" style="font-size:12px">CONTEXT.md</text>
+<text class="sm" x="807" y="270">you write</text>
+<rect class="key" x="946" y="236" width="143" height="50" rx="7"/>
+<rect class="new" x="943" y="233" width="149" height="56" rx="9"/>
+<text class="lbl" x="958" y="255" style="font-size:12px">PROTOCOL.md</text>
+<text class="sm" x="958" y="270">renamed from LOOP</text>
+<rect class="key" x="1097" y="236" width="143" height="50" rx="7"/>
+<rect class="new" x="1094" y="233" width="149" height="56" rx="9"/>
+<text class="lbl" x="1109" y="255" style="font-size:12px">decisions/</text>
+<text class="sm" x="1109" y="270">replaces HANDOFF</text>
+<text class="h2" x="40" y="328">③ PIPELINE</text>
+<rect class="doc" x="40" y="336" width="170" height="110" rx="7"/>
+<text class="lbl" x="52" y="355" style="font-size:13px">Queue</text>
+<text class="badge" x="52" y="369">FILE</text>
+<text class="sm" x="52" y="384">queue.yaml</text>
+<text class="sm" x="52" y="397">you set the order</text>
+<path class="edge" d="M210,392 H244"/>
+<rect class="think" x="246" y="336" width="170" height="110" rx="7"/>
+<rect class="new" x="243" y="333" width="176" height="116" rx="9"/>
+<text class="lbl" x="258" y="355" style="font-size:13px">1 · Extract</text>
+<text class="badge" x="258" y="369">LITERATURE SUBAGENT</text>
+<text class="sm" x="258" y="384">equations → claims</text>
+<text class="sm" x="258" y="397">papers/to-scan/</text>
+<path class="edge" d="M416,392 H450"/>
+<rect class="code" x="452" y="336" width="170" height="110" rx="7"/>
+<text class="lbl" x="464" y="355" style="font-size:13px">2 · Plan the test</text>
+<text class="badge" x="464" y="369">SCRIPT</text>
+<text class="sm" x="464" y="384">checks TRIED first</text>
+<text class="sm" x="464" y="397">prediction first</text>
+<path class="edge" d="M622,392 H656"/>
+<rect class="code" x="658" y="336" width="170" height="110" rx="7"/>
+<rect class="new" x="655" y="333" width="176" height="116" rx="9"/>
+<text class="lbl" x="670" y="355" style="font-size:13px">3 · Test bench</text>
+<text class="badge" x="670" y="369">SUBAGENT + SCRIPTS</text>
+<text class="sm" x="670" y="384">agent part launched</text>
+<text class="sm" x="670" y="397">fixed scripts part</text>
+<path class="edge" d="M828,392 H862"/>
+<rect class="code" x="864" y="336" width="170" height="110" rx="7"/>
+<rect class="new" x="861" y="333" width="176" height="116" rx="9"/>
+<text class="lbl" x="876" y="355" style="font-size:13px">4 · Card</text>
+<text class="badge" x="876" y="369">SCRIPT</text>
+<text class="sm" x="876" y="384">supported → tested</text>
+<text class="sm" x="876" y="397">→ established</text>
+<path class="edge" d="M1034,392 H1068"/>
+<rect class="key" x="1070" y="336" width="170" height="110" rx="7"/>
+<rect class="new" x="1067" y="333" width="176" height="116" rx="9"/>
+<text class="lbl" x="1082" y="355" style="font-size:13px">5 · You decide</text>
+<text class="badge" x="1082" y="369">YOU</text>
+<text class="sm" x="1082" y="384">decisions/E-xx.md</text>
+<text class="sm" x="1082" y="397">INDEX.md rebuilt</text>
+<rect class="data" x="246" y="472" width="170" height="48" rx="7"/>
+<text class="lbl" x="258" y="491" style="font-size:13px">Papers</text>
+<text class="sm" x="258" y="506">pinned · alerts · yours</text>
+<rect class="data" x="658" y="472" width="170" height="48" rx="7"/>
+<text class="lbl" x="670" y="491" style="font-size:13px">Synthetic system</text>
+<text class="sm" x="670" y="506">tests proven first</text>
+<rect class="code" x="1070" y="472" width="170" height="48" rx="7"/>
+<text class="lbl" x="1082" y="491" style="font-size:13px">graph.yaml</text>
+<text class="sm" x="1082" y="506">signed decisions only</text>
+<line class="rule" x1="40" y1="556" x2="1240" y2="556"/>
+<text class="badge" x="40" y="574">WHAT CHANGED</text>
+<rect class="key" x="40" y="586" width="8" height="8" rx="2"/>
+<text class="nb" x="56" y="594">LOOP.md → PROTOCOL.md; HANDOFF.md dropped — your signed decisions/ are the record of conclusions.</text>
+<rect class="key" x="40" y="606" width="8" height="8" rx="2"/>
+<text class="nb" x="56" y="614">Added INBOX.md for proposed nodes; access and quick-reference tables; files tagged with the steps that use them.</text>
+<rect class="key" x="40" y="626" width="8" height="8" rx="2"/>
+<text class="nb" x="56" y="634">Cumulative tiers decided: supported → tested → established. Equations enter as claims.</text>
+<circle class="dot" cx="1086" cy="36" r="5"/>
+<circle class="dot" cx="1108" cy="36" r="5"/>
+<circle class="dot" cx="1130" cy="36" r="5"/>
+<circle class="dot" cx="1152" cy="36" r="5"/>
+<circle class="doton" cx="1174" cy="36" r="5"/>
+<circle class="dot" cx="1196" cy="36" r="5"/>
+<circle class="dot" cx="1218" cy="36" r="5"/>
+<circle class="dot" cx="1240" cy="36" r="5"/>
+</g>
+<g class="phase" id="ph5" opacity="0"><animate class="auto" attributeName="opacity" dur="48.0s" repeatCount="indefinite" keyTimes="0.0000;0.6250;0.6417;0.7500;0.7667;1.0000" values="0;0;1;1;0;0"/>
+<text class="ph" x="40" y="40">PHASE 6 OF 8 · NOV – DEC 2026</text>
+<text class="pt" x="40" y="72">The test bench, argued from the literature</text>
+<text class="ps" x="40" y="96">A grill session with cited sources settled what each check must show</text>
+<line class="rule" x1="40" y1="112" x2="1240" y2="112"/>
+<text class="h2" x="40" y="138">① ROLES</text>
+<rect class="key" x="40" y="146" width="285" height="50" rx="7"/>
+<text class="lbl" x="52" y="165" style="font-size:13px">You — Scientific Director</text>
+<text class="sm" x="52" y="180">PERSON · write CONTEXT · PROTOCOL</text>
+<text class="sm" x="52" y="193"></text>
+<rect class="think" x="345" y="146" width="285" height="50" rx="7"/>
+<text class="lbl" x="357" y="165" style="font-size:13px">Orchestrator</text>
+<text class="sm" x="357" y="180">MAIN AGENT · keeps STATUS · TRIED · LOG</text>
+<text class="sm" x="357" y="193"></text>
+<rect class="think" x="650" y="146" width="285" height="50" rx="7"/>
+<text class="lbl" x="662" y="165" style="font-size:13px">Literature agent</text>
+<text class="sm" x="662" y="180">SUBAGENT · writes claims · INBOX</text>
+<text class="sm" x="662" y="193"></text>
+<rect class="think" x="955" y="146" width="285" height="50" rx="7"/>
+<text class="lbl" x="967" y="165" style="font-size:13px">Test agent — blind</text>
+<text class="sm" x="967" y="180">SUBAGENT · never sees papers</text>
+<text class="sm" x="967" y="193"></text>
+<text class="h2" x="40" y="228">② STANDING FILES</text>
+<rect class="doc" x="40" y="236" width="143" height="50" rx="7"/>
+<text class="lbl" x="52" y="255" style="font-size:12px">STATUS.md</text>
+<text class="sm" x="52" y="270">orchestrator writes</text>
+<rect class="doc" x="191" y="236" width="143" height="50" rx="7"/>
+<text class="lbl" x="203" y="255" style="font-size:12px">INBOX.md</text>
+<text class="sm" x="203" y="270">proposed nodes</text>
+<rect class="doc" x="342" y="236" width="143" height="50" rx="7"/>
+<text class="lbl" x="354" y="255" style="font-size:12px">benchmarks.yaml</text>
+<text class="sm" x="354" y="270">agent adds · you OK</text>
+<rect class="log" x="493" y="236" width="143" height="50" rx="7"/>
+<text class="lbl" x="505" y="255" style="font-size:12px">TRIED.md</text>
+<text class="sm" x="505" y="270">append-only</text>
+<rect class="log" x="644" y="236" width="143" height="50" rx="7"/>
+<text class="lbl" x="656" y="255" style="font-size:12px">LOG.md</text>
+<text class="sm" x="656" y="270">append-only</text>
+<rect class="key" x="795" y="236" width="143" height="50" rx="7"/>
+<text class="lbl" x="807" y="255" style="font-size:12px">CONTEXT.md</text>
+<text class="sm" x="807" y="270">you write</text>
+<rect class="key" x="946" y="236" width="143" height="50" rx="7"/>
+<text class="lbl" x="958" y="255" style="font-size:12px">PROTOCOL.md</text>
+<text class="sm" x="958" y="270">renamed from LOOP</text>
+<rect class="key" x="1097" y="236" width="143" height="50" rx="7"/>
+<text class="lbl" x="1109" y="255" style="font-size:12px">decisions/</text>
+<text class="sm" x="1109" y="270">replaces HANDOFF</text>
+<text class="h2" x="40" y="328">③ PIPELINE</text>
+<rect class="doc" x="40" y="336" width="170" height="110" rx="7"/>
+<rect class="new" x="37" y="333" width="176" height="116" rx="9"/>
+<text class="lbl" x="52" y="355" style="font-size:13px">Queue</text>
+<text class="badge" x="52" y="369">FILE</text>
+<text class="sm" x="52" y="384">current edges first</text>
+<text class="sm" x="52" y="397">then proposed edges</text>
+<path class="edge" d="M210,392 H244"/>
+<rect class="think" x="246" y="336" width="170" height="110" rx="7"/>
+<rect class="new" x="243" y="333" width="176" height="116" rx="9"/>
+<text class="lbl" x="258" y="355" style="font-size:13px">1 · Extract</text>
+<text class="badge" x="258" y="369">LITERATURE SUBAGENT</text>
+<text class="sm" x="258" y="384">corroboration search</text>
+<text class="sm" x="258" y="397">agree + disagree</text>
+<path class="edge" d="M416,392 H450"/>
+<rect class="code" x="452" y="336" width="170" height="110" rx="7"/>
+<rect class="new" x="449" y="333" width="176" height="116" rx="9"/>
+<text class="lbl" x="464" y="355" style="font-size:13px">2 · Plan the test</text>
+<text class="badge" x="464" y="369">SCRIPT</text>
+<text class="sm" x="464" y="384">counts storms</text>
+<text class="sm" x="464" y="397">per regime</text>
+<path class="edge" d="M622,392 H656"/>
+<rect class="code" x="658" y="336" width="170" height="110" rx="7"/>
+<rect class="new" x="655" y="333" width="176" height="116" rx="9"/>
+<text class="lbl" x="670" y="355" style="font-size:13px">3 · Test bench</text>
+<text class="badge" x="670" y="369">SUBAGENT + SCRIPTS</text>
+<text class="sm" x="670" y="384">9 checks incl.</text>
+<text class="sm" x="670" y="397">whole-graph</text>
+<path class="edge" d="M828,392 H862"/>
+<rect class="code" x="864" y="336" width="170" height="110" rx="7"/>
+<rect class="new" x="861" y="333" width="176" height="116" rx="9"/>
+<text class="lbl" x="876" y="355" style="font-size:13px">4 · Card</text>
+<text class="badge" x="876" y="369">SCRIPT</text>
+<text class="sm" x="876" y="384">pass / fail per check</text>
+<text class="sm" x="876" y="397">+ one-line advice</text>
+<path class="edge" d="M1034,392 H1068"/>
+<rect class="key" x="1070" y="336" width="170" height="110" rx="7"/>
+<text class="lbl" x="1082" y="355" style="font-size:13px">5 · You decide</text>
+<text class="badge" x="1082" y="369">YOU</text>
+<text class="sm" x="1082" y="384">decisions/E-xx.md</text>
+<text class="sm" x="1082" y="397">INDEX.md rebuilt</text>
+<rect class="data" x="246" y="472" width="170" height="48" rx="7"/>
+<text class="lbl" x="258" y="491" style="font-size:13px">Papers</text>
+<text class="sm" x="258" y="506">pinned · alerts · yours</text>
+<rect class="data" x="658" y="472" width="170" height="48" rx="7"/>
+<rect class="new" x="655" y="469" width="176" height="54" rx="9"/>
+<text class="lbl" x="670" y="491" style="font-size:13px">Storm data</text>
+<text class="sm" x="670" y="506">ERA5 + IBTrACS · built once</text>
+<rect class="code" x="1070" y="472" width="170" height="48" rx="7"/>
+<text class="lbl" x="1082" y="491" style="font-size:13px">graph.yaml</text>
+<text class="sm" x="1082" y="506">signed decisions only</text>
+<line class="rule" x1="40" y1="556" x2="1240" y2="556"/>
+<text class="badge" x="40" y="574">WHAT CHANGED</text>
+<rect class="key" x="40" y="586" width="8" height="8" rx="2"/>
+<text class="nb" x="56" y="594">Nine checks, including a whole-graph check that the graph's predicted independences hold in the data.</text>
+<rect class="key" x="40" y="606" width="8" height="8" rx="2"/>
+<text class="nb" x="56" y="614">ENSO handled as a regime; known shared drivers controlled; you see every pass and fail and decide.</text>
+<rect class="key" x="40" y="626" width="8" height="8" rx="2"/>
+<text class="nb" x="56" y="634">Storm data enters as a prepared table, built once — no data search per claim. Synthetic system moves inside calibration.</text>
+<circle class="dot" cx="1086" cy="36" r="5"/>
+<circle class="dot" cx="1108" cy="36" r="5"/>
+<circle class="dot" cx="1130" cy="36" r="5"/>
+<circle class="dot" cx="1152" cy="36" r="5"/>
+<circle class="dot" cx="1174" cy="36" r="5"/>
+<circle class="doton" cx="1196" cy="36" r="5"/>
+<circle class="dot" cx="1218" cy="36" r="5"/>
+<circle class="dot" cx="1240" cy="36" r="5"/>
+</g>
+<g class="phase" id="ph6" opacity="0"><animate class="auto" attributeName="opacity" dur="48.0s" repeatCount="indefinite" keyTimes="0.0000;0.7500;0.7667;0.8750;0.8917;1.0000" values="0;0;1;1;0;0"/>
+<text class="ph" x="40" y="40">PHASE 7 OF 8 · DEC 2026</text>
+<text class="pt" x="40" y="72">Final decisions: data, stages and a script test bench</text>
+<text class="ps" x="40" y="96">Storm stages and data sources settled with corroborated definitions</text>
+<line class="rule" x1="40" y1="112" x2="1240" y2="112"/>
+<text class="h2" x="40" y="138">① ROLES</text>
+<rect class="key" x="40" y="146" width="285" height="50" rx="7"/>
+<text class="lbl" x="52" y="165" style="font-size:13px">You — Scientific Director</text>
+<text class="sm" x="52" y="180">PERSON · write CONTEXT · PROTOCOL</text>
+<text class="sm" x="52" y="193"></text>
+<rect class="think" x="345" y="146" width="285" height="50" rx="7"/>
+<text class="lbl" x="357" y="165" style="font-size:13px">Orchestrator</text>
+<text class="sm" x="357" y="180">MAIN AGENT · keeps STATUS · TRIED · LOG</text>
+<text class="sm" x="357" y="193"></text>
+<rect class="think" x="650" y="146" width="285" height="50" rx="7"/>
+<rect class="new" x="647" y="143" width="291" height="56" rx="9"/>
+<text class="lbl" x="662" y="165" style="font-size:13px">Literature agent</text>
+<text class="sm" x="662" y="180">SUBAGENT · literature-search skill</text>
+<text class="sm" x="662" y="193"></text>
+<rect class="code" x="955" y="146" width="285" height="50" rx="7"/>
+<rect class="new" x="952" y="143" width="291" height="56" rx="9"/>
+<text class="lbl" x="967" y="165" style="font-size:13px">Scripts</text>
+<text class="sm" x="967" y="180">NO LLM · steps 2 · 3 · 4 + graph.yaml</text>
+<text class="sm" x="967" y="193"></text>
+<text class="h2" x="40" y="228">② STANDING FILES</text>
+<rect class="doc" x="40" y="236" width="143" height="50" rx="7"/>
+<text class="lbl" x="52" y="255" style="font-size:12px">STATUS.md</text>
+<text class="sm" x="52" y="270">orchestrator writes</text>
+<rect class="doc" x="191" y="236" width="143" height="50" rx="7"/>
+<text class="lbl" x="203" y="255" style="font-size:12px">INBOX.md</text>
+<text class="sm" x="203" y="270">proposed nodes</text>
+<rect class="doc" x="342" y="236" width="143" height="50" rx="7"/>
+<text class="lbl" x="354" y="255" style="font-size:12px">benchmarks.yaml</text>
+<text class="sm" x="354" y="270">agent adds · you OK</text>
+<rect class="log" x="493" y="236" width="143" height="50" rx="7"/>
+<text class="lbl" x="505" y="255" style="font-size:12px">TRIED.md</text>
+<text class="sm" x="505" y="270">append-only</text>
+<rect class="log" x="644" y="236" width="143" height="50" rx="7"/>
+<text class="lbl" x="656" y="255" style="font-size:12px">LOG.md</text>
+<text class="sm" x="656" y="270">append-only</text>
+<rect class="key" x="795" y="236" width="143" height="50" rx="7"/>
+<text class="lbl" x="807" y="255" style="font-size:12px">CONTEXT.md</text>
+<text class="sm" x="807" y="270">you write</text>
+<rect class="key" x="946" y="236" width="143" height="50" rx="7"/>
+<text class="lbl" x="958" y="255" style="font-size:12px">PROTOCOL.md</text>
+<text class="sm" x="958" y="270">renamed from LOOP</text>
+<rect class="key" x="1097" y="236" width="143" height="50" rx="7"/>
+<text class="lbl" x="1109" y="255" style="font-size:12px">decisions/</text>
+<text class="sm" x="1109" y="270">replaces HANDOFF</text>
+<text class="h2" x="40" y="328">③ PIPELINE</text>
+<rect class="doc" x="40" y="336" width="170" height="110" rx="7"/>
+<text class="lbl" x="52" y="355" style="font-size:13px">Queue</text>
+<text class="badge" x="52" y="369">FILE</text>
+<text class="sm" x="52" y="384">current edges first</text>
+<text class="sm" x="52" y="397">then proposed edges</text>
+<path class="edge" d="M210,392 H244"/>
+<rect class="think" x="246" y="336" width="170" height="110" rx="7"/>
+<rect class="new" x="243" y="333" width="176" height="116" rx="9"/>
+<text class="lbl" x="258" y="355" style="font-size:13px">1 · Extract</text>
+<text class="badge" x="258" y="369">LITERATURE SUBAGENT</text>
+<text class="sm" x="258" y="384">corroboration search</text>
+<text class="sm" x="258" y="397">arXiv second pass</text>
+<path class="edge" d="M416,392 H450"/>
+<rect class="code" x="452" y="336" width="170" height="110" rx="7"/>
+<text class="lbl" x="464" y="355" style="font-size:13px">2 · Plan the test</text>
+<text class="badge" x="464" y="369">SCRIPT</text>
+<text class="sm" x="464" y="384">counts storms</text>
+<text class="sm" x="464" y="397">prediction first</text>
+<path class="edge" d="M622,392 H656"/>
+<rect class="code" x="658" y="336" width="170" height="110" rx="7"/>
+<rect class="new" x="655" y="333" width="176" height="116" rx="9"/>
+<text class="lbl" x="670" y="355" style="font-size:13px">3 · Test bench</text>
+<text class="badge" x="670" y="369">SCRIPT</text>
+<text class="sm" x="670" y="384">9 fixed checks</text>
+<text class="sm" x="670" y="397">no papers, no prediction</text>
+<path class="edge" d="M828,392 H862"/>
+<rect class="code" x="864" y="336" width="170" height="110" rx="7"/>
+<text class="lbl" x="876" y="355" style="font-size:13px">4 · Card</text>
+<text class="badge" x="876" y="369">SCRIPT</text>
+<text class="sm" x="876" y="384">pass / fail per check</text>
+<text class="sm" x="876" y="397">+ one-line advice</text>
+<path class="edge" d="M1034,392 H1068"/>
+<rect class="key" x="1070" y="336" width="170" height="110" rx="7"/>
+<text class="lbl" x="1082" y="355" style="font-size:13px">5 · You decide</text>
+<text class="badge" x="1082" y="369">YOU</text>
+<text class="sm" x="1082" y="384">decisions/E-xx.md</text>
+<text class="sm" x="1082" y="397">INDEX.md rebuilt</text>
+<rect class="data" x="246" y="472" width="170" height="48" rx="7"/>
+<text class="lbl" x="258" y="491" style="font-size:13px">Papers</text>
+<text class="sm" x="258" y="506">pinned · alerts · yours</text>
+<rect class="data" x="658" y="472" width="170" height="48" rx="7"/>
+<rect class="new" x="655" y="469" width="176" height="54" rx="9"/>
+<text class="lbl" x="670" y="491" style="font-size:13px">Storm data</text>
+<text class="sm" x="670" y="506">ERA5 · GLORYS · HURDAT2</text>
+<rect class="code" x="1070" y="472" width="170" height="48" rx="7"/>
+<text class="lbl" x="1082" y="491" style="font-size:13px">graph.yaml</text>
+<text class="sm" x="1082" y="506">signed decisions only</text>
+<line class="rule" x1="40" y1="556" x2="1240" y2="556"/>
+<text class="badge" x="40" y="574">WHAT CHANGED</text>
+<rect class="key" x="40" y="586" width="8" height="8" rx="2"/>
+<text class="nb" x="56" y="594">The test agent becomes a plain script: blindness is guaranteed by which files it reads.</text>
+<rect class="key" x="40" y="606" width="8" height="8" rx="2"/>
+<text class="nb" x="56" y="614">Stages: formation (main interest, from −120 h) · early development · RI (30 kt / 24 h, 7 sources) · neither.</text>
+<rect class="key" x="40" y="626" width="8" height="8" rx="2"/>
+<text class="nb" x="56" y="634">Nodes: u10, v10 dropped; Wind10 → near_storm_wind; intensity from best track; ocean from GLORYS12.</text>
+<circle class="dot" cx="1086" cy="36" r="5"/>
+<circle class="dot" cx="1108" cy="36" r="5"/>
+<circle class="dot" cx="1130" cy="36" r="5"/>
+<circle class="dot" cx="1152" cy="36" r="5"/>
+<circle class="dot" cx="1174" cy="36" r="5"/>
+<circle class="dot" cx="1196" cy="36" r="5"/>
+<circle class="doton" cx="1218" cy="36" r="5"/>
+<circle class="dot" cx="1240" cy="36" r="5"/>
+</g>
+<g class="phase" id="ph7" opacity="0"><animate class="auto" attributeName="opacity" dur="48.0s" repeatCount="indefinite" keyTimes="0.0000;0.8750;0.8917;1.0000;1.0000;1.0000" values="0;0;1;1;0;0"/>
+<text class="ph" x="40" y="40">PHASE 8 OF 8 · DEC 2026</text>
+<text class="pt" x="40" y="72">Ceiba — the current architecture</text>
+<text class="ps" x="40" y="96">Agentic Literature-to-Graph Experiments for Storm Formation and Intensification</text>
+<line class="rule" x1="40" y1="112" x2="1240" y2="112"/>
+<g transform="translate(68.3,73.6) scale(0.8933)">
+
+<rect class="bg" width="1280" height="764"/>
+
+<rect class="key" x="40" y="56" width="14" height="10" rx="2"/><text class="el" x="60" y="65">files human director writes</text>
+<rect class="think" x="199" y="56" width="14" height="10" rx="2"/><text class="el" x="219" y="65">agent (LLM)</text>
+<rect class="code" x="297" y="56" width="14" height="10" rx="2"/><text class="el" x="317" y="65">script (no LLM)</text>
+<rect class="doc" x="408" y="56" width="14" height="10" rx="2"/><text class="el" x="428" y="65">file agent writes to</text>
+<rect class="data" x="533" y="56" width="14" height="10" rx="2"/><text class="el" x="553" y="65">outside the loop</text>
+<path class="loop" d="M648,61 H680" style="stroke-width:1.8"/><text class="el" x="688" y="65">literature agent writes here</text>
+<circle class="pc" cx="836.6" cy="61" r="7"/><text class="chipt" x="836.6" y="64">2</text>
+<text class="el" x="849" y="65">pipeline step that uses the file</text>
+<line class="rule" x1="40" y1="78" x2="1240" y2="78"/>
+<text class="h2" x="40" y="96">① ROLES</text>
+<rect class="key" x="40" y="106" width="285" height="58" rx="7"/>
+<text class="btm" x="54" y="125">You — Scientific Director</text>
+<text class="badge" x="315" y="124" text-anchor="end">PERSON</text>
+<text class="bm" x="54" y="142">set queue order · triage papers</text>
+<text class="bm" x="54" y="156">write CONTEXT · PROTOCOL · decisions</text>
+<rect class="think" x="345" y="106" width="285" height="58" rx="7"/>
+<text class="btm" x="359" y="125">Orchestrator</text>
+<text class="badge" x="620" y="124" text-anchor="end">MAIN AGENT</text>
+<text class="bm" x="359" y="142">the session you talk to · launches subagents</text>
+<text class="bm" x="359" y="156">keeps STATUS · TRIED · LOG · queue</text>
+<rect class="think" x="650" y="106" width="285" height="58" rx="7"/>
+<text class="btm" x="664" y="125">Literature agent</text>
+<text class="badge" x="925" y="124" text-anchor="end">SUBAGENT</text>
+<text class="bm" x="664" y="142">extracts proposed edges, delays, benchmarks</text>
+<text class="bm" x="664" y="156">with page + quote · draws no conclusions</text>
+<rect class="code" x="955" y="106" width="285" height="58" rx="7"/>
+<text class="btm" x="969" y="125">Scripts</text>
+<text class="badge" x="1230" y="124" text-anchor="end">NO LLM</text>
+<text class="bm" x="969" y="142">steps 2 · 3 · 4 and graph.yaml</text>
+<text class="bm" x="969" y="156">test script never sees papers</text>
+<line class="rule" x1="40" y1="182" x2="1240" y2="182"/>
+<text class="h2" x="40" y="200">② STANDING FILES</text>
+<rect class="doc" x="40" y="210" width="143" height="74" rx="6"/>
+<text class="btm mono" x="50" y="228">STATUS.md</text>
+<text class="bm" x="50" y="244">where we are · next</text>
+<text class="wl" x="50" y="258">Orchestrator writes</text>
+<text class="badge" x="50" y="275">ALL STEPS</text>
+<rect class="doc" x="191" y="210" width="143" height="74" rx="6"/>
+<text class="btm mono" x="201" y="228">INBOX.md</text>
+<text class="bm" x="201" y="244">proposed nodes · append</text>
+<text class="wl" x="201" y="258">Literature agent adds</text>
+<circle class="pt" cx="208.0" cy="271" r="7"/><text class="chipt" x="208.0" y="274">1</text>
+<rect class="doc" x="342" y="210" width="143" height="74" rx="6"/>
+<text class="btm mono" x="352" y="228">benchmarks.yaml</text>
+<text class="bm" x="352" y="244">datasets + equations</text>
+<text class="wl" x="352" y="258">Lit. agent adds · you OK</text>
+<circle class="pt" cx="359.0" cy="271" r="7"/><text class="chipt" x="359.0" y="274">1</text>
+<circle class="pc" cx="376.0" cy="271" r="7"/><text class="chipt" x="376.0" y="274">2</text>
+<circle class="pc" cx="393.0" cy="271" r="7"/><text class="chipt" x="393.0" y="274">3</text>
+<rect class="doc" x="493" y="210" width="143" height="74" rx="6"/>
+<text class="btm mono" x="503" y="228">TRIED.md</text>
+<text class="bm" x="503" y="244">claims tested · append</text>
+<text class="wl" x="503" y="258">Orchestrator appends</text>
+<circle class="pc" cx="510.0" cy="271" r="7"/><text class="chipt" x="510.0" y="274">2</text>
+<circle class="pc" cx="527.0" cy="271" r="7"/><text class="chipt" x="527.0" y="274">3</text>
+<rect class="doc" x="644" y="210" width="143" height="74" rx="6"/>
+<text class="btm mono" x="654" y="228">LOG.md</text>
+<text class="bm" x="654" y="244">every run · append-only</text>
+<text class="wl" x="654" y="258">Orchestrator appends</text>
+<text class="badge" x="654" y="275">ALL STEPS</text>
+<rect class="key" x="795" y="210" width="143" height="74" rx="6"/>
+<text class="btm mono" x="805" y="228">CONTEXT.md</text>
+<text class="bm" x="805" y="244">goal · nodes · regimes</text>
+<text class="wl" x="805" y="258">You write</text>
+<circle class="pt" cx="812.0" cy="271" r="7"/><text class="chipt" x="812.0" y="274">1</text>
+<circle class="pc" cx="829.0" cy="271" r="7"/><text class="chipt" x="829.0" y="274">2</text>
+<circle class="pc" cx="846.0" cy="271" r="7"/><text class="chipt" x="846.0" y="274">3</text>
+<rect class="key" x="946" y="210" width="143" height="74" rx="6"/>
+<text class="btm mono" x="956" y="228">PROTOCOL.md</text>
+<text class="bm" x="956" y="244">rules · verdict table</text>
+<text class="wl" x="956" y="258">You write</text>
+<text class="badge" x="956" y="275">ALL STEPS</text>
+<rect class="key" x="1097" y="210" width="143" height="74" rx="6"/>
+<text class="btm mono" x="1107" y="228">decisions/</text>
+<text class="bm" x="1107" y="244">your verdict + why</text>
+<text class="wl" x="1107" y="258">You write</text>
+<circle class="pk" cx="1114.0" cy="271" r="7"/><text class="chipt" x="1114.0" y="274">5</text>
+<line class="rule" x1="40" y1="304" x2="1240" y2="304"/>
+<text class="h2" x="40" y="322">③ PIPELINE</text>
+<rect class="doc" x="40" y="344" width="170" height="172" rx="8"/>
+<text class="bt" x="52" y="368">Queue</text>
+<text class="badge" x="52" y="382">FILE · queue.yaml</text>
+<text class="bd" x="52" y="401">current edges first, then</text>
+<text class="bd" x="52" y="414">proposed edges · conflicts</text>
+<line class="rule" x1="50" y1="426" x2="200" y2="426"/>
+<text class="wl" x="52" y="441">Orchestrator adds</text>
+<text class="wl" x="52" y="454">you set the order</text>
+<text class="it" x="52" y="472">≤ 3 in testing at once</text>
+<rect class="think" x="246" y="344" width="170" height="172" rx="8"/>
+<circle class="pt" cx="264" cy="363" r="9"/><text class="num" x="264" y="367">1</text>
+<text class="bt" x="280" y="368">Extract</text>
+<text class="badge" x="258" y="382">LITERATURE SUBAGENT</text>
+<text class="bd" x="258" y="401">corroboration search, then</text>
+<text class="bd" x="258" y="414">proposed edges from papers</text>
+<line class="rule" x1="256" y1="426" x2="406" y2="426"/>
+<text class="io" x="258" y="441">in : queue item</text>
+<text class="io" x="258" y="453.5">     paper</text>
+<text class="io" x="258" y="469.0">out: claims.yaml</text>
+<text class="io" x="258" y="481.5">     INBOX.md</text>
+<text class="io" x="258" y="494.0">     benchmarks.yaml</text>
+<rect class="code" x="452" y="344" width="170" height="172" rx="8"/>
+<circle class="pc" cx="470" cy="363" r="9"/><text class="num" x="470" y="367">2</text>
+<text class="bt" x="486" y="368">Plan the test</text>
+<text class="badge" x="464" y="382">SCRIPT</text>
+<text class="bd" x="464" y="401">counts storms per regime</text>
+<text class="bd" x="464" y="414">writes expected result first</text>
+<line class="rule" x1="462" y1="426" x2="612" y2="426"/>
+<text class="io" x="464" y="441">in : claims.yaml</text>
+<text class="io" x="464" y="453.5">     TRIED.md</text>
+<text class="io" x="464" y="466.0">     benchmarks.yaml</text>
+<text class="io" x="464" y="481.5">out: test_request.yaml</text>
+<rect class="code" x="864" y="344" width="170" height="172" rx="8"/>
+<circle class="pc" cx="882" cy="363" r="9"/><text class="num" x="882" y="367">4</text>
+<text class="bt" x="898" y="368">Card</text>
+<text class="badge" x="876" y="382">SCRIPT</text>
+<text class="bd" x="876" y="401">pass / fail per check</text>
+<text class="bd" x="876" y="414">+ one-line recommendation</text>
+<line class="rule" x1="874" y1="426" x2="1024" y2="426"/>
+<text class="io" x="876" y="441">in : claims.yaml</text>
+<text class="io" x="876" y="453.5">     result.json</text>
+<text class="io" x="876" y="469.0">out: card.md</text>
+<rect class="key" x="1070" y="344" width="170" height="172" rx="8"/>
+<circle class="pk" cx="1088" cy="363" r="9"/><text class="num" x="1088" y="367">5</text>
+<text class="bt" x="1104" y="368">You decide</text>
+<text class="badge" x="1082" y="382">YOU</text>
+<text class="bd" x="1082" y="401">confirm or override verdict</text>
+<text class="bd" x="1082" y="414">1–3 min · override = reason</text>
+<line class="rule" x1="1080" y1="426" x2="1230" y2="426"/>
+<text class="io" x="1082" y="441">in : card.md</text>
+<text class="io" x="1082" y="456.5">out: decisions/E-xx.md</text>
+<rect class="code" x="658" y="344" width="170" height="172" rx="8"/>
+<circle class="pc" cx="676" cy="363" r="9"/><text class="num" x="676" y="367">3</text>
+<text class="bt" x="692" y="368">Test bench</text>
+<text class="badge" x="670" y="382">SCRIPT</text>
+<text class="bd" x="670" y="401">9 fixed checks per regime</text>
+<text class="bd" x="670" y="414">blind: no papers, no prediction</text>
+<line class="rule" x1="668" y1="426" x2="818" y2="426"/>
+<text class="io" x="670" y="441">in : test_request.yaml</text>
+<text class="io" x="670" y="453.5">     storm_table</text>
+<text class="io" x="670" y="469.0">out: result.json</text>
+<path class="edge" d="M210,404 H244"/>
+<path class="edge" d="M416,404 H450"/>
+<path class="edge" d="M622,404 H656"/>
+<path class="edge" d="M828,404 H862"/>
+<path class="edge" d="M1034,404 H1068"/>
+<path class="loop" d="M290,344 V286"/>
+<text class="el" x="282" y="334" text-anchor="end">proposed nodes</text>
+<path class="loop" d="M380,344 V286"/>
+<text class="el" x="388" y="334">candidate benchmarks</text>
+<path class="edge" d="M1168,344 V286"/>
+<text class="el" x="1160" y="334" text-anchor="end">your decision</text>
+<rect class="data" x="246" y="546" width="170" height="44" rx="7"/>
+<text class="btm" x="258" y="564">Papers</text>
+<text class="bm" x="258" y="579">pinned journals · alerts · yours</text>
+<path class="edge" d="M331,546 V518"/>
+<path class="loop" d="M266,516 V542 H125 V520"/>
+<text class="el" x="133" y="558">new claims</text>
+<rect class="data" x="658" y="546" width="170" height="58" rx="7"/>
+<text class="btm" x="670" y="564">Storm data</text>
+<text class="bm" x="670" y="579">ERA5 · GLORYS12 · HURDAT2</text>
+<text class="bm" x="670" y="593">incl. intensity · from −120 h</text>
+<path class="edge" d="M743,546 V518"/>
+<line class="rule" x1="40" y1="630" x2="1240" y2="630"/>
+<text class="h2" x="40" y="648">④ OUTPUT</text>
+<rect class="rd" x="40" y="662" width="660" height="58" rx="8"/>
+<text class="bt" x="56" y="684">Regimes</text>
+<text class="bd" x="56" y="700">Verdict per regime: formation · early development · rapid intensification · neither, × ENSO phase.</text>
+<text class="bd" x="56" y="713">graph.yaml tags each edge with its regimes — pick a regime to get that regime's graph.</text>
+<rect class="data" x="740" y="662" width="270" height="58" rx="8"/>
+<text class="bt" x="756" y="684">DAG-GP model</text>
+<text class="bd" x="756" y="700">reads graph.yaml · never edits it</text>
+<text class="bd" x="756" y="713">training and inference live here</text>
+<rect class="code" x="1070" y="662" width="170" height="58" rx="8"/>
+<text class="bt mono" x="1084" y="684">graph.yaml</text>
+<text class="bd" x="1084" y="700">nodes · edges · lags · extent</text>
+<text class="bd" x="1084" y="713">signed decisions only</text>
+<path class="edge" d="M1155,516 V660"/>
+<text class="el" x="1147" y="572" text-anchor="end">writes to script once decided</text>
+<path class="edge" d="M1070,691 H1012"/>
+<text class="it" x="40" y="742">Agents never supply an edge, lag, footprint, threshold, or causal conclusion. They may propose a new node, with a source, to INBOX.md — never remove one.</text>
+</g>
+<circle class="dot" cx="1086" cy="36" r="5"/>
+<circle class="dot" cx="1108" cy="36" r="5"/>
+<circle class="dot" cx="1130" cy="36" r="5"/>
+<circle class="dot" cx="1152" cy="36" r="5"/>
+<circle class="dot" cx="1174" cy="36" r="5"/>
+<circle class="dot" cx="1196" cy="36" r="5"/>
+<circle class="dot" cx="1218" cy="36" r="5"/>
+<circle class="doton" cx="1240" cy="36" r="5"/>
+</g>
+<g id="ctl" style="display:none">
+<g class="ctl" data-k="0"><title>Phase 1</title><circle cx="1086" cy="36" r="11" fill="transparent"/><circle class="dot" id="d0" cx="1086" cy="36" r="5"/></g>
+<g class="ctl" data-k="1"><title>Phase 2</title><circle cx="1108" cy="36" r="11" fill="transparent"/><circle class="dot" id="d1" cx="1108" cy="36" r="5"/></g>
+<g class="ctl" data-k="2"><title>Phase 3</title><circle cx="1130" cy="36" r="11" fill="transparent"/><circle class="dot" id="d2" cx="1130" cy="36" r="5"/></g>
+<g class="ctl" data-k="3"><title>Phase 4</title><circle cx="1152" cy="36" r="11" fill="transparent"/><circle class="dot" id="d3" cx="1152" cy="36" r="5"/></g>
+<g class="ctl" data-k="4"><title>Phase 5</title><circle cx="1174" cy="36" r="11" fill="transparent"/><circle class="dot" id="d4" cx="1174" cy="36" r="5"/></g>
+<g class="ctl" data-k="5"><title>Phase 6</title><circle cx="1196" cy="36" r="11" fill="transparent"/><circle class="dot" id="d5" cx="1196" cy="36" r="5"/></g>
+<g class="ctl" data-k="6"><title>Phase 7</title><circle cx="1218" cy="36" r="11" fill="transparent"/><circle class="dot" id="d6" cx="1218" cy="36" r="5"/></g>
+<g class="ctl" data-k="7"><title>Phase 8</title><circle cx="1240" cy="36" r="11" fill="transparent"/><circle class="dot" id="d7" cx="1240" cy="36" r="5"/></g>
+<g class="ctl" id="pp"><title>Pause / play</title><rect class="btn" x="1041" y="25" width="22" height="22" rx="5"/><g id="ipause"><rect class="btni" x="1047" y="30" width="3.5" height="12"/><rect class="btni" x="1053.5" y="30" width="3.5" height="12"/></g><path id="iplay" class="btni" d="M1048,30 L1058,36 L1048,42 Z" style="display:none"/></g>
+<text class="hint" x="1246" y="58" text-anchor="end">click a dot to jump · button to pause</text>
+</g>
+<script><![CDATA[
+(function(){
+  var N=8, HOLD=6000, FADE=800;
+  var ph=[], i, cur=0, paused=false, timer=null;
+  for(i=0;i<N;i++){ var g=document.getElementById('ph'+i); ph.push(g);
+    var a=g.querySelector('animate.auto'); if(a) a.parentNode.removeChild(a);
+    var dots=g.querySelectorAll('circle.dot,circle.doton'); for(var k=0;k<dots.length;k++) dots[k].style.display='none';
+    g.style.transition='opacity '+FADE+'ms'; g.setAttribute('opacity','1'); g.style.opacity=(i===0?1:0); }
+  document.getElementById('ctl').style.display='inline';
+  function show(n){ cur=(n+N)%N; for(var k=0;k<N;k++){ ph[k].style.opacity=(k===cur?1:0);
+      ph[k].style.pointerEvents=(k===cur?'auto':'none');
+      document.getElementById('d'+k).setAttribute('class', k===cur?'doton':'dot'); } }
+  function schedule(){ clearTimeout(timer); if(!paused) timer=setTimeout(function(){ show(cur+1); schedule(); }, HOLD); }
+  var c=document.querySelectorAll('#ctl .ctl[data-k]');
+  for(var k=0;k<c.length;k++){ c[k].addEventListener('click', function(e){ show(+this.getAttribute('data-k')); schedule(); }); }
+  document.getElementById('pp').addEventListener('click', function(){ paused=!paused;
+      document.getElementById('ipause').style.display=paused?'none':'inline';
+      document.getElementById('iplay').style.display=paused?'inline':'none'; schedule(); });
+  show(0); schedule();
+})();
+]]></script>
+</svg>
+</body></html>

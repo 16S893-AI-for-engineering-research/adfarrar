@@ -695,10 +695,10 @@
 <text class="pt" x="40" y="72">Ceiba — the current architecture</text>
 <text class="ps" x="40" y="96">Agentic Literature-to-Graph Experiments for Storm Formation and Intensification</text>
 <line class="rule" x1="40" y1="112" x2="1240" y2="112"/>
-<g transform="translate(107.2,120) scale(0.8325)">
+<g transform="translate(68.3,73.6) scale(0.8933)">
 
 <rect class="bg" width="1280" height="764"/>
-<text class="h1" x="40" y="38">Building the causal graph from the literature — overview</text>
+
 <rect class="key" x="40" y="56" width="14" height="10" rx="2"/><text class="el" x="60" y="65">files human director writes</text>
 <rect class="think" x="199" y="56" width="14" height="10" rx="2"/><text class="el" x="219" y="65">agent (LLM)</text>
 <rect class="code" x="297" y="56" width="14" height="10" rx="2"/><text class="el" x="317" y="65">script (no LLM)</text>
