@@ -1163,7 +1163,7 @@
     </div>
   </div>
 </section>
-<p class="say"><b>Say:</b> walk the eight phases, from September's hand-drawn graph to the current file-driven pipeline. While presenting, → / ← step through the phases. Past phase 8, → moves to the next slide. In scroll view it auto-plays every 6 s, and the dots jump to a phase.</p>
+<p class="say"><b>Say:</b> walk the eight phases, from September's hand-drawn graph to the current file-driven pipeline. While presenting, → / ← step through the phases. Past phase 8, → moves to the next slide. In scroll view it auto-plays every 4.5 s, and the dots jump to a phase.</p>
 </div>
 
 <div class="sl" data-sid="s19">
@@ -1779,7 +1779,7 @@
 </script>
 <script>
 (() => {
-  const N=8, HOLD=6000; let cur=0, paused=false, timer=null;
+  const N=8, HOLD=4500; let cur=0, paused=false, timer=null;
   const root=()=>document.querySelector('section[data-cg]');
   const q=(id)=>root()&&root().querySelector('#cg-'+id);
   function show(n){const r=root();if(!r)return;cur=Math.max(0,Math.min(N-1,n));
