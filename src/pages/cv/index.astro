@@ -11,10 +11,11 @@ const pdf = `${base}/files/AFarrar_CV.pdf`;
 >
   <section class="cv-hero">
     <div class="wrap">
-      <div class="cv-head">
+      <header class="page-head">
         <div>
-          <span class="eyebrow">curriculum vitae</span>
-          <p class="small mt-16">Cambridge, MA 02139 &middot; adfarrar@mit.edu</p>
+          <p class="crumbs"><span>Earth-to-Orbit</span> / <span>CV</span></p>
+          <h1>Curriculum vitae</h1>
+          <p class="small mt-8">Cambridge, MA 02139 &middot; adfarrar@mit.edu</p>
         </div>
         <div class="cv-actions">
           <a class="btn primary frizzle-cursor" href={pdf} download>
@@ -24,7 +25,7 @@ const pdf = `${base}/files/AFarrar_CV.pdf`;
             Open in new tab &nearr;
           </a>
         </div>
-      </div>
+      </header>
     </div>
   </section>
 
@@ -245,7 +246,27 @@ const pdf = `${base}/files/AFarrar_CV.pdf`;
 </BaseLayout>
 
 <style>
-  .cv-hero { padding-top: clamp(28px, 4.5vh, 56px); }
+  .cv-hero { padding-top: 22px; padding-bottom: 0; }
+
+  .page-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px;
+    flex-wrap: wrap;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--card-bd);
+  }
+  .crumbs {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--faint);
+    margin-bottom: 8px;
+  }
+  .crumbs span:last-child { color: var(--accent); }
+
 
   .cv-head {
     display: grid;
@@ -254,7 +275,7 @@ const pdf = `${base}/files/AFarrar_CV.pdf`;
     align-items: end;
   }
 
-  .cv-actions { display: flex; flex-direction: column; gap: 10px; }
+  .cv-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
   @media (max-width: 780px) {
     .cv-head { grid-template-columns: 1fr; align-items: start; }

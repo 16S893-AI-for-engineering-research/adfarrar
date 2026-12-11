@@ -1,72 +1,162 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import GlobeHero from "../components/GlobeHero.astro";
+import StormMap from "../components/StormMap.astro";
+import { maria } from "../data/maria";
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+// ---- Readouts computed from the HURDAT2 track (no hand-typed numbers) ----
+const fmt = (t: string) => t.slice(8, 10) + " Sep " + t.slice(11, 16) + "Z";
+const peak = maria.reduce((a, b) => (b.wind > a.wind ? b : a));
+const minP = maria.reduce((a, b) => (b.pres < a.pres ? b : a));
+const genesis = maria[0];
+const landfalls = maria.filter((p) => p.rec === "L");
+const prLandfall = landfalls.find((p) => p.lon < -65)!;
+
+// Largest 24 h wind increase among the synoptic (6-hourly) fixes.
+const syn = maria.filter((p) => ["00", "06", "12", "18"].includes(p.t.slice(11, 13)) && p.t.slice(14, 16) === "00");
+let ri = { dv: 0, from: syn[0], to: syn[0] };
+for (let i = 0; i + 4 < syn.length; i++) {
+  const dv = syn[i + 4].wind - syn[i].wind;
+  if (dv > ri.dv) ri = { dv, from: syn[i], to: syn[i + 4] };
+}
+const hoursToPR = Math.round(
+  (Date.parse(prLandfall.t.replace("Z", ":00Z")) - Date.parse(genesis.t.replace("Z", ":00Z"))) / 36e5
+);
+
+const tiles = [
+  { k: "Typical warning lead", v: "~24", u: "h", note: "storm awareness in the Caribbean", tone: "alert" },
+  { k: "Lead CARICOOS needs", v: "5", u: "days", note: "to position gliders & equipment", tone: "amber" },
+  { k: "Maria · genesis → PR", v: String(hoursToPR), u: "h", note: "first TD fix to Puerto Rico landfall", tone: "cyan" },
+  { k: "Maria · peak 24 h gain", v: "+" + ri.dv, u: "kt", note: `${fmt(ri.from.t)} → ${fmt(ri.to.t)}`, tone: "cyan" },
+];
+
+const routes = [
+  { n: "01", href: `${base}/about/`, k: "About", t: "Who I am, and how I got here", d: "Mars entry, Katrina, and the people this work answers to." },
+  { n: "02", href: `${base}/project/`, k: "Project", t: "Ceiba: literature → causal graph", d: "Turning published claims about storms into tested graph edges." },
+  { n: "03", href: `${base}/devlog/`, k: "Dev log", t: "How AI is being used", d: "What I delegated, what I checked, and what I rejected." },
+];
+
+const pipeline = ["Queue", "Find claims", "Plan test", "Run 9 checks", "Evidence card", "You decide"];
 ---
 
 <BaseLayout
   title="Allegra Farrar — Adaptive Sensing for Satellite Monitoring of Tropical Cyclones"
   description="PhD candidate at MIT AeroAstro and the Media Lab, designing adaptive sensing for Earth-observing satellites that watch tropical cyclones and environmental hazards."
 >
-  <!-- ============================= HERO ============================= -->
-  <section class="hero">
+  <section class="console">
     <div class="wrap">
-      <div class="hero-grid">
-        <div class="hero-copy">
-          <h1>Earth-to-Orbit</h1>
-          <p class="subtitle mt-8">
-            Addressing the Information Gap for Effective Extreme Weather Planning
-          </p>
-          <p class="lead mt-16">
-            Welcome! I'm Allegra, a phd candidate in my final year of study at
-            MIT AeroAstro. My work centers on developing inferencing algorithms to
-            assist satellites and other observation tools to catch and distribute
-            critical information to the regional entities in need of it the most. For
-            this project, we'll be using AI to design and optimize how these
-            algorithms are architecting. Take a look through the website and learn
-            more!
-          </p>
-          <span class="eyebrow">MIT AeroAstro &amp; Media Lab &middot; Space Enabled</span>
-          <div class="flex gap-16 mt-24" style="flex-wrap: wrap;">
-            <a class="btn primary frizzle-cursor" href={`${base}/project/`}>
-              See the project outline &rarr;
-            </a>
-            <a class="btn frizzle-cursor" href={`${base}/about/`}>Who I am</a>
-          </div>
+      <!-- ============== page header ============== -->
+      <header class="page-head">
+        <div>
+          <p class="crumbs"><span>Earth-to-Orbit</span> / <span>Overview</span></p>
+          <h1>Addressing the information gap for extreme-weather planning</h1>
         </div>
+        <div class="head-pills">
+          <span class="pill"><span class="led"></span> North Atlantic</span>
+          <span class="pill"><span class="led amber"></span> Caribbean focus</span>
+          <span class="pill">MIT AeroAstro · Media Lab</span>
+        </div>
+      </header>
 
-        <div class="hero-figure">
-          <GlobeHero />
-        </div>
+      <!-- ============== KPI tiles ============== -->
+      <div class="tiles">
+        {tiles.map((t) => (
+          <article class:list={["tile", t.tone]}>
+            <span class="tile-k">{t.k}</span>
+            <span class="tile-v">{t.v}<small>{t.u}</small></span>
+            <span class="tile-note">{t.note}</span>
+          </article>
+        ))}
       </div>
-    </div>
-  </section>
 
-  <!-- ============================= ROUTES ============================ -->
-  <section class="reveal">
-    <div class="wrap">
-      <div class="entry-grid">
-        <article class="entry-card">
-          <span class="entry-kicker">01 &middot; About</span>
-          <h3>Who am I?</h3>
-          <a class="entry-link frizzle-cursor" href={`${base}/about/`}>
-            More about me <span aria-hidden="true">&rarr;</span>
-          </a>
+      <!-- ============== main board ============== -->
+      <div class="board">
+        <article class="panel intro">
+          <div class="panel-head"><span class="title"><span class="led cyan"></span>Welcome</span><span class="meta">PhD · final year</span></div>
+          <div class="panel-body">
+            <p>
+              I'm <strong>Allegra</strong>, a PhD candidate in my final year at MIT
+              AeroAstro. My work centres on inference algorithms that help satellites
+              and other observing tools catch critical information and get it to the
+              regional teams who need it most.
+            </p>
+            <p>
+              For this class I'm using AI agents to build <strong>Ceiba</strong>: a
+              system that reads the storm literature, tests each claim against storm
+              data, and builds the causal graph my model runs on.
+            </p>
+            <div class="btn-row">
+              <a class="btn primary frizzle-cursor" href={`${base}/project/`}>Open the project &rarr;</a>
+              <a class="btn frizzle-cursor" href={`${base}/about/`}>Who I am</a>
+            </div>
+          </div>
         </article>
-        <article class="entry-card">
-          <span class="entry-kicker">02 &middot; Project</span>
-          <h3>What's my research?</h3>
-          <a class="entry-link frizzle-cursor" href={`${base}/project/`}>
-            Read the outline <span aria-hidden="true">&rarr;</span>
-          </a>
+
+        <article class="panel map-panel">
+          <div class="panel-head">
+            <span class="title"><span class="led alert"></span>Case study · Hurricane Maria</span>
+            <span class="meta">AL152017 · HURDAT2 best track</span>
+          </div>
+          <StormMap />
         </article>
-        <article class="entry-card">
-          <span class="entry-kicker">03 &middot; Dev log</span>
-          <h3>How AI is Being Used?</h3>
-          <a class="entry-link frizzle-cursor" href={`${base}/devlog/`}>
-            Read the log <span aria-hidden="true">&rarr;</span>
-          </a>
+
+        <article class="panel readout">
+          <div class="panel-head"><span class="title">Track readout</span><span class="meta">16–24 Sep 2017</span></div>
+          <div class="panel-body">
+            <dl class="kv">
+              <div><dt>Genesis (TD)</dt><dd>{fmt(genesis.t)} · {genesis.wind} kt</dd></div>
+              <div><dt>Peak wind</dt><dd>{peak.wind} kt · Cat 5</dd></div>
+              <div><dt>Min pressure</dt><dd>{minP.pres} hPa</dd></div>
+              <div><dt>Dominica landfall</dt><dd>{fmt(landfalls[0].t)} · {landfalls[0].wind} kt</dd></div>
+              <div><dt>Puerto Rico landfall</dt><dd>{fmt(prLandfall.t)} · {prLandfall.wind} kt</dd></div>
+              <div><dt>Regime at peak gain</dt><dd class="hl">rapid intensification</dd></div>
+            </dl>
+            <p class="small mt-16">
+              Rapid intensification = wind up ≥ 30 kt in 24 h (NHC). Maria gained
+              {" "}{ri.dv} kt — the hours a fixed observing schedule samples worst.
+            </p>
+          </div>
+        </article>
+      </div>
+
+      <!-- ============== routes + pipeline ============== -->
+      <div class="lower">
+        <article class="panel">
+          <div class="panel-head"><span class="title">Navigate</span><span class="meta">3 sections</span></div>
+          <ul class="routes">
+            {routes.map((r) => (
+              <li>
+                <a class="route frizzle-cursor" href={r.href}>
+                  <span class="route-n">{r.n}</span>
+                  <span class="route-body">
+                    <span class="route-k">{r.k}</span>
+                    <span class="route-t">{r.t}</span>
+                    <span class="route-d">{r.d}</span>
+                  </span>
+                  <span class="route-go" aria-hidden="true">&rarr;</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head"><span class="title"><span class="led amber"></span>Ceiba pipeline</span><span class="meta">one card per edge</span></div>
+          <div class="panel-body">
+            <ol class="pipe">
+              {pipeline.map((s, i) => (
+                <li class:list={[i === pipeline.length - 1 && "human"]}>
+                  <span class="pipe-i">{String(i).padStart(2, "0")}</span>
+                  <span>{s}</span>
+                </li>
+              ))}
+            </ol>
+            <p class="small mt-16">
+              Agents find and extract claims; scripts plan and run the checks; I make
+              every accept / reject call. Data only checks claims — it never learns the graph.
+            </p>
+          </div>
         </article>
       </div>
     </div>
@@ -74,99 +164,153 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 </BaseLayout>
 
 <style>
-  .hero { padding-top: clamp(28px, 4.5vh, 56px); }
+  .console { padding-top: 22px; }
 
-  .hero-grid {
-    display: grid;
-    grid-template-columns: 1.05fr 0.95fr;
-    align-items: center;
-    gap: clamp(24px, 4vw, 56px);
-  }
-
-  .hero-copy h1 {
-    max-width: 22ch;
-    background: linear-gradient(100deg, #50b495 0%, #52cadb 45%, #fb3f45 100%);
-    background-size: 200% 100%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    animation: title-sheen 9s ease-in-out 1s infinite alternate;
-  }
-
-  @keyframes title-sheen {
-    from { background-position: 0% 50%; }
-    to   { background-position: 100% 50%; }
-  }
-
-  .hero-copy .subtitle {
-    font-size: clamp(15px, 1.8vw, 20px);
-    color: #ffffff;
-    max-width: 40ch;
-    font-weight: 700;
-  }
-
-  .hero-figure { position: relative; }
-
-  @media (max-width: 940px) {
-    .hero-grid { grid-template-columns: 1fr; }
-    .hero-figure { order: -1; }
-    .hero-copy h1 { max-width: none; }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .hero-copy h1 { animation: none; background-position: 0% 50%; }
-  }
-
-  /* home page route cards, borrowed shape from a bordered 3-up grid */
-  .entry-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    border: 1px solid var(--card-bd);
-    border-radius: 16px;
-    overflow: hidden;
-    background: linear-gradient(180deg, rgba(172, 214, 225, 0.05), rgba(4, 7, 15, 0.2));
-  }
-
-  .entry-card {
+  .page-head {
     display: flex;
-    flex-direction: column;
-    padding: 24px 24px 22px;
-    border-right: 1px solid var(--card-bd);
-    transition: background 0.2s ease;
-    position: relative;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px;
+    flex-wrap: wrap;
+    padding-bottom: 18px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--card-bd);
   }
 
-  .entry-card:last-child { border-right: none; }
-  .entry-card:hover { background: rgba(80, 180, 149, 0.06); }
-
-  .entry-kicker {
-    display: block;
+  .crumbs {
     font-family: var(--mono);
     font-size: 11px;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--blue);
-    margin-bottom: 10px;
+    color: var(--faint);
+    margin-bottom: 8px;
   }
 
-  .entry-card h3 { flex: 1 1 auto; margin-bottom: 18px; }
+  .crumbs span:last-child { color: var(--accent); }
 
-  .entry-link {
+  .page-head h1 { max-width: 24ch; font-size: clamp(24px, 3vw, 36px); }
+
+  .head-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* KPI tiles */
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .tile {
+    background: var(--bg-1);
+    border: 1px solid var(--card-bd);
+    border-left: 3px solid var(--tone, var(--accent));
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .tile.alert { --tone: var(--alert); }
+  .tile.amber { --tone: var(--amber); }
+  .tile.cyan  { --tone: var(--accent); }
+
+  .tile-k, .tile-note {
     font-family: var(--mono);
-    font-size: 11.5px;
-    letter-spacing: 0.09em;
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--blue);
-    margin-top: auto;
-    width: fit-content;
+    color: var(--faint);
   }
 
-  .entry-link::after { content: ""; position: absolute; inset: 0; }
-  .entry-link:hover { color: var(--ink); }
+  .tile-note { letter-spacing: 0.04em; text-transform: none; font-size: 11.5px; }
 
-  @media (max-width: 800px) {
-    .entry-grid { grid-template-columns: 1fr; }
-    .entry-card { border-right: none; border-bottom: 1px solid var(--card-bd); }
-    .entry-card:last-child { border-bottom: none; }
+  .tile-v {
+    font-size: clamp(26px, 2.8vw, 34px);
+    font-weight: 600;
+    line-height: 1.1;
+    color: var(--tone, var(--ink));
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tile-v small { font-size: 0.45em; font-weight: 500; color: var(--muted); margin-left: 5px; }
+
+  /* board */
+  .board {
+    display: grid;
+    grid-template-columns: minmax(250px, 0.8fr) minmax(0, 1.9fr) minmax(250px, 0.85fr);
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .intro .panel-body p { font-size: 14.5px; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+
+  .map-panel { min-height: 430px; }
+
+  .readout .kv dd { font-size: 13px; }
+  .readout .hl { color: var(--accent); font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; }
+
+  /* lower */
+  .lower { display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px; }
+
+  .routes li + li { border-top: 1px solid var(--line); }
+
+  .route {
+    display: grid;
+    grid-template-columns: 38px 1fr auto;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    transition: background 0.15s;
+  }
+
+  .route:hover { background: var(--bg-2); }
+  .route:hover .route-go { color: var(--accent); transform: translateX(3px); }
+
+  .route-n { font-family: var(--mono); font-size: 12px; color: var(--accent); }
+  .route-body { display: flex; flex-direction: column; gap: 2px; }
+  .route-k { font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); }
+  .route-t { font-weight: 600; color: var(--ink); }
+  .route-d { font-size: 13.5px; color: var(--muted); }
+  .route-go { color: var(--faint); transition: transform 0.15s, color 0.15s; }
+
+  .pipe {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .pipe li {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px 12px;
+    background: var(--bg-2);
+    border: 1px solid var(--card-bd);
+    border-radius: 4px;
+    font-size: 13.5px;
+    color: var(--ink);
+  }
+
+  .pipe li.human { border-color: rgba(225, 183, 137, 0.6); }
+  .pipe li.human .pipe-i { color: var(--amber); }
+  .pipe-i { font-family: var(--mono); font-size: 10.5px; color: var(--accent); letter-spacing: 0.1em; }
+
+  @media (max-width: 1180px) {
+    .board { grid-template-columns: 1fr 1fr; }
+    .map-panel { grid-column: 1 / -1; order: -1; }
+  }
+
+  @media (max-width: 860px) {
+    .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .board, .lower { grid-template-columns: 1fr; }
+    .map-panel { min-height: 340px; }
+  }
+
+  @media (max-width: 480px) {
+    .tiles { grid-template-columns: 1fr; }
+    .pipe { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 </style>

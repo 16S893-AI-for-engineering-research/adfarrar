@@ -1,0 +1,172 @@
+---
+/**
+ * Console-style map of the eastern Caribbean with Hurricane Maria's (2017)
+ * best track from HURDAT2. Track points are coloured by Saffir–Simpson
+ * category. Land is Natural Earth 50m (src/data/caribbean.ts).
+ *
+ * The SVG viewBox is a crop of the 1000x500 plate carrée world frame, so
+ * lon/lat convert with the same `project()` used elsewhere.
+ */
+import { project } from "../data/world";
+import { CARIBBEAN_PATH } from "../data/caribbean";
+import { maria } from "../data/maria";
+
+// Map window (degrees)
+const LON0 = -86, LON1 = -52, LAT0 = 9, LAT1 = 30;
+const tl = project(LON0, LAT1);
+const br = project(LON1, LAT0);
+const vb = `${tl.x} ${tl.y} ${br.x - tl.x} ${br.y - tl.y}`;
+const W = br.x - tl.x;
+
+const cat = (kt: number) =>
+  kt >= 137 ? 5 : kt >= 113 ? 4 : kt >= 96 ? 3 : kt >= 83 ? 2 : kt >= 64 ? 1 : 0;
+const catColor = ["#788ba5", "#6dccd7", "#6dccd7", "#e1b789", "#e1b789", "#ef7a6c"];
+
+const pts = maria.map((p) => ({ ...p, ...project(p.lon, p.lat), cat: cat(p.wind) }));
+const trackD = pts.map((p, i) => `${i ? "L" : "M"}${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join(" ");
+
+// Graticule every 5 degrees
+const lons: number[] = [];
+for (let l = -85; l <= LON1; l += 5) lons.push(l);
+const lats: number[] = [];
+for (let l = 10; l <= LAT1; l += 5) lats.push(l);
+
+// Places named on the site
+const places = [
+  { name: "San Juan · NWS", lon: -66.1, lat: 18.45, dx: 0.6, dy: -0.7 },
+  { name: "Mayagüez · CARICOOS", lon: -67.14, lat: 18.2, dx: -0.6, dy: 1.6, anchor: "end" },
+];
+const placed = places.map((p) => ({ ...p, ...project(p.lon, p.lat) }));
+
+const prLandfall = pts.find((p) => p.rec === "L" && p.lon < -65);
+const peak = pts.find((p) => p.rec === "I");
+const fs = W * 0.016; // label size in map units
+---
+
+<figure class="storm-map" data-storm-map>
+  <svg viewBox={vb} preserveAspectRatio="xMidYMid slice" role="img"
+    aria-label="Map of the eastern Caribbean showing Hurricane Maria's 2017 track crossing Dominica and Puerto Rico">
+    <defs>
+      <pattern id="sm-hatch" width="0.6" height="0.6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <line x1="0" y1="0" x2="0" y2="0.6" stroke="rgba(225,183,137,0.35)" stroke-width="0.12" />
+      </pattern>
+      <radialGradient id="sm-eye">
+        <stop offset="0%" stop-color="rgba(239,122,108,0.55)" />
+        <stop offset="100%" stop-color="rgba(239,122,108,0)" />
+      </radialGradient>
+    </defs>
+
+    <rect x={tl.x} y={tl.y} width={W} height={br.y - tl.y} class="sea" />
+
+    {lons.map((l) => {
+      const x = project(l, 0).x;
+      return <line class="grat" x1={x} x2={x} y1={tl.y} y2={br.y} />;
+    })}
+    {lats.map((l) => {
+      const y = project(0, l).y;
+      return <line class="grat" x1={tl.x} x2={br.x} y1={y} y2={y} />;
+    })}
+
+    <path class="land" d={CARIBBEAN_PATH} />
+
+    <!-- region of interest: Puerto Rico + USVI decision area -->
+    <rect class="roi" x={project(-68.5, 0).x} y={project(0, 19.4).y}
+      width={project(-64.2, 0).x - project(-68.5, 0).x}
+      height={project(0, 17.3).y - project(0, 19.4).y} />
+
+    <path class="track" d={trackD} />
+    <path class="track-glow" d={trackD} />
+
+    {pts.map((p) => (
+      <circle cx={p.x} cy={p.y} r={0.18 + p.cat * 0.05} fill={catColor[p.cat]} class="pt">
+        <title>{`${p.t} · ${p.wind} kt · ${p.pres} hPa`}</title>
+      </circle>
+    ))}
+
+    {peak && <circle cx={peak.x} cy={peak.y} r="1.4" fill="url(#sm-eye)" class="eye" />}
+
+    {placed.map((p) => (
+      <g transform={`translate(${p.x} ${p.y})`}>
+        <rect x="-0.22" y="-0.22" width="0.44" height="0.44" class="place" />
+        <text x={p.dx} y={p.dy} font-size={fs} text-anchor={p.anchor ?? "start"} class="place-label">{p.name}</text>
+      </g>
+    ))}
+
+    {prLandfall && (
+      <text x={prLandfall.x + 0.9} y={prLandfall.y + 2.2} font-size={fs} class="callout">
+        PR landfall · {prLandfall.wind} kt · 20 Sep
+      </text>
+    )}
+
+    {lons.map((l) => (
+      <text x={project(l, 0).x + 0.25} y={br.y - 0.4} font-size={fs * 0.82} class="tick">{Math.abs(l)}°W</text>
+    ))}
+    {lats.map((l) => (
+      <text x={tl.x + 0.3} y={project(0, l).y - 0.25} font-size={fs * 0.82} class="tick">{l}°N</text>
+    ))}
+
+    <circle r="0.55" class="cursor">
+      <animateMotion dur="14s" repeatCount="indefinite" path={trackD} />
+    </circle>
+  </svg>
+
+  <figcaption class="legend">
+    <span><i style="background:#788ba5"></i>TD / TS</span>
+    <span><i style="background:#6dccd7"></i>Cat 1–2</span>
+    <span><i style="background:#e1b789"></i>Cat 3–4</span>
+    <span><i style="background:#ef7a6c"></i>Cat 5</span>
+    <span><i class="hatch"></i>Decision region</span>
+  </figcaption>
+</figure>
+
+<style>
+  .storm-map { position: relative; margin: 0; height: 100%; min-height: 320px; display: flex; flex-direction: column; }
+  .storm-map svg { width: 100%; flex: 1; min-height: 300px; display: block; }
+
+  .sea { fill: #10213a; }
+  .grat { stroke: rgba(152, 168, 188, 0.12); stroke-width: 0.06; }
+  .land { fill: #2a3a4f; stroke: #4b6079; stroke-width: 0.07; stroke-linejoin: round; }
+  .roi { fill: url(#sm-hatch); stroke: rgba(225, 183, 137, 0.75); stroke-width: 0.1; stroke-dasharray: 0.4 0.25; }
+
+  .track { fill: none; stroke: rgba(227, 234, 241, 0.55); stroke-width: 0.09; }
+  .track-glow { fill: none; stroke: rgba(109, 204, 215, 0.18); stroke-width: 0.5; stroke-linecap: round; }
+  .pt { stroke: #070b12; stroke-width: 0.05; }
+
+  .eye { animation: eye-pulse 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes eye-pulse { 0%, 100% { opacity: 0.4; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.15); } }
+
+  .place { fill: #e3eaf1; }
+  .place-label, .callout, .tick { font-family: "JetBrains Mono", ui-monospace, monospace; letter-spacing: 0.02em; }
+  .place-label { fill: #e3eaf1; }
+  .callout { fill: #e1b789; }
+  .tick { fill: rgba(152, 168, 188, 0.55); }
+
+  .cursor { fill: none; stroke: #6dccd7; stroke-width: 0.14; }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    padding: 9px 14px;
+    border-top: 1px solid var(--card-bd);
+    background: var(--bg-2);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .legend span { display: flex; align-items: center; gap: 7px; }
+  .legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .legend i.hatch {
+    border-radius: 1px;
+    border: 1px dashed rgba(225, 183, 137, 0.8);
+    background: repeating-linear-gradient(45deg, rgba(225, 183, 137, 0.35) 0 1px, transparent 1px 3px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .eye { animation: none; }
+    .cursor { display: none; }
+  }
+</style>

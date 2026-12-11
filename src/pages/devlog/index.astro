@@ -504,8 +504,13 @@ const badgeLabel: Record<string, string> = {
 >
   <section class="log-hero">
     <div class="wrap">
-      <span class="eyebrow">AI-use dev log</span>
-      <h1>Dev log</h1>
+      <header class="page-head">
+        <div>
+          <p class="crumbs"><span>Earth-to-Orbit</span> / <span>Dev log</span></p>
+          <h1>Dev log</h1>
+        </div>
+        <span class="pill"><span class="led"></span> AI-use log · newest first</span>
+      </header>
       <p class="lead mt-16">
         What I handed to the agent, how I checked it, and what I did not accept.
         Updated per working session — newest first.
@@ -590,7 +595,27 @@ const badgeLabel: Record<string, string> = {
 </BaseLayout>
 
 <style>
-  .log-hero { padding-top: clamp(28px, 4.5vh, 56px); padding-bottom: 0; }
+  .log-hero { padding-top: 22px; padding-bottom: 0; }
+
+  .page-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px;
+    flex-wrap: wrap;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--card-bd);
+  }
+  .crumbs {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--faint);
+    margin-bottom: 8px;
+  }
+  .crumbs span:last-child { color: var(--accent); }
+
 
   .legend {
     display: flex;
@@ -616,28 +641,28 @@ const badgeLabel: Record<string, string> = {
   }
 
   .badge.delegated {
-    background: rgba(80, 180, 149, 0.13);
+    background: rgba(109, 204, 215, 0.13);
     color: var(--blue);
-    border: 1px solid rgba(80, 180, 149, 0.35);
+    border: 1px solid rgba(109, 204, 215, 0.35);
   }
 
   .badge.checked {
-    background: rgba(124, 208, 188, 0.13);
+    background: rgba(127, 209, 160, 0.13);
     color: var(--mint);
-    border: 1px solid rgba(124, 208, 188, 0.35);
+    border: 1px solid rgba(127, 209, 160, 0.35);
   }
 
   .badge.rejected {
-    background: rgba(250, 90, 103, 0.12);
+    background: rgba(239, 122, 108, 0.12);
     color: var(--coral);
-    border: 1px solid rgba(250, 90, 103, 0.35);
+    border: 1px solid rgba(239, 122, 108, 0.35);
   }
 
   /* ── Week-level accordion ────────────────────────────────────────────── */
   .week-entry {
     margin-bottom: 28px;
     border: 1px solid var(--card-bd);
-    border-radius: 10px;
+    border-radius: var(--radius);
     overflow: hidden;
   }
 
@@ -678,7 +703,7 @@ const badgeLabel: Record<string, string> = {
   .week-label {
     font-size: clamp(16px, 2vw, 19px);
     font-weight: 600;
-    color: var(--fg);
+    color: var(--ink);
     letter-spacing: 0.01em;
   }
 
@@ -712,7 +737,7 @@ const badgeLabel: Record<string, string> = {
     height: 8px;
     border-radius: 50%;
     background: var(--blue);
-    box-shadow: 0 0 10px 2px rgba(80, 180, 149, 0.5);
+    box-shadow: 0 0 10px 2px rgba(109, 204, 215, 0.5);
   }
 
   .log-date {

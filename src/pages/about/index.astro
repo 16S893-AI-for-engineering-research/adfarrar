@@ -11,12 +11,45 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
   description="Graduate researcher at MIT AeroAstro and the Media Lab, working on adaptive sensing for Earth observation, extreme weather, and community resilience."
 >
   <!-- ============================ BIO ============================ -->
-  <section class="bio">
+  <section class="console">
     <div class="wrap">
-      <div class="bio-grid">
+      <header class="page-head">
         <div>
+          <p class="crumbs"><span>Earth-to-Orbit</span> / <span>About</span></p>
           <h1>Meet the <span class="grad-text">Designer</span></h1>
-          <p class="lead mt-16">
+        </div>
+        <div class="head-pills">
+          <span class="pill"><span class="led"></span> PhD candidate · final year</span>
+          <span class="pill">Space Enabled Research Group</span>
+        </div>
+      </header>
+
+      <div class="bio-grid">
+        <article class="panel profile">
+          <div class="panel-head"><span class="title"><span class="led cyan"></span>Profile</span><span class="meta">ID · AF</span></div>
+          <img
+            src={`${base}/images/profile.jpg`}
+            alt="Allegra Farrar"
+            width="520"
+            height="520"
+            loading="eager"
+          />
+          <div class="panel-body">
+            <dl class="kv">
+              <div><dt>Name</dt><dd>Allegra Farrar</dd></div>
+              <div><dt>Programme</dt><dd>PhD, MIT AeroAstro</dd></div>
+              <div><dt>Labs</dt><dd>Media Lab · Space Enabled</dd></div>
+              <div><dt>SM</dt><dd>MIT AeroAstro, 2022</dd></div>
+              <div><dt>BS</dt><dd>Mech. Eng., GWU, 2020</dd></div>
+              <div><dt>Contact</dt><dd><a class="frizzle-cursor" href="mailto:adfarrar@mit.edu">adfarrar@mit.edu</a></dd></div>
+            </dl>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head"><span class="title">Bio</span><span class="meta">summary</span></div>
+          <div class="panel-body">
+          <p class="lead">
             I'm a graduate researcher at MIT, working jointly in the Media Lab and
             the Department of Aeronautics and Astronautics with the
             <strong>Space Enabled Research Group</strong>. I received my Bachelor of
@@ -46,18 +79,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
             <a class="btn frizzle-cursor" href={`${base}/cv/`}>Full CV &rarr;</a>
             <a class="btn frizzle-cursor" href="mailto:adfarrar@mit.edu">adfarrar@mit.edu</a>
           </div>
-        </div>
-
-        <div class="bio-photo">
-          <img
-            src={`${base}/images/profile.jpg`}
-            alt="Allegra Farrar"
-            width="520"
-            height="520"
-            loading="eager"
-          />
-          <span class="photo-ring" aria-hidden="true"></span>
-        </div>
+          </div>
+        </article>
       </div>
     </div>
   </section>
@@ -129,7 +152,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 
       <div class="grid cols-2 mt-24">
         <article class="card motive">
-          <span class="motive-tag" style="color: var(--coral); border-color: rgba(250,90,103,0.4);">
+          <span class="motive-tag risk">
             the reason
           </span>
           <h3>Hurricane Katrina, and <em>When the Levees Broke</em></h3>
@@ -144,7 +167,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
         </article>
 
         <article class="card motive">
-          <span class="motive-tag" style="color: var(--sand); border-color: rgba(249,208,149,0.4);">
+          <span class="motive-tag method">
             the method
           </span>
           <h3>Mars taught me how to act under uncertainty</h3>
@@ -242,44 +265,48 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 </BaseLayout>
 
 <style>
-  .bio { padding-top: clamp(28px, 4.5vh, 56px); }
+  .console { padding-top: 22px; padding-bottom: 0; }
+
+  .page-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px;
+    flex-wrap: wrap;
+    padding-bottom: 18px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--card-bd);
+  }
+  .crumbs {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--faint);
+    margin-bottom: 8px;
+  }
+  .crumbs span:last-child { color: var(--accent); }
+  .head-pills { display: flex; gap: 8px; flex-wrap: wrap; }
 
   .bio-grid {
     display: grid;
-    grid-template-columns: 1.15fr 0.85fr;
-    align-items: center;
-    gap: clamp(26px, 4.5vw, 60px);
+    grid-template-columns: minmax(260px, 340px) 1fr;
+    gap: 12px;
+    align-items: start;
   }
 
-  .bio-photo { position: relative; justify-self: center; }
-
-  .bio-photo img {
+  .profile img {
     width: 100%;
-    max-width: 360px;
-    height: auto;
     aspect-ratio: 1 / 1;
     object-fit: cover;
-    border-radius: 22px;
-    border: 1px solid var(--card-bd);
-    box-shadow: 0 28px 66px -24px rgba(0, 0, 0, 0.75);
-    position: relative;
-    z-index: 1;
+    border-bottom: 1px solid var(--card-bd);
+    filter: saturate(0.85) contrast(1.03);
   }
+  .profile .kv dd { font-size: 13px; }
+  .profile .kv a:hover { color: var(--accent); }
 
-  /* soft accent halo behind the headshot */
-  .photo-ring {
-    position: absolute;
-    inset: -8%;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(80, 180, 149, 0.2), rgba(80, 180, 149, 0) 68%);
-    filter: blur(20px);
-    z-index: 0;
-    max-width: 100%;
-  }
-
-  @media (max-width: 900px) {
+  @media (max-width: 860px) {
     .bio-grid { grid-template-columns: 1fr; }
-    .bio-photo { order: -1; }
   }
 
   .card-num {
@@ -287,7 +314,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
     font-family: var(--mono);
     font-size: 11px;
     letter-spacing: 0.16em;
-    color: var(--blue);
+    color: var(--accent);
     margin-bottom: 9px;
   }
 
@@ -299,12 +326,14 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
     font-size: 10.5px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    padding: 3px 10px;
+    padding: 3px 9px;
     border: 1px solid var(--card-bd);
-    border-radius: 100px;
+    border-radius: 3px;
     margin-bottom: 12px;
   }
+  .motive-tag.risk { color: var(--alert); border-color: rgba(239, 122, 108, 0.45); }
+  .motive-tag.method { color: var(--amber); border-color: rgba(225, 183, 137, 0.45); }
 
-  .closing { padding: clamp(30px, 4vw, 46px) clamp(22px, 3vw, 38px); }
+  .closing { padding: clamp(26px, 3.5vw, 40px) clamp(22px, 3vw, 38px); border-color: var(--card-bd-hi); }
   .closing h2 { margin-inline: auto; max-width: 26ch; }
 </style>

@@ -3,380 +3,360 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 
-const questions = [
-  {
-    n: "01",
-    q: "In what ways do current observation networks persist climate uncertainty that limit actionable decision windows, and what are the resulting technical needs?",
-  },
-  {
-    n: "02",
-    q: "How does regional vulnerability and response capacity shape the science metrics for meaningful decision making, redefining what counts as an “extreme weather event”?",
-  },
-  {
-    n: "03",
-    q: "How does the classification of data as signal, noise, or outlier shift when scientific priorities are reweighted toward decision relevance rather than forecast improvement alone?",
-  },
-  {
-    n: "04",
-    q: "What are the decision-relevant metrics for regional planners during dynamic climate events, and how do they map to data availability?",
-  },
+/*
+ * Facts on this page come from the ceiba repo (Dec 2026):
+ *   README.md (pipeline, checks, files) · CONTEXT.md (goal, scope, regimes, nodes)
+ *   backlog/tasks/*.md (build status) · docs/design/known-answer-model.md
+ * Update `build` when tasks close in ceiba's backlog.
+ */
+
+const steps = [
+  { n: "00", who: "orchestrator", t: "Queue", d: "Re-checks every edge in the current hard-coded graph first, then node pairs with no edge yet. At most 3 claims in testing at once." },
+  { n: "01", who: "literature agent", t: "Corroboration search", d: "Finds papers that agree and disagree, counts the independent ones, and extracts each claim with a page number and exact quote." },
+  { n: "02", who: "script", t: "Plan the test", d: "Maps the claim to the checks, writes the expected result first, and counts storms per regime. Too few storms: untestable." },
+  { n: "03", who: "script", t: "Test bench", d: "Runs every check on the prepared storm table. Blind to the paper and to the prediction." },
+  { n: "04", who: "script", t: "Evidence card", d: "One card per edge: pass / fail / n/a for each check, plus a one-line recommendation." },
+  { n: "05", who: "you", t: "Decide", d: "Accept or reject with a reason. A script writes graph.yaml from signed decisions only." },
 ];
+
+const checks = [
+  ["1", "Definition", "Is one variable just computed from the other?"],
+  ["2", "Loop", "Would the edge create a same-instant loop?"],
+  ["3", "Link with controls", "Does X still predict Y after Y's past and other causes?"],
+  ["4", "Sign and delay", "Up or down, and does the delay match?"],
+  ["5", "Known drivers", "Survives removing time of day, season, large-scale shear?"],
+  ["6", "Storm count", "Enough storms in this regime?"],
+  ["7", "Footprint", "Over what distance does X matter?"],
+  ["8", "Whole-graph", "Do the graph's predicted independences still hold?"],
+  ["9", "Established", "Does a model experiment or validated law also support it?"],
+];
+
+const regimes = [
+  { k: "formation", d: "120 h before the first TD/TC record" },
+  { k: "early development", d: "first TD/TC record → first 34 kt" },
+  { k: "rapid intensification", d: "wind up ≥ 30 kt in the next 24 h" },
+  { k: "ENSO phase", d: "NOAA ONI ≥ +0.5 / ≤ −0.5 / neutral" },
+];
+
+const nodes = [
+  ["sst", "sea surface temperature", "ERA5"],
+  ["intensity", "official storm strength", "HURDAT2"],
+  ["near_storm_wind", "10 m wind around the storm", "ERA5"],
+  ["mixed_layer_depth", "warm surface-layer depth", "GLORYS12"],
+];
+
+// ceiba backlog: phase -> [done, total]
+const build = [
+  { phase: "0 · Setup", tasks: ["Repo + folder layout", "CONTEXT.md", "PROTOCOL.md"], done: 1 },
+  { phase: "1 · Data", tasks: ["Storm list + ENSO lookup", "Download + prepare storm data"], done: 0 },
+  { phase: "2 · Test bench", tasks: ["Known-answer model", "Checks 1–8", "Calibrate checks", "Minimum storm counts"], done: 0 },
+  { phase: "3 · Agents", tasks: ["Literature agent", "Plan-the-test", "Test-bench runner", "Card + decision", "Orchestrator"], done: 0 },
+  { phase: "4 · First run", tasks: ["Re-check the current graph"], done: 0 },
+];
+const total = build.reduce((a, b) => a + b.tasks.length, 0);
+const done = build.reduce((a, b) => a + b.done, 0);
 ---
 
 <BaseLayout
-  title="Project — Allegra Farrar"
-  description="Adaptive Sensing Design for Advanced Satellite Monitoring and Warning of Tropical Cyclones and Environmental Hazards."
+  title="Project — Ceiba · Allegra Farrar"
+  description="Ceiba: agentic literature-to-graph experiments for storm formation and intensification."
 >
-  <section class="proj-hero">
+  <section class="console">
     <div class="wrap">
-      <span class="eyebrow">PhD thesis &middot; MIT AeroAstro &middot; Space Enabled</span>
-      <h1 class="proj-title">
-        <span class="title-bold">Earth-to-Orbit</span> - <span class="title-ombre">what's the project design?</span>
-      </h1>
-      <p class="lead mt-16">
-        A redesign of remote sensing mission objectives and data collection
-        decisions that best serve the decision-making and resilience of regions
-        consistently faced with climate extremes and dynamic weather.
-      </p>
-
-      <div class="patch-wrap mt-40">
-        <img
-          class="patch-img"
-          src={`${base}/images/earth-to-orbit-patch.svg`}
-          alt="Earth-to-Orbit mission patch: a satellite in orbit over a cyclone spiral on the Earth's limb"
-          width="260"
-          height="260"
-        />
-        <div class="patch-overlay">
-          <p>
-            A causal graph model links storm drivers — like wind shear and ocean
-            heat content — to what a satellite observes, turning each new
-            measurement into an updated, real-time read on cyclogenesis and
-            infrastructure risk.
-          </p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="reveal">
-    <div class="wrap">
-      <span class="eyebrow">the problem</span>
-      <h2>The most useful hours are the ones we sample worst</h2>
-      <div class="grid cols-2 mt-24">
+      <header class="page-head">
         <div>
-          <p>
-            Near-surface wind speed remains one of the hardest problems in
-            operational meteorology. Large-scale winds high in the atmosphere or over
-            open ocean are modelled well; the speed, direction, and gusts near the
-            surface — the part that determines what happens to a coastline — are not.
-          </p>
-          <p>
-            Meanwhile the observation system is largely fixed-schedule. Invests are
-            declared from satellite imagery, and if a disturbance organises beneath
-            thick cloud, imagers will not resolve it immediately. Forecast models
-            underestimate TC intensity and are limited by the quality of their
-            initialisations. The hours in which a storm decides what it is going to
-            become are exactly the hours we under-sample.
+          <p class="crumbs"><span>Earth-to-Orbit</span> / <span>Project</span></p>
+          <h1>Ceiba</h1>
+          <p class="lead mt-8">
+            Agentic literature-to-graph experiments for storm formation and
+            intensification.
           </p>
         </div>
-        <div>
-          <p>
-            There is a second problem layered on the first: what gets discarded.
-            Onboard quality flags throw away observations under strict criteria, and
-            forecast pipelines lean on heavily filtered Level 2 products. A wind
-            speed estimate tells you the magnitude of forcing at a location — the raw
-            delay-Doppler map tells you the <em>character</em> of the environment
-            producing it, which is what matters for early action.
-          </p>
-          <p>
-            Storm awareness time in the Caribbean averages about 24 hours. CARICOOS
-            needs a minimum of five days to position equipment and prepare for
-            landfall. That gap is the target.
-          </p>
+        <div class="head-pills">
+          <span class="pill"><span class="led amber"></span> In build · {done}/{total} tasks</span>
+          <span class="pill">Output → graph.yaml</span>
+          <span class="pill">Read by DAG-GP (Yagrumo)</span>
         </div>
-      </div>
-    </div>
-  </section>
+      </header>
 
-  <section class="reveal">
-    <div class="wrap">
-      <span class="eyebrow">research questions</span>
-      <h2>Four questions holding the work together</h2>
-      <div class="grid cols-2 mt-24">
-        {questions.map((item) => (
-          <article class="card q-card">
-            <span class="q-num">{item.n}</span>
-            <p>{item.q}</p>
+      <!-- ===== row 1: what it is / scope / constraint ===== -->
+      <div class="row-3">
+        <article class="panel">
+          <div class="panel-head"><span class="title"><span class="led cyan"></span>What it is</span><span class="meta">CONTEXT §1</span></div>
+          <div class="panel-body">
+            <p>
+              A modular system that builds a <strong>causal graph from the
+              literature</strong>. It extracts claims from papers, tests each claim
+              against storm data and graph rules, and hands me a card per edge. I make
+              every decision.
+            </p>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head"><span class="title">Scope</span><span class="meta">CONTEXT §2</span></div>
+          <div class="panel-body">
+            <dl class="kv">
+              <div><dt>Basin</dt><dd>North Atlantic</dd></div>
+              <div><dt>Focus</dt><dd>storms affecting the Caribbean</dd></div>
+              <div><dt>Years</dt><dd>1990–2025</dd></div>
+              <div><dt>Later</dt><dd>other basins (e.g. Pacific)</dd></div>
+            </dl>
+          </div>
+        </article>
+
+        <article class="panel rule">
+          <div class="panel-head"><span class="title"><span class="led alert"></span>Hard constraint</span></div>
+          <div class="panel-body">
+            <p class="big">
+              The system never learns the graph from data.
+            </p>
+            <p>Data is used only to check claims that papers make.</p>
+          </div>
+        </article>
+      </div>
+
+      <!-- ===== pipeline ===== -->
+      <article class="panel">
+        <div class="panel-head">
+          <span class="title"><span class="led amber"></span>The loop · one claim at a time</span>
+          <span class="meta">≤ 3 claims in testing</span>
+        </div>
+        <ol class="flow">
+          {steps.map((s) => (
+            <li class:list={["step", s.who === "you" && "human"]}>
+              <span class="step-n">{s.n}</span>
+              <span class="step-who">{s.who}</span>
+              <h3>{s.t}</h3>
+              <p>{s.d}</p>
+            </li>
+          ))}
+        </ol>
+        <figure class="fig">
+          <img src={`${base}/images/ceiba-workflow-dark.svg`} alt="Ceiba workflow: literature agent finds claims, scripts plan and run nine checks, an evidence card is built, and the human accepts or rejects; accepted edges go into the verified causal graph." loading="lazy" />
+        </figure>
+      </article>
+
+      <!-- ===== checks + regimes / nodes ===== -->
+      <div class="row-2">
+        <article class="panel">
+          <div class="panel-head"><span class="title">Checks run on every claim</span><span class="meta">9 + 2 monitors</span></div>
+          <table class="data-table">
+            <thead><tr><th>#</th><th>Check</th><th>Question</th></tr></thead>
+            <tbody>
+              {checks.map(([n, c, q]) => (
+                <tr><td>{n}</td><td class="name">{c}</td><td>{q}</td></tr>
+              ))}
+              <tr><td>—</td><td class="name">ONI monitor</td><td>Does the link track ENSO strength? Proposes a claim.</td></tr>
+              <tr><td>—</td><td class="name">Predictive value</td><td>Does it improve intensity prediction? Note only.</td></tr>
+            </tbody>
+          </table>
+        </article>
+
+        <div class="stack">
+          <article class="panel">
+            <div class="panel-head"><span class="title">Regimes</span><span class="meta">verdict per regime</span></div>
+            <div class="panel-body">
+              <dl class="kv">
+                {regimes.map((r) => <div><dt>{r.k}</dt><dd>{r.d}</dd></div>)}
+              </dl>
+            </div>
           </article>
-        ))}
+
+          <article class="panel">
+            <div class="panel-head"><span class="title">Nodes · first set</span><span class="meta">more to fill</span></div>
+            <table class="data-table">
+              <tbody>
+                {nodes.map(([n, m, s]) => (
+                  <tr><td>{n}</td><td>{m}</td><td class="src">{s}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </article>
+        </div>
       </div>
-    </div>
-  </section>
 
-  <section class="reveal">
-    <div class="wrap">
-      <span class="eyebrow">the approach</span>
-      <h2>Inference onboard, thresholds from the ground</h2>
-      <p class="lead">
-        Adaptive sensing is a data collection approach where a system adjusts how it
-        gathers observations in real time based on changing conditions or incoming
-        data. Mine has two inference layers and a decision layer, sized to run on a
-        CubeSat-class platform.
-      </p>
+      <!-- ===== data + build status ===== -->
+      <div class="row-2">
+        <article class="panel">
+          <div class="panel-head"><span class="title"><span class="led cyan"></span>Data</span><span class="meta">README · Data</span></div>
+          <div class="panel-body">
+            <dl class="kv">
+              <div><dt>Storm data</dt><dd>ERA5 (hourly) + GLORYS12 (ocean, daily)</dd></div>
+              <div><dt>Track + intensity</dt><dd>HURDAT2 / IBTrACS</dd></div>
+              <div><dt>Benchmark</dt><dd>IBTrACS · approved equations, never ERA5</dd></div>
+              <div><dt>ENSO</dt><dd>NOAA ONI</dd></div>
+              <div><dt>Known-answer model</dt><dd>Gee &amp; Ravela intensity SDE + linear env. generator</dd></div>
+            </dl>
+          </div>
+        </article>
 
-      <ol class="pipeline mt-40">
-        <li class="card">
-          <span class="pipe-step">Always on</span>
-          <h3>SNR monitor</h3>
-          <p>
-            A low-cost CNN watches for changes consistent with cyclogenesis
-            signatures — for CYGNSS, changes in the delay-Doppler map. Roughly 1 W
-            continuous.
-          </p>
-        </li>
-        <li class="card">
-          <span class="pipe-step">Corroborate</span>
-          <h3>Constellation agreement</h3>
-          <p>
-            Cross-satellite SNR agreement check, so a single noisy instrument does
-            not trigger the expensive path on its own.
-          </p>
-        </li>
-        <li class="card">
-          <span class="pipe-step">Layer A</span>
-          <h3>DAG-GP inference</h3>
-          <p>
-            Triggered, not continuous. A Bayesian network of Gaussian processes
-            traces how one new observation changes the estimated environmental state
-            <em>and its uncertainty</em> across coupled variables. Structure fixed a
-            priori from known geophysical relationships, not learned from data.
-          </p>
-        </li>
-        <li class="card">
-          <span class="pipe-step">Layer B</span>
-          <h3>Decision model</h3>
-          <p>
-            An expected-loss threshold set by stakeholder cost, not forecast skill
-            alone. Output is an action: continue baseline, trigger advanced sensing,
-            or alert.
-          </p>
-        </li>
-      </ol>
-
-      <p class="small mt-24">
-        Builds on the DAG-GP framework from Ben Ayton's thesis (MIT, 2022) and
-        Aglietti et al. (2020). Combined onboard footprint: ~1 W continuous CNN plus
-        sub-millisecond triggered DAG-GP bursts, under 6 MB memory — inside CYGNSS's
-        38 W spacecraft power budget and typical CubeSat OBC memory limits.
-      </p>
-    </div>
-  </section>
-
-  <section class="reveal">
-    <div class="wrap">
-      <span class="eyebrow">who it answers to</span>
-      <h2>Design informed by the people issuing the warnings</h2>
-      <div class="grid cols-3 mt-24">
-        <article class="card">
-          <h3>CARICOOS</h3>
-          <p>
-            The Caribbean Coastal Ocean Observing System deploys and processes
-            coastal in-situ observation equipment, and positions gliders in
-            coordination with AOML. Five days of lead time is their working minimum.
-          </p>
-        </article>
-        <article class="card">
-          <h3>NWS San Juan</h3>
-          <p>
-            Works directly with the National Hurricane Center and issues both
-            official warnings and unofficial guidance on natural hazards across the
-            island.
-          </p>
-        </article>
-        <article class="card">
-          <h3>Landslide Ready</h3>
-          <p>
-            Trains emergency managers on assessing data to support preparation —
-            especially in the post-storm window.
-          </p>
-        </article>
-      </div>
-      <p class="mt-24">
-        Charts of billion-dollar disasters do not capture what regional stability
-        actually looks like: they miss the tropical storms, coastal flooding, and
-        southern-region wildfires Puerto Rico faces consistently. Part of this work
-        is building a decision-needs traceability matrix — mapping what capability
-        exists, what exists but is not disseminated as an alert, and what does not
-        exist in a usable form at all.
-      </p>
-    </div>
-  </section>
-
-  <section class="reveal">
-    <div class="wrap">
-      <span class="eyebrow">contribution</span>
-      <h2>What this adds</h2>
-      <div class="grid cols-2 mt-24">
-        <article class="card">
-          <p>
-            Contributes to real-time optimisation of remote sensing by implementing
-            capabilities that detect extreme weather <em>onset</em>, not just mature
-            storms.
-          </p>
-        </article>
-        <article class="card">
-          <p>
-            Addresses the cyclogenesis problem by advancing near-surface sensing
-            capability during pre-genesis and onset.
-          </p>
-        </article>
-        <article class="card">
-          <p>
-            Demonstrates a design cycle driven by learned end-user needs rather than
-            assumed ones.
-          </p>
-        </article>
-        <article class="card">
-          <p>
-            Translates data-processing procedures into decision needs, giving
-            stronger metrics for prioritisation.
-          </p>
+        <article class="panel">
+          <div class="panel-head"><span class="title"><span class="led amber"></span>Build status</span><span class="meta">ceiba backlog</span></div>
+          <div class="panel-body">
+            <div class="meter" role="img" aria-label={`${done} of ${total} tasks done`}>
+              <span style={`width:${(done / total) * 100}%`}></span>
+            </div>
+            <ul class="phases">
+              {build.map((b) => (
+                <li>
+                  <span class="ph">{b.phase}</span>
+                  <span class="dots">
+                    {b.tasks.map((t, i) => (
+                      <i class:list={[i < b.done && "on"]} title={t}></i>
+                    ))}
+                  </span>
+                  <span class="ct">{b.done}/{b.tasks.length}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </article>
       </div>
 
-      <div class="flex gap-16 mt-40" style="flex-wrap: wrap;">
-        <a class="btn primary frizzle-cursor" href={`${base}/about/`}>How I got here &rarr;</a>
-        <a class="btn frizzle-cursor" href={`${base}/cv/`}>CV &amp; publications</a>
-      </div>
+      <!-- ===== why: thesis context ===== -->
+      <article class="panel">
+        <div class="panel-head"><span class="title">Why it matters · thesis context</span><span class="meta">Earth-to-Orbit</span></div>
+        <div class="panel-body cols">
+          <p>
+            Storm awareness time in the Caribbean averages about <strong>24 hours</strong>.
+            CARICOOS needs a minimum of <strong>five days</strong> to position equipment
+            and prepare for landfall. The hours in which a storm decides what it will
+            become are the hours we sample worst.
+          </p>
+          <p>
+            My thesis uses a DAG-GP model — a Bayesian network of Gaussian processes —
+            to trace how one new satellite observation changes the estimated state of
+            the storm environment. That model needs a causal graph it can trust.
+            Ceiba is how that graph gets built and checked.
+          </p>
+        </div>
+      </article>
     </div>
   </section>
 </BaseLayout>
 
 <style>
-  .proj-hero { padding-top: clamp(28px, 4.5vh, 56px); }
-  .proj-hero h1 { max-width: 26ch; }
+  .console { padding-top: 22px; }
+  .console > .wrap > * + * { margin-top: 12px; }
 
-  .proj-title {
-    font-size: clamp(30px, 4.6vw, 56px);
-  }
-
-  .proj-title .title-bold {
-    font-weight: 700;
-    color: #ffffff;
-  }
-
-  .proj-title .title-ombre {
-    font-style: italic;
-    font-weight: 700;
-    background: linear-gradient(100deg, #50b495 0%, #52cadb 45%, #fb3f45 100%);
-    background-size: 200% 100%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    animation: proj-title-sheen 9s ease-in-out 1s infinite alternate;
-  }
-
-  @keyframes proj-title-sheen {
-    from { background-position: 0% 50%; }
-    to   { background-position: 100% 50%; }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .proj-title .title-ombre { animation: none; background-position: 0% 50%; }
-  }
-
-  .patch-wrap {
-    position: relative;
-    width: 260px;
-    height: 260px;
-    border-radius: 50%;
-    overflow: hidden;
-    cursor: pointer;
-  }
-
-  .patch-img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    transition: filter 0.3s ease, transform 0.3s ease;
-  }
-
-  .patch-wrap:hover .patch-img,
-  .patch-wrap:focus-within .patch-img {
-    filter: grayscale(1) brightness(0.45);
-    transform: scale(1.03);
-  }
-
-  .patch-overlay {
-    position: absolute;
-    inset: 0;
+  .page-head {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 26px;
-    opacity: 0;
-    transition: opacity 0.3s ease;
-    pointer-events: none;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px;
+    flex-wrap: wrap;
+    padding-bottom: 18px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--card-bd);
   }
 
-  .patch-wrap:hover .patch-overlay,
-  .patch-wrap:focus-within .patch-overlay {
-    opacity: 1;
-  }
-
-  .patch-overlay p {
-    margin: 0;
-    max-width: none;
+  .crumbs {
     font-family: var(--mono);
-    font-size: 11.5px;
-    line-height: 1.5;
-    letter-spacing: 0.01em;
-    color: var(--ink);
-    text-align: center;
-  }
-
-  .q-card { display: flex; gap: 14px; align-items: flex-start; }
-
-  .q-num {
-    font-family: var(--mono);
-    font-size: 12px;
-    letter-spacing: 0.1em;
-    color: var(--blue);
-    padding-top: 3px;
-    flex: none;
-  }
-
-  .q-card p { font-size: 14.5px; margin: 0; }
-
-  .pipeline {
-    list-style: none;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
-    counter-reset: none;
-    position: relative;
-  }
-
-  .pipeline li { display: flex; flex-direction: column; }
-
-  .pipe-step {
-    font-family: var(--mono);
-    font-size: 10.5px;
+    font-size: 11px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--blue);
-    margin-bottom: 10px;
+    color: var(--faint);
+    margin-bottom: 8px;
+  }
+  .crumbs span:last-child { color: var(--accent); }
+  .head-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .row-3 { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 12px; }
+  .row-2 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 12px; }
+  .stack { display: grid; gap: 12px; align-content: start; }
+
+  .rule { border-color: rgba(239, 122, 108, 0.45); }
+  .rule .big { color: var(--ink); font-size: 17px; font-weight: 600; line-height: 1.35; }
+
+  .flow {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    border-bottom: 1px solid var(--card-bd);
   }
 
-  .pipeline p { font-size: 14px; }
+  .step {
+    padding: 14px 16px 16px;
+    border-right: 1px solid var(--line);
+    position: relative;
+  }
+  .step:last-child { border-right: none; }
+  .step::after {
+    content: "→";
+    position: absolute;
+    right: -7px;
+    top: 13px;
+    color: var(--faint);
+    font-size: 12px;
+    background: var(--bg-1);
+    z-index: 1;
+  }
+  .step:last-child::after { display: none; }
+  .step.human { background: rgba(225, 183, 137, 0.06); }
+  .step.human .step-n, .step.human .step-who { color: var(--amber); }
 
-  @media (max-width: 1000px) {
-    .pipeline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .step-n { font-family: var(--mono); font-size: 11px; color: var(--accent); }
+  .step-who {
+    display: block;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--faint);
+    margin: 4px 0 6px;
+  }
+  .step h3 { font-size: 15px; }
+  .step p { font-size: 13px; }
+
+  .fig { margin: 0; padding: 16px; background: var(--bg-1); }
+  .fig img { width: 100%; max-width: 1100px; margin: 0 auto; border-radius: 4px; }
+
+  .src { font-family: var(--mono); font-size: 11px; color: var(--accent) !important; text-align: right; }
+
+  .meter {
+    height: 8px;
+    background: var(--bg-2);
+    border: 1px solid var(--card-bd);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+  .meter span { display: block; height: 100%; background: var(--amber); }
+
+  .phases li {
+    display: grid;
+    grid-template-columns: 120px 1fr auto;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--line);
+    font-size: 13px;
+  }
+  .phases li:last-child { border-bottom: none; }
+  .ph { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; color: var(--muted); text-transform: uppercase; }
+  .dots { display: flex; gap: 5px; flex-wrap: wrap; }
+  .dots i { width: 14px; height: 14px; border-radius: 2px; border: 1px solid var(--card-bd-hi); background: var(--bg-2); }
+  .dots i.on { background: var(--ok); border-color: var(--ok); }
+  .ct { font-family: var(--mono); font-size: 11px; color: var(--faint); }
+
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .cols p + p { margin-top: 0; }
+
+  @media (max-width: 1100px) {
+    .flow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .step:nth-child(3n) { border-right: none; }
+    .step:nth-child(3n)::after { display: none; }
+    .step:nth-child(-n + 3) { border-bottom: 1px solid var(--line); }
   }
 
-  @media (max-width: 620px) {
-    .pipeline { grid-template-columns: 1fr; }
+  @media (max-width: 900px) {
+    .row-3, .row-2, .cols { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 560px) {
+    .flow { grid-template-columns: 1fr; }
+    .step { border-right: none; border-bottom: 1px solid var(--line); }
+    .step::after { display: none; }
   }
 </style>
