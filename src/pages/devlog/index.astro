@@ -31,12 +31,38 @@ interface WeekGroup {
   days: DayEntry[];
 }
 
+// Link to the Ceiba repository. Swap this one line if the repo moves
+// (e.g. into the class organisation). Copy it from the repo's GitHub page:
+// green "Code" button → HTTPS tab, minus the trailing ".git".
+const CEIBA_REPO = "https://github.com/adfarrar22/ceiba";
+
 const weeks: WeekGroup[] = [
+  // ── DECEMBER ──────────────────────────────────────────────────────────
+  {
+    week: "Final build",
+    dateRange: "3 December 2026",
+    open: true,
+    days: [
+      {
+        date: "3 December 2026",
+        title: "Ceiba final build committed and pushed",
+        open: true,
+        body: [
+          {
+            text: "Committed and pushed the final build of the Ceiba project to its own repository. It holds the README, the CONTEXT and PROTOCOL files, the test-bench reasoning, the design documents, the literature searches, and a task backlog for the remaining build steps.",
+            figureLink: CEIBA_REPO,
+            figureLinkLabel: "View the Ceiba repository on GitHub",
+          },
+        ],
+      },
+    ],
+  },
+
   // ── WEEK 8 ──────────────────────────────────────────────────────────────
   {
     week: "Week 8",
     dateRange: "October – 1 November 2026",
-    open: true,
+    open: false,
     days: [
       {
         date: "1 November 2026",

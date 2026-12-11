@@ -15,10 +15,11 @@
   color-scheme: dark;   /* also flips the ceiba SVG figures to their dark styles */
 
   /* surfaces */
-  --bg-0: #070b12;          /* page */
-  --bg-1: #0d1420;          /* panel */
-  --bg-2: #121b2a;          /* panel header / raised */
-  --bg-3: #1a2638;          /* hover */
+  --bg-0: #060914;          /* page — deep blue-black (MineScope) */
+  --bg-1: rgba(14, 22, 44, 0.82);   /* panel, slightly see-through */
+  --bg-2: rgba(22, 34, 66, 0.85);   /* panel header / raised */
+  --bg-3: #1c2a52;          /* hover */
+  --bg-solid: #0e162c;      /* panel colour where transparency would show through */
 
   /* type */
   --ink: #e3eaf1;
@@ -44,10 +45,12 @@
   --navy: #0b1a33;
 
   /* lines & fills */
-  --line: #1c2839;
+  --line: rgba(80, 120, 200, 0.16);
   --card: var(--bg-1);
-  --card-bd: #26354a;
-  --card-bd-hi: #3a4d68;
+  --card-bd: rgba(84, 128, 214, 0.28);
+  --card-bd-hi: rgba(110, 170, 255, 0.55);
+  --neon: #39c6ff;
+  --neon-glow: 0 0 6px rgba(57, 198, 255, 0.55), 0 0 18px rgba(57, 198, 255, 0.2);
 
   --sans: "Inter Tight", "Inter", ui-sans-serif, system-ui, sans-serif;
   --display: var(--sans);
@@ -91,10 +94,11 @@ ul { list-style: none; }
   inset: 0;
   z-index: -3;
   background:
-    radial-gradient(70% 50% at 50% -10%, rgba(74, 143, 208, 0.14), transparent 70%),
-    linear-gradient(to right, rgba(152, 168, 188, 0.045) 1px, transparent 1px) 0 0 / 48px 48px,
-    linear-gradient(to bottom, rgba(152, 168, 188, 0.045) 1px, transparent 1px) 0 0 / 48px 48px,
-    var(--bg-0);
+    radial-gradient(60% 45% at 15% 0%, rgba(36, 72, 160, 0.32), transparent 70%),
+    radial-gradient(55% 50% at 95% 100%, rgba(30, 60, 140, 0.28), transparent 70%),
+    linear-gradient(to right, rgba(90, 140, 230, 0.05) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(to bottom, rgba(90, 140, 230, 0.05) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(180deg, #070b1c 0%, #060914 60%, #04060e 100%);
 }
 
 .vignette {
@@ -125,9 +129,10 @@ section {
   position: sticky;
   top: 0;
   z-index: 60;
-  background: rgba(7, 11, 18, 0.92);
+  background: rgba(6, 9, 20, 0.88);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--card-bd);
+  box-shadow: 0 1px 0 rgba(57, 198, 255, 0.12), 0 6px 24px -12px rgba(57, 198, 255, 0.25);
 }
 
 .site-nav .wrap {
@@ -197,7 +202,8 @@ section {
   right: 0;
   bottom: -1px;
   height: 2px;
-  background: var(--accent);
+  background: var(--neon);
+  box-shadow: var(--neon-glow);
 }
 
 .nav-status {
@@ -324,7 +330,24 @@ em { color: var(--pale); }
 
 .card h3 { color: var(--ink); }
 
-.panel { display: flex; flex-direction: column; overflow: hidden; }
+.panel { display: flex; flex-direction: column; overflow: hidden; backdrop-filter: blur(6px); }
+
+/* neon top edge on every panel */
+.panel::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--neon) 20%, var(--neon) 80%, transparent);
+  box-shadow: var(--neon-glow);
+  opacity: 0.75;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.panel:hover { border-color: var(--card-bd-hi); }
 
 .panel-head {
   display: flex;
@@ -473,7 +496,7 @@ em { color: var(--pale); }
 /* ---------------------------------------------------------------- footer */
 .site-footer {
   border-top: 1px solid var(--card-bd);
-  background: rgba(7, 11, 18, 0.9);
+  background: rgba(6, 9, 20, 0.9);
   padding: 16px 0 22px;
   margin-top: 30px;
   color: var(--faint);

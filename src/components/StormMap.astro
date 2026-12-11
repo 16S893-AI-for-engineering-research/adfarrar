@@ -2,13 +2,23 @@
 /**
  * Console-style map of the eastern Caribbean with Hurricane Maria's (2017)
  * best track from HURDAT2. Track points are coloured by Saffir–Simpson
- * category. Land is Natural Earth 50m (src/data/caribbean.ts).
+ * category. Land is Natural Earth 50m (src/data/caribbean.ts); shaded relief
+ * and contours are NOAA ETOPO1 (src/data/bathy.ts).
  *
  * The SVG viewBox is a crop of the 1000x500 plate carrée world frame, so
  * lon/lat convert with the same `project()` used elsewhere.
  */
 import { project } from "../data/world";
 import { CARIBBEAN_PATH } from "../data/caribbean";
+import { CONTOURS, RELIEF_BOX } from "../data/bathy";
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const rTL = project(RELIEF_BOX.lon0, RELIEF_BOX.lat1);
+const rBR = project(RELIEF_BOX.lon1, RELIEF_BOX.lat0);
+const seaContours = CONTOURS.filter((c) => c.level < 0);
+const landContours = CONTOURS.filter((c) => c.level > 0);
+// deeper = fainter; the shelf edge (-200 m) is the brightest line
+const seaAlpha = (lv: number) => (lv === -200 ? 0.75 : 0.18 + 0.4 * (1 - Math.min(-lv, 6000) / 6000));
 import { maria } from "../data/maria";
 
 // Map window (degrees)
@@ -50,6 +60,15 @@ const fs = W * 0.016; // label size in map units
       <pattern id="sm-hatch" width="0.6" height="0.6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
         <line x1="0" y1="0" x2="0" y2="0.6" stroke="rgba(225,183,137,0.35)" stroke-width="0.12" />
       </pattern>
+      <filter id="sm-neon" x="-20%" y="-20%" width="140%" height="140%">
+        <feGaussianBlur stdDeviation="0.22" result="b1" />
+        <feGaussianBlur stdDeviation="0.6" result="b2" />
+        <feMerge><feMergeNode in="b2" /><feMergeNode in="b1" /><feMergeNode in="SourceGraphic" /></feMerge>
+      </filter>
+      <filter id="sm-soft" x="-10%" y="-10%" width="120%" height="120%">
+        <feGaussianBlur stdDeviation="0.12" result="b" />
+        <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+      </filter>
       <radialGradient id="sm-eye">
         <stop offset="0%" stop-color="rgba(239,122,108,0.55)" />
         <stop offset="100%" stop-color="rgba(239,122,108,0)" />
@@ -57,6 +76,14 @@ const fs = W * 0.016; // label size in map units
     </defs>
 
     <rect x={tl.x} y={tl.y} width={W} height={br.y - tl.y} class="sea" />
+    <image href={`${base}/images/caribbean-relief.jpg`} x={rTL.x} y={rTL.y}
+      width={rBR.x - rTL.x} height={rBR.y - rTL.y} preserveAspectRatio="none" class="relief" />
+
+    <g class="bathy" filter="url(#sm-soft)">
+      {seaContours.map((c) => (
+        <path d={c.d} class:list={["iso", c.level === -200 && "shelf"]} style={`stroke-opacity:${seaAlpha(c.level).toFixed(2)}`} />
+      ))}
+    </g>
 
     {lons.map((l) => {
       const x = project(l, 0).x;
@@ -68,14 +95,22 @@ const fs = W * 0.016; // label size in map units
     })}
 
     <path class="land" d={CARIBBEAN_PATH} />
+    <g class="topo">
+      {landContours.map((c) => (
+        <path d={c.d} class="iso-land" style={`stroke-opacity:${(0.35 + c.level / 5000).toFixed(2)}`} />
+      ))}
+    </g>
+    <path class="coast" d={CARIBBEAN_PATH} filter="url(#sm-soft)" />
 
     <!-- region of interest: Puerto Rico + USVI decision area -->
-    <rect class="roi" x={project(-68.5, 0).x} y={project(0, 19.4).y}
+    <rect class="roi" filter="url(#sm-soft)" x={project(-68.5, 0).x} y={project(0, 19.4).y}
       width={project(-64.2, 0).x - project(-68.5, 0).x}
       height={project(0, 17.3).y - project(0, 19.4).y} />
 
-    <path class="track" d={trackD} />
-    <path class="track-glow" d={trackD} />
+    <g filter="url(#sm-neon)">
+      <path class="track-glow" d={trackD} />
+      <path class="track" d={trackD} />
+    </g>
 
     {pts.map((p) => (
       <circle cx={p.x} cy={p.y} r={0.18 + p.cat * 0.05} fill={catColor[p.cat]} class="pt">
@@ -116,6 +151,8 @@ const fs = W * 0.016; // label size in map units
     <span><i style="background:#e1b789"></i>Cat 3–4</span>
     <span><i style="background:#ef7a6c"></i>Cat 5</span>
     <span><i class="hatch"></i>Decision region</span>
+    <span><i class="line sea"></i>Depth · 1 km</span>
+    <span><i class="line land"></i>Elevation</span>
   </figcaption>
 </figure>
 
@@ -123,13 +160,19 @@ const fs = W * 0.016; // label size in map units
   .storm-map { position: relative; margin: 0; height: 100%; min-height: 320px; display: flex; flex-direction: column; }
   .storm-map svg { width: 100%; flex: 1; min-height: 300px; display: block; }
 
-  .sea { fill: #10213a; }
-  .grat { stroke: rgba(152, 168, 188, 0.12); stroke-width: 0.06; }
-  .land { fill: #2a3a4f; stroke: #4b6079; stroke-width: 0.07; stroke-linejoin: round; }
+  .sea { fill: #0b1830; }
+  .relief { opacity: 0.95; }
+  .grat { stroke: rgba(152, 190, 230, 0.1); stroke-width: 0.05; }
+  .land { fill: rgba(30, 42, 60, 0.35); }
+  .coast { fill: none; stroke: #8fd8ff; stroke-width: 0.09; stroke-linejoin: round; stroke-opacity: 0.9; }
+
+  .iso { fill: none; stroke: #3d8bff; stroke-width: 0.05; }
+  .iso.shelf { stroke: #6dd6ff; stroke-width: 0.08; }
+  .iso-land { fill: none; stroke: #e1b789; stroke-width: 0.045; }
   .roi { fill: url(#sm-hatch); stroke: rgba(225, 183, 137, 0.75); stroke-width: 0.1; stroke-dasharray: 0.4 0.25; }
 
-  .track { fill: none; stroke: rgba(227, 234, 241, 0.55); stroke-width: 0.09; }
-  .track-glow { fill: none; stroke: rgba(109, 204, 215, 0.18); stroke-width: 0.5; stroke-linecap: round; }
+  .track { fill: none; stroke: #c9f6ff; stroke-width: 0.11; stroke-linecap: round; stroke-linejoin: round; }
+  .track-glow { fill: none; stroke: #39c6ff; stroke-width: 0.32; stroke-opacity: 0.55; stroke-linecap: round; stroke-linejoin: round; }
   .pt { stroke: #070b12; stroke-width: 0.05; }
 
   .eye { animation: eye-pulse 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
@@ -159,6 +202,9 @@ const fs = W * 0.016; // label size in map units
 
   .legend span { display: flex; align-items: center; gap: 7px; }
   .legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .legend i.line { width: 16px; height: 2px; border-radius: 1px; }
+  .legend i.line.sea { background: #3d8bff; box-shadow: 0 0 6px #3d8bff; }
+  .legend i.line.land { background: #e1b789; box-shadow: 0 0 6px rgba(225, 183, 137, 0.7); }
   .legend i.hatch {
     border-radius: 1px;
     border: 1px dashed rgba(225, 183, 137, 0.8);

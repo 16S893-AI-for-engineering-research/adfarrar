@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import StormMap from "../components/StormMap.astro";
+import WindChart from "../components/WindChart.astro";
 import { maria } from "../data/maria";
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -112,7 +113,11 @@ const pipeline = ["Queue", "Find claims", "Plan test", "Run 9 checks", "Evidence
               <div><dt>Puerto Rico landfall</dt><dd>{fmt(prLandfall.t)} · {prLandfall.wind} kt</dd></div>
               <div><dt>Regime at peak gain</dt><dd class="hl">rapid intensification</dd></div>
             </dl>
-            <p class="small mt-16">
+            <div class="chart-wrap">
+              <span class="chart-k">Max sustained wind · kt</span>
+              <WindChart />
+            </div>
+            <p class="small mt-8">
               Rapid intensification = wind up ≥ 30 kt in 24 h (NHC). Maria gained
               {" "}{ri.dv} kt — the hours a fixed observing schedule samples worst.
             </p>
@@ -231,6 +236,7 @@ const pipeline = ["Queue", "Find claims", "Plan test", "Run 9 checks", "Evidence
     line-height: 1.1;
     color: var(--tone, var(--ink));
     font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 14px color-mix(in srgb, var(--tone, var(--accent)) 55%, transparent);
   }
 
   .tile-v small { font-size: 0.45em; font-weight: 500; color: var(--muted); margin-left: 5px; }
@@ -249,6 +255,8 @@ const pipeline = ["Queue", "Find claims", "Plan test", "Run 9 checks", "Evidence
   .map-panel { min-height: 430px; }
 
   .readout .kv dd { font-size: 13px; }
+  .chart-wrap { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .chart-k { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--faint); margin-bottom: 4px; }
   .readout .hl { color: var(--accent); font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; }
 
   /* lower */

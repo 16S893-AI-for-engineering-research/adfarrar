@@ -1,0 +1,112 @@
+---
+/**
+ * Neon line chart: Hurricane Maria max sustained wind (kt) over time, from the
+ * HURDAT2 track in src/data/maria.ts. The rapid-intensification window (largest
+ * 24 h gain) is shaded; the 30 kt / 24 h RI definition is the NHC one.
+ */
+import { maria } from "../data/maria";
+
+const W = 600, H = 210, PL = 34, PR = 10, PT = 14, PB = 24;
+const t = (s: string) => Date.parse(s.replace("Z", ":00Z"));
+const t0 = t(maria[0].t), t1 = t(maria[maria.length - 1].t);
+const vmax = 160;
+const x = (ts: number) => PL + ((ts - t0) / (t1 - t0)) * (W - PL - PR);
+const y = (v: number) => PT + (1 - v / vmax) * (H - PT - PB);
+
+const pts = maria.map((p) => [x(t(p.t)), y(p.wind)] as const);
+const line = pts.map(([px, py], i) => `${i ? "L" : "M"}${px.toFixed(1)} ${py.toFixed(1)}`).join(" ");
+const area = `${line} L${pts[pts.length - 1][0].toFixed(1)} ${y(0)} L${pts[0][0].toFixed(1)} ${y(0)} Z`;
+
+// largest 24 h gain on synoptic fixes (same rule as the home tiles)
+const syn = maria.filter((p) => p.t.endsWith(":00Z") && ["00", "06", "12", "18"].includes(p.t.slice(11, 13)));
+let ri = { dv: 0, a: syn[0], b: syn[0] };
+for (let i = 0; i + 4 < syn.length; i++) {
+  const dv = syn[i + 4].wind - syn[i].wind;
+  if (dv > ri.dv) ri = { dv, a: syn[i], b: syn[i + 4] };
+}
+
+const days: { x: number; label: string }[] = [];
+for (let d = 17; d <= 24; d++) {
+  const ts = Date.parse(`2017-09-${d}T00:00:00Z`);
+  if (ts >= t0 && ts <= t1) days.push({ x: x(ts), label: `${d} Sep` });
+}
+const cats = [64, 96, 137]; // Cat 1, Cat 3 (major), Cat 5
+const marks = maria.filter((p) => p.rec === "L");
+---
+
+<figure class="wind-chart">
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Hurricane Maria wind speed, peaking at 150 kt; largest 24 hour gain +${ri.dv} kt`}>
+    <defs>
+      <linearGradient id="wc-fill" x1="0" x2="0" y1="0" y2="1">
+        <stop offset="0%" stop-color="#39c6ff" stop-opacity="0.35" />
+        <stop offset="100%" stop-color="#39c6ff" stop-opacity="0" />
+      </linearGradient>
+      <filter id="wc-neon" x="-10%" y="-30%" width="120%" height="160%">
+        <feGaussianBlur stdDeviation="1.6" result="b1" />
+        <feGaussianBlur stdDeviation="4" result="b2" />
+        <feMerge><feMergeNode in="b2" /><feMergeNode in="b1" /><feMergeNode in="SourceGraphic" /></feMerge>
+      </filter>
+    </defs>
+
+    <rect class="ri" x={x(t(ri.a.t))} y={PT} width={x(t(ri.b.t)) - x(t(ri.a.t))} height={H - PT - PB} />
+    <text class="ri-label" x={x(t(ri.a.t)) + 4} y={PT + 11}>RI +{ri.dv} kt / 24 h</text>
+
+    {cats.map((c) => (
+      <g>
+        <line class="gl" x1={PL} x2={W - PR} y1={y(c)} y2={y(c)} />
+        <text class="ax" x={PL - 5} y={y(c) + 3} text-anchor="end">{c}</text>
+      </g>
+    ))}
+    <line class="axis" x1={PL} x2={W - PR} y1={y(0)} y2={y(0)} />
+    {days.map((d) => (
+      <g>
+        <line class="tick" x1={d.x} x2={d.x} y1={y(0)} y2={y(0) + 4} />
+        <text class="ax" x={d.x} y={H - 7} text-anchor="middle">{d.label}</text>
+      </g>
+    ))}
+
+    <path d={area} fill="url(#wc-fill)" />
+    <path d={line} class="glow" filter="url(#wc-neon)" />
+    <path d={line} class="core" pathLength="1" />
+
+    {marks.map((m) => (
+      <g transform={`translate(${x(t(m.t))} ${y(m.wind)})`}>
+        <circle r="3.2" class="mk" />
+        <text class="mk-label" y="-8" text-anchor="middle">{m.lon < -65 ? "PR" : "DM"}</text>
+      </g>
+    ))}
+    <text class="ax unit" x={PL - 5} y={PT - 3} text-anchor="end">kt</text>
+  </svg>
+</figure>
+
+<style>
+  .wind-chart { margin: 0; }
+  .wind-chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+
+  .ri { fill: rgba(225, 183, 137, 0.08); stroke: rgba(225, 183, 137, 0.45); stroke-dasharray: 3 3; stroke-width: 0.8; }
+  .ri-label, .ax, .mk-label { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 9px; letter-spacing: 0.04em; }
+  .ri-label { fill: #e1b789; }
+  .ax { fill: rgba(152, 168, 188, 0.7); }
+  .unit { font-size: 8px; }
+  .gl { stroke: rgba(90, 140, 230, 0.16); stroke-dasharray: 2 4; }
+  .axis, .tick { stroke: rgba(90, 140, 230, 0.4); }
+
+  .glow { fill: none; stroke: #39c6ff; stroke-width: 2.2; stroke-opacity: 0.85; stroke-linejoin: round; }
+  .core {
+    fill: none;
+    stroke: #d6f7ff;
+    stroke-width: 1.3;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: wc-draw 2.4s cubic-bezier(0.3, 0.7, 0.2, 1) 0.3s forwards;
+  }
+  @keyframes wc-draw { to { stroke-dashoffset: 0; } }
+
+  .mk { fill: #060914; stroke: #ef7a6c; stroke-width: 1.4; filter: drop-shadow(0 0 4px rgba(239, 122, 108, 0.8)); }
+  .mk-label { fill: #ef7a6c; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .core { animation: none; stroke-dashoffset: 0; }
+  }
+</style>
