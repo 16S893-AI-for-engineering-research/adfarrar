@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 708" width="1280" height="708" role="img" aria-labelledby="t d"><title id="t">From a verified causal graph to an OSSE that answers Puerto Rico's questions</title><desc id="d">Four parts. 1: Ceiba produces graph.yaml — nodes, signed edges with delays and footprints, tier and decision ID — with no structure learning. 2: the DAG-GP in the Yagrumo repo has a fixed core, an Ayton-style joint Gaussian model unrolled in time whose conditioning step is lightweight data assimilation, surrounded by graph, data and observation plug-ins. 3: an OSSE with JPL supplies a nature run, simulates observations through the observation plug-in, and scores the estimate for honesty and information value. 4: knowledge from Puerto Rico partners — CARICOOS, NWS San Juan, Landslide Ready — supplies decision windows, the hazards that matter, and in-situ instruments, feeding the observation plug-in and the scoring targets. Four open questions for the JPL conversation are listed at the bottom.</desc><style>
+  :root{--bg:#fff;--ink:#1f2328;--muted:#57606a;--line:#8c959f;--rule:#d8dee4;--box:#f6f8fa;
+    --ceiba:#c2410c;--ceiba-f:#fff2e8;--core:#6f42c1;--core-f:#f2eafb;--plug:#3b6ea5;--plug-f:#e9f1fb;
+    --osse:#0c8f7f;--osse-f:#ddf4f0;--pr:#9a6700;--pr-f:#fff8dc;--open:#b02a4a}
+  @media (prefers-color-scheme: dark){:root{--bg:#0d1117;--ink:#e6edf3;--muted:#9198a1;--line:#6e7681;--rule:#30363d;--box:#161b22;
+    --ceiba:#f0883e;--ceiba-f:#3a1d0c;--core:#a371f7;--core-f:#231437;--plug:#5b9bd5;--plug-f:#10233a;
+    --osse:#2dd4bf;--osse-f:#0b2e2a;--pr:#d4a72c;--pr-f:#2e2600;--open:#f0637c}}
+  .bg{fill:var(--bg)}
+  text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;fill:var(--ink)}
+  .h1{font-size:23px;font-weight:700} .sub{font-size:12.5px;fill:var(--muted)}
+  .lane{font-size:12px;font-weight:700;letter-spacing:.8px}
+  .bt{font-size:13.5px;font-weight:700} .bd{font-size:11.2px;fill:var(--ink)} .bm{font-size:10.6px;fill:var(--muted)}
+  .badge{font-size:8.6px;font-weight:700;letter-spacing:.7px}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.4px}
+  .lab{font-size:10.6px;fill:var(--muted)} .labb{font-size:10.8px;font-weight:700}
+  .q{font-size:11.4px;fill:var(--ink)} .qn{font-size:11px;font-weight:700;fill:#fff;text-anchor:middle}
+  .rule{stroke:var(--rule);stroke-width:1}
+  .edge{fill:none;stroke:var(--line);stroke-width:1.6;marker-end:url(#ah)} .ah{fill:var(--line)}
+  .ebig{fill:none;stroke:var(--ink);stroke-width:2.4;marker-end:url(#ahk)} .ahk{fill:var(--ink)}
+  .eosse{fill:none;stroke:var(--osse);stroke-width:2;marker-end:url(#aho)} .aho{fill:var(--osse)}
+  .epr{fill:none;stroke:var(--pr);stroke-width:2;stroke-dasharray:6 4;marker-end:url(#ahp)} .ahp{fill:var(--pr)}
+</style><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+  <marker id="ahk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="ahk" d="M0,0 L10,5 L0,10 z"/></marker>
+  <marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path class="aho" d="M0,0 L10,5 L0,10 z"/></marker>
+  <marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path class="ahp" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs><rect class="bg" width="1280" height="708"/><text class="h1" x="40" y="40">From a verified causal graph to an OSSE that answers Puerto Rico's questions</text>
+<text class="sub" x="40" y="62">Ceiba builds the graph · the DAG-GP turns it into a fast estimator · the OSSE tests it on simulated storms and scores it with metrics from partners in Puerto Rico</text>
+<rect x="40" y="76" width="16" height="11" rx="2" style="fill:var(--ceiba-f);stroke:var(--ceiba)"/>
+<text class="lab" x="62" y="85">Ceiba (graph build)</text>
+<rect x="177.30078125" y="76" width="16" height="11" rx="2" style="fill:var(--core-f);stroke:var(--core)"/>
+<text class="lab" x="199.30078125" y="85">DAG-GP core (never changes)</text>
+<rect x="368.67578125" y="76" width="16" height="11" rx="2" style="fill:var(--plug-f);stroke:var(--plug)"/>
+<text class="lab" x="390.67578125" y="85">plug-in (swappable)</text>
+<rect x="508.30859375" y="76" width="16" height="11" rx="2" style="fill:var(--osse-f);stroke:var(--osse)"/>
+<text class="lab" x="530.30859375" y="85">OSSE (with JPL)</text>
+<rect x="635.08203125" y="76" width="16" height="11" rx="2" style="fill:var(--pr-f);stroke:var(--pr)"/>
+<text class="lab" x="657.08203125" y="85">Puerto Rico knowledge</text>
+<line class="rule" x1="40" y1="100" x2="1240" y2="100"/>
+<text class="lane" x="40" y="122">① WHAT THE PHYSICS SAYS</text>
+<text class="lane" x="40" y="122" style="fill:var(--ceiba)"></text>
+<text class="lane" x="330" y="122">② HOW THE ESTIMATOR IS BUILT</text>
+<text class="lane" x="860" y="122">③ HOW IT IS TESTED AND SCORED</text>
+<rect x="40" y="136" width="250" height="96" rx="9" style="fill:var(--ceiba-f);stroke:var(--ceiba)" stroke-width="1.5"/>
+<text class="badge" x="52" y="152" style="fill:var(--ceiba)">VERIFIED CAUSAL STRUCTURE</text>
+<text class="bt" x="52" y="170">Ceiba</text>
+<text class="bd" x="52" y="187">literature claims → blind tests</text>
+<text class="bd" x="52" y="202">→ your signed decision per edge</text>
+<text class="bd" x="52" y="217">per storm stage and ENSO phase</text>
+<rect x="40" y="266" width="250" height="132" rx="9" style="fill:var(--box);stroke:var(--line)" stroke-width="1.5"/>
+<text class="bt" x="52" y="286">graph.yaml</text>
+<text class="mono" x="52" y="303">nodes   wind · flux · pressure …</text>
+<text class="mono" x="52" y="318">edges   parent → child</text>
+<text class="mono" x="52" y="333">sign    + / −</text>
+<text class="mono" x="52" y="348">delay   e.g. 0–3 h</text>
+<text class="mono" x="52" y="363">footprint  ring, e.g. 0–200 km</text>
+<text class="mono" x="52" y="378">tier · decision ID</text>
+<path class="edge" d="M165,232 V264"/>
+<rect x="40" y="404" width="250" height="62" rx="9" style="fill:var(--ceiba-f);stroke:var(--ceiba)" stroke-width="1.5"/>
+<text class="badge" x="52" y="420" style="fill:var(--ceiba)">KEY DESIGN CHOICE</text>
+<text class="bt" x="52" y="438">No structure learning</text>
+<text class="bd" x="52" y="455">graph fixed; model fits strengths</text>
+<rect x="316" y="136" width="488" height="330" rx="12" fill="none" style="stroke:var(--rule)" stroke-dasharray="5 4"/>
+<text class="lab" x="328" y="154">DAG-GP (in the Yagrumo repo) — modular by design</text>
+<rect x="328" y="164" width="148" height="74" rx="9" style="fill:var(--plug-f);stroke:var(--plug)" stroke-width="1.5"/>
+<text class="bt" x="340" y="184">Graph plug-in</text>
+<text class="bd" x="340" y="201">reads graph.yaml</text>
+<text class="bd" x="340" y="216">filters tier, regime</text>
+<rect x="484" y="164" width="148" height="74" rx="9" style="fill:var(--plug-f);stroke:var(--plug)" stroke-width="1.5"/>
+<text class="bt" x="496" y="184">Data plug-in</text>
+<text class="bd" x="496" y="201">any source → table</text>
+<text class="bd" x="496" y="216">hour × ring-averaged</text>
+<rect x="640" y="164" width="152" height="74" rx="9" style="fill:var(--plug-f);stroke:var(--plug)" stroke-width="1.5"/>
+<text class="bt" x="652" y="184">Observation plug-in</text>
+<text class="bd" x="652" y="201">a sensor's error</text>
+<text class="bd" x="652" y="216">+ where / when sampled</text>
+<rect x="328" y="270" width="464" height="104" rx="9" style="fill:var(--core-f);stroke:var(--core)" stroke-width="1.5"/>
+<text class="badge" x="340" y="286" style="fill:var(--core)">NEVER KNOWS WHICH SATELLITE OR BASIN</text>
+<text class="bt" x="340" y="304">Core: Ayton-style joint Gaussian model</text>
+<text class="bd" x="340" y="321">each node = own smooth curve + weighted sum of parents (Ayton eq. 5)</text>
+<text class="bd" x="340" y="336">unrolled in time: delays and delayed feedback loops stay exact</text>
+<text class="bd" x="340" y="351">fits edge strengths only, with signs fixed by Ceiba</text>
+<text class="bd" x="340" y="366">conditioning (eq. 9) = lightweight data assimilation</text>
+<path class="edge" d="M402,238 V268"/>
+<path class="edge" d="M558,238 V268"/>
+<path class="edge" d="M716,238 V268"/>
+<rect x="328" y="410" width="464" height="50" rx="9" style="fill:var(--core-f);stroke:var(--core)" stroke-width="1.5"/>
+<text class="bt" x="340" y="430">Output</text>
+<text class="bd" x="340" y="447">updated mean + uncertainty · information value</text>
+<path class="edge" d="M560,374 V408"/>
+<path class="ebig" d="M290,330 H326"/>
+<rect x="860" y="136" width="380" height="110" rx="9" style="fill:var(--osse-f);stroke:var(--osse)" stroke-width="1.5"/>
+<text class="badge" x="872" y="152" style="fill:var(--osse)">JPL COLLABORATION</text>
+<text class="bt" x="872" y="170">Nature run (truth)</text>
+<text class="bd" x="872" y="187">a simulated storm where every value is known</text>
+<text class="bd" x="872" y="202">development: Ceiba's known-answer model</text>
+<text class="bd" x="872" y="217">with JPL: higher-fidelity simulated storms (TBD)</text>
+<rect x="860" y="260" width="380" height="92" rx="9" style="fill:var(--osse-f);stroke:var(--osse)" stroke-width="1.5"/>
+<text class="bt" x="872" y="280">Simulated observations</text>
+<text class="bd" x="872" y="297">"what would the satellite have seen?"</text>
+<text class="bd" x="872" y="312">via the observation plug-in: error + sampling</text>
+<text class="bd" x="872" y="327">swap sensors / cadences without touching the core</text>
+<rect x="860" y="366" width="380" height="100" rx="9" style="fill:var(--osse-f);stroke:var(--osse)" stroke-width="1.5"/>
+<text class="bt" x="872" y="386">Score the estimate</text>
+<text class="bd" x="872" y="403">is the truth inside the uncertainty? (honesty)</text>
+<text class="bd" x="872" y="418">how much did uncertainty shrink? (value)</text>
+<text class="bd" x="872" y="433">measured against Puerto Rico's targets, below</text>
+<path class="eosse" d="M1050,246 V258"/>
+<path class="eosse" d="M1050,352 V364"/>
+<path class="eosse" d="M860,306 H812"/>
+<text class="labb" x="832" y="298" text-anchor="middle">obs in</text>
+<path class="eosse" d="M812,434 H858"/>
+<text class="labb" x="832" y="426" text-anchor="middle">estimate</text>
+<line class="rule" x1="40" y1="482" x2="1240" y2="482"/>
+<text class="lane" x="40" y="502" style="fill:var(--pr)">④ WHAT MATTERS ON THE GROUND — Puerto Rico partners</text>
+<rect x="40" y="514" width="290" height="92" rx="9" style="fill:var(--pr-f);stroke:var(--pr)" stroke-width="1.5"/>
+<text class="bt" x="52" y="534">Partners</text>
+<text class="bd" x="52" y="551">CARICOOS · NWS San Juan</text>
+<text class="bd" x="52" y="566">Landslide Ready</text>
+<rect x="344" y="514" width="290" height="92" rx="9" style="fill:var(--pr-f);stroke:var(--pr)" stroke-width="1.5"/>
+<text class="bt" x="356" y="534">Decision windows</text>
+<text class="bd" x="356" y="551">typical warning lead ≈ 24 h</text>
+<text class="bd" x="356" y="566">CARICOOS needs ≥ 5 days to</text>
+<text class="bd" x="356" y="581">position gliders and equipment</text>
+<rect x="647" y="514" width="290" height="92" rx="9" style="fill:var(--pr-f);stroke:var(--pr)" stroke-width="1.5"/>
+<text class="bt" x="659" y="534">Which hazards matter</text>
+<text class="bd" x="659" y="551">rain, flooding, power loss —</text>
+<text class="bd" x="659" y="566">not only peak wind (Erika 2015,</text>
+<text class="bd" x="659" y="581">Fiona 2022)</text>
+<rect x="950" y="514" width="290" height="92" rx="9" style="fill:var(--pr-f);stroke:var(--pr)" stroke-width="1.5"/>
+<text class="bt" x="962" y="534">In-situ instruments</text>
+<text class="bd" x="962" y="551">gliders, buoys, local stations:</text>
+<text class="bd" x="962" y="566">extra observations and an</text>
+<text class="bd" x="962" y="581">independent check (TBD)</text>
+<path class="epr" d="M879,514 V490 H790 V244"/>
+<text class="lab" x="784" y="502" text-anchor="end">in-situ data as observations</text>
+<path class="epr" d="M1110,514 V496 H1200 V468"/>
+<text class="lab" x="1194" y="510" text-anchor="end">scoring targets</text>
+<line class="rule" x1="40" y1="622" x2="1240" y2="622"/>
+<text class="lane" x="40" y="642" style="fill:var(--open)">QUESTIONS TO SETTLE TOGETHER</text>
+<circle cx="49" cy="658" r="9" style="fill:var(--open)"/><text class="qn" x="49" y="662">1</text>
+<text class="q" x="66" y="662">What nature run? Which simulated storms, and at what resolution?</text>
+<circle cx="656" cy="658" r="9" style="fill:var(--open)"/><text class="qn" x="656" y="662">2</text>
+<text class="q" x="673" y="662">Which sensors and cadences should the observation plug-in simulate first?</text>
+<circle cx="49" cy="684" r="9" style="fill:var(--open)"/><text class="qn" x="49" y="688">3</text>
+<text class="q" x="66" y="688">Is there a full data-assimilation reference run to compare against?</text>
+<circle cx="656" cy="684" r="9" style="fill:var(--open)"/><text class="qn" x="656" y="688">4</text>
+<text class="q" x="673" y="688">How do partner targets (lead time, hazard type) become numeric scores?</text></svg>
