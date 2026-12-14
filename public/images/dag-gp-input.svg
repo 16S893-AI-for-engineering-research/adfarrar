@@ -1,0 +1,197 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 744" width="1280" height="744" role="img" aria-labelledby="t d"><title id="t">How the DAG-GP sees a storm: from map grid to a small table</title><desc id="d">Three panels. 1: rings at 0–100, 100–200, 200–400 and 400–800 km are drawn around the storm centre, which moves along its track. 2: each field is averaged inside each ring every hour; an edge's verified footprint picks which ring columns feed it. 3: the result is one small table per storm, one row per hour and one column per node, with satellite observations sparse and intensity missing before the first track point. A cost strip compares an exact GP on the map grid (about 2 billion values, impossible) with the storm table (about 2,900 values, 0.13 s).</desc><style>
+  :root{--bg:#fff;--ink:#1f2328;--muted:#57606a;--line:#8c959f;--rule:#d8dee4;--box:#f6f8fa;
+    --r1:#c2410c;--r2:#e8590c;--r3:#f59f00;--r4:#74b816;--obs:#0c8f7f;--cool:#1c7ed6;--sea:#e7f1fa;--grid:#c9d6e3}
+  @media (prefers-color-scheme: dark){:root{--bg:#0d1117;--ink:#e6edf3;--muted:#9198a1;--line:#6e7681;--rule:#30363d;--box:#161b22;
+    --r1:#f0883e;--r2:#ff9e5e;--r3:#f2c14e;--r4:#94d82d;--obs:#2dd4bf;--cool:#58a6ff;--sea:#10233a;--grid:#2a3b50}}
+  .bg{fill:var(--bg)}
+  text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;fill:var(--ink)}
+  .h1{font-size:22px;font-weight:700} .sub{font-size:12.5px;fill:var(--muted)}
+  .st{font-size:14px;font-weight:700} .sn{font-size:11px;font-weight:700;fill:#fff;text-anchor:middle}
+  .d{font-size:11.5px;fill:var(--ink)} .m{font-size:11px;fill:var(--muted)} .b{font-size:11.5px;font-weight:700}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px}
+  .monob{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;font-weight:700}
+  .rule{stroke:var(--rule);stroke-width:1}
+  .panel{fill:none;stroke:var(--rule);stroke-width:1.2}
+  .edge{fill:none;stroke:var(--line);stroke-width:1.5;marker-end:url(#ah)} .ah{fill:var(--line)}
+  .big{fill:none;stroke:var(--ink);stroke-width:2.4;marker-end:url(#ahk)} .ahk{fill:var(--ink)}
+  .cell{stroke:var(--bg);stroke-width:0.6}
+</style><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+  <marker id="ahk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="ahk" d="M0,0 L10,5 L0,10 z"/></marker>
+  <pattern id="pg" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M9,0 V9 H0" fill="none" style="stroke:var(--grid)" stroke-width="0.7"/></pattern>
+  <clipPath id="cmap"><rect x="52" y="148" width="270" height="270" rx="6"/></clipPath>
+</defs><rect class="bg" width="1280" height="744"/><text class="h1" x="40" y="40">How the DAG-GP sees a storm: from map grid to a small table</text>
+<text class="sub" x="40" y="62">Ceiba tests edges between ring averages around the storm centre. The DAG-GP should use the same variables, so verified edges apply as-is.</text>
+<rect class="panel" x="40" y="96" width="376" height="420" rx="10"/>
+<circle cx="62" cy="120" r="11" style="fill:var(--ink)"/><text class="sn" x="62" y="124" style="fill:var(--bg)">1</text>
+<text class="st" x="80" y="125">Draw rings around the moving centre</text>
+<rect class="panel" x="452" y="96" width="376" height="420" rx="10"/>
+<circle cx="474" cy="120" r="11" style="fill:var(--ink)"/><text class="sn" x="474" y="124" style="fill:var(--bg)">2</text>
+<text class="st" x="492" y="125">Average each field in each ring</text>
+<rect class="panel" x="864" y="96" width="376" height="420" rx="10"/>
+<circle cx="886" cy="120" r="11" style="fill:var(--ink)"/><text class="sn" x="886" y="124" style="fill:var(--bg)">3</text>
+<text class="st" x="904" y="125">One table per storm: hour × node</text>
+<path class="big" d="M420,306 H446"/>
+<path class="big" d="M832,306 H858"/>
+<rect x="52" y="148" width="270" height="270" rx="6" style="fill:var(--sea)"/>
+<rect x="52" y="148" width="270" height="270" rx="6" fill="url(#pg)"/>
+<g clip-path="url(#cmap)">
+<path d="M320,398 L274,353 L202,276" fill="none" style="stroke:var(--muted)" stroke-width="2" stroke-dasharray="4 3"/>
+<path d="M202,276 L150,220 L112,176" fill="none" style="stroke:var(--muted)" stroke-width="1.4" stroke-dasharray="2 4" opacity="0.6"/>
+<circle cx="320" cy="398" r="3.5" style="fill:var(--muted)"/>
+<circle cx="274" cy="353" r="3.5" style="fill:var(--muted)"/>
+<circle cx="202" cy="276" r="112" style="fill:var(--r4);stroke:var(--r4)" fill-opacity="0.15" stroke-width="1.6"/>
+<circle cx="202" cy="276" r="56" style="fill:var(--r3);stroke:var(--r3)" fill-opacity="0.15" stroke-width="1.6"/>
+<circle cx="202" cy="276" r="28" style="fill:var(--r2);stroke:var(--r2)" fill-opacity="0.15" stroke-width="1.6"/>
+<circle cx="202" cy="276" r="14" style="fill:var(--r1);stroke:var(--r1)" fill-opacity="0.15" stroke-width="1.6"/>
+<path d="M210.0,276.0 L212.2,277.4 L214.0,279.4 L215.5,281.9 L216.5,284.9 L216.9,288.2 L216.6,291.8 L215.6,295.5 L213.8,299.2 L211.2,302.7 L207.9,305.9 L203.9,308.7 L199.2,310.9 L194.0,312.4 L188.3,313.0 L182.3,312.8 L176.1,311.6 L169.9,309.3 L163.9,306.0 L158.2,301.6 L153.0,296.2 L148.5,289.9 L144.9,282.7 L142.3,274.8 L140.8,266.2 L140.5,257.3 L141.6,248.1 L144.2,238.8 L148.1,229.8 L153.4,221.2 L160.2,213.2 L168.2,206.0 L177.4,199.9 L187.7,195.0 L198.8,191.6 L210.7,189.7 L222.9,189.5 L235.4,191.1 L247.9,194.5 L260.0,199.8" fill="none" style="stroke:var(--ink)" stroke-width="1.2" opacity="0.35"/>
+<path d="M202.0,284.0 L200.6,286.2 L198.6,288.0 L196.1,289.5 L193.1,290.5 L189.8,290.9 L186.2,290.6 L182.5,289.6 L178.8,287.8 L175.3,285.2 L172.1,281.9 L169.3,277.9 L167.1,273.2 L165.6,268.0 L165.0,262.3 L165.2,256.3 L166.4,250.1 L168.7,243.9 L172.0,237.9 L176.4,232.2 L181.8,227.0 L188.1,222.5 L195.3,218.9 L203.2,216.3 L211.8,214.8 L220.7,214.5 L229.9,215.6 L239.2,218.2 L248.2,222.1 L256.8,227.4 L264.8,234.2 L272.0,242.2 L278.1,251.4 L283.0,261.7 L286.4,272.8 L288.3,284.7 L288.5,296.9 L286.9,309.4 L283.5,321.9 L278.2,334.0" fill="none" style="stroke:var(--ink)" stroke-width="1.2" opacity="0.35"/>
+<path d="M194.0,276.0 L191.8,274.6 L190.0,272.6 L188.5,270.1 L187.5,267.1 L187.1,263.8 L187.4,260.2 L188.4,256.5 L190.2,252.8 L192.8,249.3 L196.1,246.1 L200.1,243.3 L204.8,241.1 L210.0,239.6 L215.7,239.0 L221.7,239.2 L227.9,240.4 L234.1,242.7 L240.1,246.0 L245.8,250.4 L251.0,255.8 L255.5,262.1 L259.1,269.3 L261.7,277.2 L263.2,285.8 L263.5,294.7 L262.4,303.9 L259.8,313.2 L255.9,322.2 L250.6,330.8 L243.8,338.8 L235.8,346.0 L226.6,352.1 L216.3,357.0 L205.2,360.4 L193.3,362.3 L181.1,362.5 L168.6,360.9 L156.1,357.5 L144.0,352.2" fill="none" style="stroke:var(--ink)" stroke-width="1.2" opacity="0.35"/>
+<path d="M202.0,268.0 L203.4,265.8 L205.4,264.0 L207.9,262.5 L210.9,261.5 L214.2,261.1 L217.8,261.4 L221.5,262.4 L225.2,264.2 L228.7,266.8 L231.9,270.1 L234.7,274.1 L236.9,278.8 L238.4,284.0 L239.0,289.7 L238.8,295.7 L237.6,301.9 L235.3,308.1 L232.0,314.1 L227.6,319.8 L222.2,325.0 L215.9,329.5 L208.7,333.1 L200.8,335.7 L192.2,337.2 L183.3,337.5 L174.1,336.4 L164.8,333.8 L155.8,329.9 L147.2,324.6 L139.2,317.8 L132.0,309.8 L125.9,300.6 L121.0,290.3 L117.6,279.2 L115.7,267.3 L115.5,255.1 L117.1,242.6 L120.5,230.1 L125.8,218.0" fill="none" style="stroke:var(--ink)" stroke-width="1.2" opacity="0.35"/>
+<circle cx="202" cy="276" r="4" style="fill:var(--ink)"/>
+</g>
+<rect x="52" y="148" width="270" height="270" rx="6" fill="none" style="stroke:var(--rule)"/>
+<text class="m" x="58" y="434">ERA5 grid cell ≈ 25 km · dashed = storm track (IBTrACS)</text>
+<rect x="52" y="447" width="12" height="10" rx="2" style="fill:var(--r1)"/>
+<text class="m" x="69" y="456">0–100 km</text>
+<rect x="144" y="447" width="12" height="10" rx="2" style="fill:var(--r2)"/>
+<text class="m" x="161" y="456">100–200</text>
+<rect x="236" y="447" width="12" height="10" rx="2" style="fill:var(--r3)"/>
+<text class="m" x="253" y="456">200–400</text>
+<rect x="328" y="447" width="12" height="10" rx="2" style="fill:var(--r4)"/>
+<text class="m" x="345" y="456">400–800</text>
+<text class="m" x="52" y="478">Rings move with the storm, every hour.</text>
+<text class="m" x="52" y="494">(rings not to scale)</text>
+<text class="d" x="474" y="162">For each hour and each field, take the</text>
+<text class="d" x="474" y="179">mean of all grid cells inside each ring:</text>
+<text class="m" x="614" y="210" text-anchor="middle">0–100</text>
+<text class="m" x="664" y="210" text-anchor="middle">100–200</text>
+<text class="m" x="714" y="210" text-anchor="middle">200–400</text>
+<text class="m" x="764" y="210" text-anchor="middle">400–800</text>
+<text class="b" x="474" y="238">sea surface temp.</text>
+<rect x="592" y="224" width="45" height="22" rx="4" style="fill:var(--r1)" fill-opacity="0.22"/>
+<rect x="592" y="224" width="45" height="22" rx="4" fill="none" style="stroke:var(--r1)"/>
+<text class="monob" x="614" y="239" text-anchor="middle">28.4</text>
+<rect x="642" y="224" width="45" height="22" rx="4" style="fill:var(--r2)" fill-opacity="0.22"/>
+<rect x="642" y="224" width="45" height="22" rx="4" fill="none" style="stroke:var(--r2)"/>
+<text class="monob" x="664" y="239" text-anchor="middle">28.9</text>
+<rect x="692" y="224" width="45" height="22" rx="4" style="fill:var(--r3)" fill-opacity="0.22"/>
+<rect x="692" y="224" width="45" height="22" rx="4" fill="none" style="stroke:var(--r3)"/>
+<text class="monob" x="714" y="239" text-anchor="middle">29.1</text>
+<rect x="742" y="224" width="45" height="22" rx="4" style="fill:var(--r4)" fill-opacity="0.22"/>
+<rect x="742" y="224" width="45" height="22" rx="4" fill="none" style="stroke:var(--r4)"/>
+<text class="monob" x="764" y="239" text-anchor="middle">29.3</text>
+<text class="m" x="794" y="239">°C</text>
+<text class="b" x="474" y="272">near-storm wind</text>
+<rect x="592" y="258" width="45" height="22" rx="4" style="fill:var(--r1)" fill-opacity="0.22"/>
+<rect x="592" y="258" width="45" height="22" rx="4" fill="none" style="stroke:var(--r1)"/>
+<text class="monob" x="614" y="273" text-anchor="middle">41</text>
+<rect x="642" y="258" width="45" height="22" rx="4" style="fill:var(--r2)" fill-opacity="0.22"/>
+<rect x="642" y="258" width="45" height="22" rx="4" fill="none" style="stroke:var(--r2)"/>
+<text class="monob" x="664" y="273" text-anchor="middle">27</text>
+<rect x="692" y="258" width="45" height="22" rx="4" style="fill:var(--r3)" fill-opacity="0.22"/>
+<rect x="692" y="258" width="45" height="22" rx="4" fill="none" style="stroke:var(--r3)"/>
+<text class="monob" x="714" y="273" text-anchor="middle">15</text>
+<rect x="742" y="258" width="45" height="22" rx="4" style="fill:var(--r4)" fill-opacity="0.22"/>
+<rect x="742" y="258" width="45" height="22" rx="4" fill="none" style="stroke:var(--r4)"/>
+<text class="monob" x="764" y="273" text-anchor="middle">8</text>
+<text class="m" x="794" y="273">m/s</text>
+<text class="b" x="474" y="306">mid-level humidity</text>
+<rect x="592" y="292" width="45" height="22" rx="4" style="fill:var(--r1)" fill-opacity="0.22"/>
+<rect x="592" y="292" width="45" height="22" rx="4" fill="none" style="stroke:var(--r1)"/>
+<text class="monob" x="614" y="307" text-anchor="middle">86</text>
+<rect x="642" y="292" width="45" height="22" rx="4" style="fill:var(--r2)" fill-opacity="0.22"/>
+<rect x="642" y="292" width="45" height="22" rx="4" fill="none" style="stroke:var(--r2)"/>
+<text class="monob" x="664" y="307" text-anchor="middle">74</text>
+<rect x="692" y="292" width="45" height="22" rx="4" style="fill:var(--r3)" fill-opacity="0.22"/>
+<rect x="692" y="292" width="45" height="22" rx="4" fill="none" style="stroke:var(--r3)"/>
+<text class="monob" x="714" y="307" text-anchor="middle">62</text>
+<rect x="742" y="292" width="45" height="22" rx="4" style="fill:var(--r4)" fill-opacity="0.22"/>
+<rect x="742" y="292" width="45" height="22" rx="4" fill="none" style="stroke:var(--r4)"/>
+<text class="monob" x="764" y="307" text-anchor="middle">55</text>
+<text class="m" x="794" y="307">%</text>
+<line class="rule" x1="474" y1="336" x2="806" y2="336"/>
+<text class="b" x="474" y="354">Footprint picks the column</text>
+<text class="d" x="474" y="374">Ceiba records how far out each edge acts.</text>
+<text class="d" x="474" y="392">Example edge, verified footprint 0–200 km:</text>
+<rect x="474" y="414" width="332" height="46" rx="7" style="fill:var(--box);stroke:var(--rule)"/>
+<text class="monob" x="486" y="433">sst__r0_100, sst__r100_200</text>
+<text class="mono" x="486" y="450">  → feed  heat_flux__r0_100</text>
+<text class="m" x="474" y="482">Other rings of SST do not feed this edge.</text>
+<text class="m" x="474" y="498">Values above are made up, for illustration.</text>
+<text class="d" x="886" y="158">One row per hour, from 120 h before the</text>
+<text class="d" x="886" y="175">first track point; one column per node.</text>
+<text class="b" x="890" y="198">t (h)</text>
+<text class="b" x="944" y="198">wind</text>
+<text class="b" x="988" y="198">flux</text>
+<text class="b" x="1032" y="198">conv.</text>
+<text class="b" x="1076" y="198">pres.</text>
+<text class="b" x="1120" y="198">intens.</text>
+<text class="b" x="1172" y="198">SST</text>
+<text class="mono" x="890" y="222">−120</text>
+<rect x="943" y="210" width="38" height="16" rx="3" style="fill:var(--box);stroke:var(--rule)"/>
+<rect x="987" y="210" width="38" height="16" rx="3" style="fill:var(--box);stroke:var(--rule)"/>
+<rect x="1031" y="210" width="38" height="16" rx="3" style="fill:var(--box);stroke:var(--rule)"/>
+<rect x="1075" y="210" width="38" height="16" rx="3" style="fill:var(--box);stroke:var(--rule)"/>
+<rect x="1119" y="210" width="46" height="16" rx="3" style="fill:none;stroke:var(--line);stroke-dasharray:2 2"/>
+<rect x="1171" y="210" width="38" height="16" rx="3" style="fill:var(--box);stroke:var(--rule)"/>
+<text class="mono" x="890" y="244">−119</text>
+<rect x="943" y="232" width="38" height="16" rx="3" style="fill:var(--box);stroke:var(--rule)"/>
+<rect x="987" y="232" width="38" height="16" rx="3" style="fill:var(--box);stroke:var(--rule)"/>
+<rect x="1031" y="232" width="38" height="16" rx="3" style="fill:var(--box);stroke:var(--rule)"/>
+<rect x="1075" y="232" width="38" height="16" rx="3" style="fill:var(--box);stroke:var(--rule)"/>
+<rect x="1119" y="232" width="46" height="16" rx="3" style="fill:none;stroke:var(--line);stroke-dasharray:2 2"/>
+<rect x="1171" y="232" width="38" height="16" rx="3" style="fill:var(--box);stroke:var(--rule)"/>
+<text class="mono" x="890" y="266">⋮</text>
+<text class="mono" x="890" y="288">0</text>
+<rect x="943" y="276" width="38" height="16" rx="3" style="fill:var(--obs);fill-opacity:.25;stroke:var(--obs)"/>
+<rect x="987" y="276" width="38" height="16" rx="3" style="fill:var(--box);stroke:var(--rule)"/>
+<rect x="1031" y="276" width="38" height="16" rx="3" style="fill:var(--box);stroke:var(--rule)"/>
+<rect x="1075" y="276" width="38" height="16" rx="3" style="fill:var(--box);stroke:var(--rule)"/>
+<rect x="1119" y="276" width="46" height="16" rx="3" style="fill:var(--box);stroke:var(--rule)"/>
+<rect x="1171" y="276" width="38" height="16" rx="3" style="fill:var(--box);stroke:var(--rule)"/>
+<text class="mono" x="890" y="310">1</text>
+<rect x="943" y="298" width="38" height="16" rx="3" style="fill:var(--box);stroke:var(--rule)"/>
+<rect x="987" y="298" width="38" height="16" rx="3" style="fill:var(--box);stroke:var(--rule)"/>
+<rect x="1031" y="298" width="38" height="16" rx="3" style="fill:var(--box);stroke:var(--rule)"/>
+<rect x="1075" y="298" width="38" height="16" rx="3" style="fill:var(--box);stroke:var(--rule)"/>
+<rect x="1119" y="298" width="46" height="16" rx="3" style="fill:var(--box);stroke:var(--rule)"/>
+<rect x="1171" y="298" width="38" height="16" rx="3" style="fill:var(--box);stroke:var(--rule)"/>
+<text class="mono" x="890" y="332">⋮</text>
+<text class="mono" x="890" y="354">240</text>
+<rect x="943" y="342" width="38" height="16" rx="3" style="fill:var(--obs);fill-opacity:.25;stroke:var(--obs)"/>
+<rect x="987" y="342" width="38" height="16" rx="3" style="fill:var(--box);stroke:var(--rule)"/>
+<rect x="1031" y="342" width="38" height="16" rx="3" style="fill:var(--box);stroke:var(--rule)"/>
+<rect x="1075" y="342" width="38" height="16" rx="3" style="fill:var(--box);stroke:var(--rule)"/>
+<rect x="1119" y="342" width="46" height="16" rx="3" style="fill:var(--box);stroke:var(--rule)"/>
+<rect x="1171" y="342" width="38" height="16" rx="3" style="fill:var(--box);stroke:var(--rule)"/>
+<text class="m" x="886" y="372">Each node column is one ring (set by footprint).</text>
+<rect x="886" y="384" width="16" height="12" rx="2" style="fill:var(--box);stroke:var(--rule)"/>
+<text class="m" x="908" y="394">value from ERA5 / GLORYS12</text>
+<rect x="886" y="402" width="16" height="12" rx="2" style="fill:var(--obs);fill-opacity:.25;stroke:var(--obs)"/>
+<text class="m" x="908" y="412">satellite observation (sparse)</text>
+<rect x="886" y="420" width="16" height="12" rx="2" style="fill:none;stroke:var(--line);stroke-dasharray:2 2"/>
+<text class="m" x="908" y="430">missing — intensity before the first</text>
+<text class="m" x="908" y="448">best-track point; the GP fills it in</text>
+<line class="rule" x1="40" y1="546" x2="1240" y2="546"/>
+<text class="st" x="40" y="572">Why the small table matters: cost</text>
+<text class="m" x="40" y="592">An exact GP keeps an N × N table of how every value relates to every other, and solving it takes about N³ steps.</text>
+<rect x="40" y="608" width="590" height="104" rx="9" style="fill:none;stroke:var(--r1)" stroke-width="1.6"/>
+<rect x="40" y="608" width="6" height="104" rx="3" style="fill:var(--r1)"/>
+<text class="b" x="58" y="630">Map grid (your Maria file)</text>
+<text class="m" x="58" y="654">values N</text>
+<text class="d" x="160" y="654">361 × 681 cells × 1,368 h × 6 vars ≈ 2 billion</text>
+<text class="m" x="58" y="674">N × N table</text>
+<text class="d" x="160" y="674">≈ 3 × 10¹⁹ bytes — far beyond any computer</text>
+<text class="m" x="58" y="694">verdict</text>
+<text class="d" x="160" y="694">exact GP impossible; needs heavy approximation</text>
+<rect x="650" y="608" width="590" height="104" rx="9" style="fill:none;stroke:var(--obs)" stroke-width="1.6"/>
+<rect x="650" y="608" width="6" height="104" rx="3" style="fill:var(--obs)"/>
+<text class="b" x="668" y="630">Storm table (proposed)</text>
+<text class="m" x="668" y="654">values N</text>
+<text class="d" x="770" y="654">360 h × 8 nodes ≈ 2,900 per storm</text>
+<text class="m" x="668" y="674">N × N table</text>
+<text class="d" x="770" y="674">≈ 66 MB</text>
+<text class="m" x="668" y="694">verdict</text>
+<text class="d" x="770" y="694">exact GP: one solve took 0.13 s on this laptop</text>
+<text class="m" x="40" y="730">Trade-off: the storm table loses the 2-D map of each field. Ceiba's edges are about ring averages, so nothing the graph claims is lost.</text></svg>
