@@ -1,0 +1,462 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 712" width="1280" height="712" role="img" aria-labelledby="t d"><title id="t">Unrolling the graph in time: why the matrix is nodes × hours</title><desc id="d">Toy example with three nodes (wind, flux, pressure) and a feedback loop. Panel 1 shows the loop. Panel 2 copies each node once per hour for six hours, so each arrow links an earlier hour to a later one and the loop disappears; 18 variables. Panel 3 shows the resulting 18 by 18 matrix: same-node blocks hold each node's smooth curve over time, black cells are edges. Below, three levers on cost: more nodes, coarser time steps, longer window.</desc><style>
+  :root{--bg:#fff;--ink:#1f2328;--muted:#57606a;--line:#8c959f;--rule:#d8dee4;--box:#f6f8fa;
+    --wind:#0c8f7f;--flux:#e8590c;--pres:#6f42c1;--warm:#e8590c;--cool:#1c7ed6;--hl:#fff4c2}
+  @media (prefers-color-scheme: dark){:root{--bg:#0d1117;--ink:#e6edf3;--muted:#9198a1;--line:#6e7681;--rule:#30363d;--box:#161b22;
+    --wind:#2dd4bf;--flux:#f0883e;--pres:#a371f7;--warm:#f0883e;--cool:#58a6ff;--hl:#3b2e00}}
+  .bg{fill:var(--bg)}
+  text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;fill:var(--ink)}
+  .h1{font-size:22px;font-weight:700} .sub{font-size:12.5px;fill:var(--muted)}
+  .st{font-size:14px;font-weight:700} .sn{font-size:11px;font-weight:700;text-anchor:middle}
+  .d{font-size:11.5px} .m{font-size:11px;fill:var(--muted)} .b{font-size:11.5px;font-weight:700}
+  .nl{font-size:10.5px;font-weight:700;fill:#fff;text-anchor:middle} .hr{font-size:10.5px;fill:var(--muted);text-anchor:middle}
+  .rule{stroke:var(--rule);stroke-width:1}
+  .panel{fill:none;stroke:var(--rule);stroke-width:1.2}
+  .e{fill:none;stroke-width:1.8} .eg{fill:none;stroke:var(--line);stroke-width:1.6;marker-end:url(#ah)} .ah{fill:var(--line)}
+  .big{fill:none;stroke:var(--ink);stroke-width:2.4;marker-end:url(#ahk)} .ahk{fill:var(--ink)}
+</style><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+  <marker id="ahk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="ahk" d="M0,0 L10,5 L0,10 z"/></marker>
+  <marker id="aw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--wind)"/></marker>
+  <marker id="af" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--flux)"/></marker>
+  <marker id="ac" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--cool)"/></marker>
+</defs><rect class="bg" width="1280" height="712"/><text class="h1" x="40" y="40">Unrolling the graph in time: why the matrix is nodes × hours</text>
+<text class="sub" x="40" y="62">Toy example: 3 nodes, 6 hours. Edges: wind → flux (+, 1 h delay) · flux → pressure (−, 2 h delay) · pressure → wind (−, 3 h delay, a feedback loop).</text>
+<rect class="panel" x="40" y="84" width="276" height="404" rx="10"/>
+<circle cx="62" cy="108" r="11" style="fill:var(--ink)"/><text class="sn" x="62" y="112" style="fill:var(--bg)">1</text>
+<text class="st" x="80" y="113">The graph (3 nodes)</text>
+<rect class="panel" x="334" y="84" width="430" height="404" rx="10"/>
+<circle cx="356" cy="108" r="11" style="fill:var(--ink)"/><text class="sn" x="356" y="112" style="fill:var(--bg)">2</text>
+<text class="st" x="374" y="113">Unrolled: one copy per hour</text>
+<rect class="panel" x="790" y="84" width="450" height="404" rx="10"/>
+<circle cx="812" cy="108" r="11" style="fill:var(--ink)"/><text class="sn" x="812" y="112" style="fill:var(--bg)">3</text>
+<text class="st" x="830" y="113">The matrix the model solves</text>
+<path class="big" d="M318,286 H330"/>
+<path class="big" d="M766,286 H786"/>
+<path class="e" d="M135,214 H218" style="stroke:var(--wind)" marker-end="url(#aw)"/>
+<text class="b" x="178" y="204" text-anchor="middle">+ · 1 h</text>
+<path class="e" d="M234,236 L198,314" style="stroke:var(--flux)" marker-end="url(#af)"/>
+<text class="b" x="242" y="278">− · 2 h</text>
+<path class="e" d="M158,314 L122,236" style="stroke:var(--cool)" stroke-dasharray="5 4" marker-end="url(#ac)"/>
+<text class="b" x="80" y="278">− · 3 h</text>
+<circle cx="110" cy="214" r="24" style="fill:var(--wind)"/>
+<text class="nl" x="110" y="218">wind</text>
+<circle cx="246" cy="214" r="24" style="fill:var(--flux)"/>
+<text class="nl" x="246" y="218">flux</text>
+<circle cx="178" cy="334" r="24" style="fill:var(--pres)"/>
+<text class="nl" x="178" y="338">press.</text>
+<text class="d" x="56" y="400">A loop: wind → flux → pressure</text>
+<text class="d" x="56" y="417">→ wind. Drawn like this, the</text>
+<text class="d" x="56" y="434">model cannot use it (Ayton needs</text>
+<text class="d" x="56" y="451">no loops).</text>
+<text class="hr" x="404" y="146" text-anchor="middle">hour 0</text>
+<text class="hr" x="470" y="146" text-anchor="middle">hour 1</text>
+<text class="hr" x="536" y="146" text-anchor="middle">hour 2</text>
+<text class="hr" x="602" y="146" text-anchor="middle">hour 3</text>
+<text class="hr" x="668" y="146" text-anchor="middle">hour 4</text>
+<text class="hr" x="734" y="146" text-anchor="middle">hour 5</text>
+<text class="b" x="348" y="170">wind</text>
+<text class="b" x="348" y="252">flux</text>
+<text class="b" x="348" y="334">press.</text>
+<path class="e" d="M413,174 L461,239" style="stroke:var(--wind)" stroke-width="1.4" marker-end="url(#aw)"/>
+<path class="e" d="M479,174 L527,239" style="stroke:var(--wind)" stroke-width="1.4" marker-end="url(#aw)"/>
+<path class="e" d="M545,174 L593,239" style="stroke:var(--wind)" stroke-width="1.4" marker-end="url(#aw)"/>
+<path class="e" d="M611,174 L659,239" style="stroke:var(--wind)" stroke-width="1.4" marker-end="url(#aw)"/>
+<path class="e" d="M677,174 L725,239" style="stroke:var(--wind)" stroke-width="1.4" marker-end="url(#aw)"/>
+<path class="e" d="M414,255 L525,324" style="stroke:var(--flux)" stroke-width="1.4" marker-end="url(#af)"/>
+<path class="e" d="M480,255 L591,324" style="stroke:var(--flux)" stroke-width="1.4" marker-end="url(#af)"/>
+<path class="e" d="M546,255 L657,324" style="stroke:var(--flux)" stroke-width="1.4" marker-end="url(#af)"/>
+<path class="e" d="M612,255 L723,324" style="stroke:var(--flux)" stroke-width="1.4" marker-end="url(#af)"/>
+<path class="e" d="M414,322 L592,175" style="stroke:var(--cool)" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#ac)"/>
+<path class="e" d="M480,322 L658,175" style="stroke:var(--cool)" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#ac)"/>
+<path class="e" d="M546,322 L724,175" style="stroke:var(--cool)" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#ac)"/>
+<circle cx="404" cy="166" r="11" style="fill:var(--wind)"/>
+<circle cx="470" cy="166" r="11" style="fill:var(--wind)"/>
+<circle cx="536" cy="166" r="11" style="fill:var(--wind)"/>
+<circle cx="602" cy="166" r="11" style="fill:var(--wind)"/>
+<circle cx="668" cy="166" r="11" style="fill:var(--wind)"/>
+<circle cx="734" cy="166" r="11" style="fill:var(--wind)"/>
+<circle cx="404" cy="248" r="11" style="fill:var(--flux)"/>
+<circle cx="470" cy="248" r="11" style="fill:var(--flux)"/>
+<circle cx="536" cy="248" r="11" style="fill:var(--flux)"/>
+<circle cx="602" cy="248" r="11" style="fill:var(--flux)"/>
+<circle cx="668" cy="248" r="11" style="fill:var(--flux)"/>
+<circle cx="734" cy="248" r="11" style="fill:var(--flux)"/>
+<circle cx="404" cy="330" r="11" style="fill:var(--pres)"/>
+<circle cx="470" cy="330" r="11" style="fill:var(--pres)"/>
+<circle cx="536" cy="330" r="11" style="fill:var(--pres)"/>
+<circle cx="602" cy="330" r="11" style="fill:var(--pres)"/>
+<circle cx="668" cy="330" r="11" style="fill:var(--pres)"/>
+<circle cx="734" cy="330" r="11" style="fill:var(--pres)"/>
+<text class="d" x="350" y="400">Each dot = one node at one hour = one model variable.</text>
+<text class="d" x="350" y="417">3 nodes × 6 hours = 18 variables. Every arrow points to a</text>
+<text class="d" x="350" y="434">later hour, so the loop is gone. A delay does not add dots;</text>
+<text class="d" x="350" y="451">it only decides which earlier hour an arrow starts from.</text>
+<rect x="848" y="160" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="860" y="160" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="872" y="160" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="884" y="160" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="896" y="160" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="908" y="160" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="920" y="160" width="11" height="11" style="fill:var(--box)"/>
+<rect x="932" y="160" width="11" height="11" style="fill:var(--box)"/>
+<rect x="944" y="160" width="11" height="11" style="fill:var(--box)"/>
+<rect x="956" y="160" width="11" height="11" style="fill:var(--box)"/>
+<rect x="968" y="160" width="11" height="11" style="fill:var(--box)"/>
+<rect x="980" y="160" width="11" height="11" style="fill:var(--box)"/>
+<rect x="992" y="160" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1004" y="160" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1016" y="160" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1028" y="160" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1040" y="160" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1052" y="160" width="11" height="11" style="fill:var(--box)"/>
+<rect x="848" y="172" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="860" y="172" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="872" y="172" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="884" y="172" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="896" y="172" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="908" y="172" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="920" y="172" width="11" height="11" style="fill:var(--box)"/>
+<rect x="932" y="172" width="11" height="11" style="fill:var(--box)"/>
+<rect x="944" y="172" width="11" height="11" style="fill:var(--box)"/>
+<rect x="956" y="172" width="11" height="11" style="fill:var(--box)"/>
+<rect x="968" y="172" width="11" height="11" style="fill:var(--box)"/>
+<rect x="980" y="172" width="11" height="11" style="fill:var(--box)"/>
+<rect x="992" y="172" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1004" y="172" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1016" y="172" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1028" y="172" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1040" y="172" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1052" y="172" width="11" height="11" style="fill:var(--box)"/>
+<rect x="848" y="184" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="860" y="184" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="872" y="184" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="884" y="184" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="896" y="184" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="908" y="184" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="920" y="184" width="11" height="11" style="fill:var(--box)"/>
+<rect x="932" y="184" width="11" height="11" style="fill:var(--box)"/>
+<rect x="944" y="184" width="11" height="11" style="fill:var(--box)"/>
+<rect x="956" y="184" width="11" height="11" style="fill:var(--box)"/>
+<rect x="968" y="184" width="11" height="11" style="fill:var(--box)"/>
+<rect x="980" y="184" width="11" height="11" style="fill:var(--box)"/>
+<rect x="992" y="184" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1004" y="184" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1016" y="184" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1028" y="184" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1040" y="184" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1052" y="184" width="11" height="11" style="fill:var(--box)"/>
+<rect x="848" y="196" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="860" y="196" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="872" y="196" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="884" y="196" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="896" y="196" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="908" y="196" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="920" y="196" width="11" height="11" style="fill:var(--box)"/>
+<rect x="932" y="196" width="11" height="11" style="fill:var(--box)"/>
+<rect x="944" y="196" width="11" height="11" style="fill:var(--box)"/>
+<rect x="956" y="196" width="11" height="11" style="fill:var(--box)"/>
+<rect x="968" y="196" width="11" height="11" style="fill:var(--box)"/>
+<rect x="980" y="196" width="11" height="11" style="fill:var(--box)"/>
+<rect x="992" y="196" width="11" height="11" style="fill:var(--ink)"/>
+<rect x="1004" y="196" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1016" y="196" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1028" y="196" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1040" y="196" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1052" y="196" width="11" height="11" style="fill:var(--box)"/>
+<rect x="848" y="208" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="860" y="208" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="872" y="208" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="884" y="208" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="896" y="208" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="908" y="208" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="920" y="208" width="11" height="11" style="fill:var(--box)"/>
+<rect x="932" y="208" width="11" height="11" style="fill:var(--box)"/>
+<rect x="944" y="208" width="11" height="11" style="fill:var(--box)"/>
+<rect x="956" y="208" width="11" height="11" style="fill:var(--box)"/>
+<rect x="968" y="208" width="11" height="11" style="fill:var(--box)"/>
+<rect x="980" y="208" width="11" height="11" style="fill:var(--box)"/>
+<rect x="992" y="208" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1004" y="208" width="11" height="11" style="fill:var(--ink)"/>
+<rect x="1016" y="208" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1028" y="208" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1040" y="208" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1052" y="208" width="11" height="11" style="fill:var(--box)"/>
+<rect x="848" y="220" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="860" y="220" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="872" y="220" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="884" y="220" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="896" y="220" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="908" y="220" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="920" y="220" width="11" height="11" style="fill:var(--box)"/>
+<rect x="932" y="220" width="11" height="11" style="fill:var(--box)"/>
+<rect x="944" y="220" width="11" height="11" style="fill:var(--box)"/>
+<rect x="956" y="220" width="11" height="11" style="fill:var(--box)"/>
+<rect x="968" y="220" width="11" height="11" style="fill:var(--box)"/>
+<rect x="980" y="220" width="11" height="11" style="fill:var(--box)"/>
+<rect x="992" y="220" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1004" y="220" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1016" y="220" width="11" height="11" style="fill:var(--ink)"/>
+<rect x="1028" y="220" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1040" y="220" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1052" y="220" width="11" height="11" style="fill:var(--box)"/>
+<rect x="848" y="232" width="11" height="11" style="fill:var(--box)"/>
+<rect x="860" y="232" width="11" height="11" style="fill:var(--box)"/>
+<rect x="872" y="232" width="11" height="11" style="fill:var(--box)"/>
+<rect x="884" y="232" width="11" height="11" style="fill:var(--box)"/>
+<rect x="896" y="232" width="11" height="11" style="fill:var(--box)"/>
+<rect x="908" y="232" width="11" height="11" style="fill:var(--box)"/>
+<rect x="920" y="232" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="932" y="232" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="944" y="232" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="956" y="232" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="968" y="232" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="980" y="232" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="992" y="232" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1004" y="232" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1016" y="232" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1028" y="232" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1040" y="232" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1052" y="232" width="11" height="11" style="fill:var(--box)"/>
+<rect x="848" y="244" width="11" height="11" style="fill:var(--ink)"/>
+<rect x="860" y="244" width="11" height="11" style="fill:var(--box)"/>
+<rect x="872" y="244" width="11" height="11" style="fill:var(--box)"/>
+<rect x="884" y="244" width="11" height="11" style="fill:var(--box)"/>
+<rect x="896" y="244" width="11" height="11" style="fill:var(--box)"/>
+<rect x="908" y="244" width="11" height="11" style="fill:var(--box)"/>
+<rect x="920" y="244" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="932" y="244" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="944" y="244" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="956" y="244" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="968" y="244" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="980" y="244" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="992" y="244" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1004" y="244" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1016" y="244" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1028" y="244" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1040" y="244" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1052" y="244" width="11" height="11" style="fill:var(--box)"/>
+<rect x="848" y="256" width="11" height="11" style="fill:var(--box)"/>
+<rect x="860" y="256" width="11" height="11" style="fill:var(--ink)"/>
+<rect x="872" y="256" width="11" height="11" style="fill:var(--box)"/>
+<rect x="884" y="256" width="11" height="11" style="fill:var(--box)"/>
+<rect x="896" y="256" width="11" height="11" style="fill:var(--box)"/>
+<rect x="908" y="256" width="11" height="11" style="fill:var(--box)"/>
+<rect x="920" y="256" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="932" y="256" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="944" y="256" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="956" y="256" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="968" y="256" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="980" y="256" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="992" y="256" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1004" y="256" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1016" y="256" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1028" y="256" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1040" y="256" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1052" y="256" width="11" height="11" style="fill:var(--box)"/>
+<rect x="848" y="268" width="11" height="11" style="fill:var(--box)"/>
+<rect x="860" y="268" width="11" height="11" style="fill:var(--box)"/>
+<rect x="872" y="268" width="11" height="11" style="fill:var(--ink)"/>
+<rect x="884" y="268" width="11" height="11" style="fill:var(--box)"/>
+<rect x="896" y="268" width="11" height="11" style="fill:var(--box)"/>
+<rect x="908" y="268" width="11" height="11" style="fill:var(--box)"/>
+<rect x="920" y="268" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="932" y="268" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="944" y="268" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="956" y="268" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="968" y="268" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="980" y="268" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="992" y="268" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1004" y="268" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1016" y="268" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1028" y="268" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1040" y="268" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1052" y="268" width="11" height="11" style="fill:var(--box)"/>
+<rect x="848" y="280" width="11" height="11" style="fill:var(--box)"/>
+<rect x="860" y="280" width="11" height="11" style="fill:var(--box)"/>
+<rect x="872" y="280" width="11" height="11" style="fill:var(--box)"/>
+<rect x="884" y="280" width="11" height="11" style="fill:var(--ink)"/>
+<rect x="896" y="280" width="11" height="11" style="fill:var(--box)"/>
+<rect x="908" y="280" width="11" height="11" style="fill:var(--box)"/>
+<rect x="920" y="280" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="932" y="280" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="944" y="280" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="956" y="280" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="968" y="280" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="980" y="280" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="992" y="280" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1004" y="280" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1016" y="280" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1028" y="280" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1040" y="280" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1052" y="280" width="11" height="11" style="fill:var(--box)"/>
+<rect x="848" y="292" width="11" height="11" style="fill:var(--box)"/>
+<rect x="860" y="292" width="11" height="11" style="fill:var(--box)"/>
+<rect x="872" y="292" width="11" height="11" style="fill:var(--box)"/>
+<rect x="884" y="292" width="11" height="11" style="fill:var(--box)"/>
+<rect x="896" y="292" width="11" height="11" style="fill:var(--ink)"/>
+<rect x="908" y="292" width="11" height="11" style="fill:var(--box)"/>
+<rect x="920" y="292" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="932" y="292" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="944" y="292" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="956" y="292" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="968" y="292" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="980" y="292" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="992" y="292" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1004" y="292" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1016" y="292" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1028" y="292" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1040" y="292" width="11" height="11" style="fill:var(--box)"/>
+<rect x="1052" y="292" width="11" height="11" style="fill:var(--box)"/>
+<rect x="848" y="304" width="11" height="11" style="fill:var(--box)"/>
+<rect x="860" y="304" width="11" height="11" style="fill:var(--box)"/>
+<rect x="872" y="304" width="11" height="11" style="fill:var(--box)"/>
+<rect x="884" y="304" width="11" height="11" style="fill:var(--box)"/>
+<rect x="896" y="304" width="11" height="11" style="fill:var(--box)"/>
+<rect x="908" y="304" width="11" height="11" style="fill:var(--box)"/>
+<rect x="920" y="304" width="11" height="11" style="fill:var(--box)"/>
+<rect x="932" y="304" width="11" height="11" style="fill:var(--box)"/>
+<rect x="944" y="304" width="11" height="11" style="fill:var(--box)"/>
+<rect x="956" y="304" width="11" height="11" style="fill:var(--box)"/>
+<rect x="968" y="304" width="11" height="11" style="fill:var(--box)"/>
+<rect x="980" y="304" width="11" height="11" style="fill:var(--box)"/>
+<rect x="992" y="304" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="1004" y="304" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="1016" y="304" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="1028" y="304" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="1040" y="304" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="1052" y="304" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="848" y="316" width="11" height="11" style="fill:var(--box)"/>
+<rect x="860" y="316" width="11" height="11" style="fill:var(--box)"/>
+<rect x="872" y="316" width="11" height="11" style="fill:var(--box)"/>
+<rect x="884" y="316" width="11" height="11" style="fill:var(--box)"/>
+<rect x="896" y="316" width="11" height="11" style="fill:var(--box)"/>
+<rect x="908" y="316" width="11" height="11" style="fill:var(--box)"/>
+<rect x="920" y="316" width="11" height="11" style="fill:var(--box)"/>
+<rect x="932" y="316" width="11" height="11" style="fill:var(--box)"/>
+<rect x="944" y="316" width="11" height="11" style="fill:var(--box)"/>
+<rect x="956" y="316" width="11" height="11" style="fill:var(--box)"/>
+<rect x="968" y="316" width="11" height="11" style="fill:var(--box)"/>
+<rect x="980" y="316" width="11" height="11" style="fill:var(--box)"/>
+<rect x="992" y="316" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="1004" y="316" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="1016" y="316" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="1028" y="316" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="1040" y="316" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="1052" y="316" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="848" y="328" width="11" height="11" style="fill:var(--box)"/>
+<rect x="860" y="328" width="11" height="11" style="fill:var(--box)"/>
+<rect x="872" y="328" width="11" height="11" style="fill:var(--box)"/>
+<rect x="884" y="328" width="11" height="11" style="fill:var(--box)"/>
+<rect x="896" y="328" width="11" height="11" style="fill:var(--box)"/>
+<rect x="908" y="328" width="11" height="11" style="fill:var(--box)"/>
+<rect x="920" y="328" width="11" height="11" style="fill:var(--ink)"/>
+<rect x="932" y="328" width="11" height="11" style="fill:var(--box)"/>
+<rect x="944" y="328" width="11" height="11" style="fill:var(--box)"/>
+<rect x="956" y="328" width="11" height="11" style="fill:var(--box)"/>
+<rect x="968" y="328" width="11" height="11" style="fill:var(--box)"/>
+<rect x="980" y="328" width="11" height="11" style="fill:var(--box)"/>
+<rect x="992" y="328" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="1004" y="328" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="1016" y="328" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="1028" y="328" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="1040" y="328" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="1052" y="328" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="848" y="340" width="11" height="11" style="fill:var(--box)"/>
+<rect x="860" y="340" width="11" height="11" style="fill:var(--box)"/>
+<rect x="872" y="340" width="11" height="11" style="fill:var(--box)"/>
+<rect x="884" y="340" width="11" height="11" style="fill:var(--box)"/>
+<rect x="896" y="340" width="11" height="11" style="fill:var(--box)"/>
+<rect x="908" y="340" width="11" height="11" style="fill:var(--box)"/>
+<rect x="920" y="340" width="11" height="11" style="fill:var(--box)"/>
+<rect x="932" y="340" width="11" height="11" style="fill:var(--ink)"/>
+<rect x="944" y="340" width="11" height="11" style="fill:var(--box)"/>
+<rect x="956" y="340" width="11" height="11" style="fill:var(--box)"/>
+<rect x="968" y="340" width="11" height="11" style="fill:var(--box)"/>
+<rect x="980" y="340" width="11" height="11" style="fill:var(--box)"/>
+<rect x="992" y="340" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="1004" y="340" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="1016" y="340" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="1028" y="340" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="1040" y="340" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="1052" y="340" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="848" y="352" width="11" height="11" style="fill:var(--box)"/>
+<rect x="860" y="352" width="11" height="11" style="fill:var(--box)"/>
+<rect x="872" y="352" width="11" height="11" style="fill:var(--box)"/>
+<rect x="884" y="352" width="11" height="11" style="fill:var(--box)"/>
+<rect x="896" y="352" width="11" height="11" style="fill:var(--box)"/>
+<rect x="908" y="352" width="11" height="11" style="fill:var(--box)"/>
+<rect x="920" y="352" width="11" height="11" style="fill:var(--box)"/>
+<rect x="932" y="352" width="11" height="11" style="fill:var(--box)"/>
+<rect x="944" y="352" width="11" height="11" style="fill:var(--ink)"/>
+<rect x="956" y="352" width="11" height="11" style="fill:var(--box)"/>
+<rect x="968" y="352" width="11" height="11" style="fill:var(--box)"/>
+<rect x="980" y="352" width="11" height="11" style="fill:var(--box)"/>
+<rect x="992" y="352" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="1004" y="352" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="1016" y="352" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="1028" y="352" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="1040" y="352" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="1052" y="352" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="848" y="364" width="11" height="11" style="fill:var(--box)"/>
+<rect x="860" y="364" width="11" height="11" style="fill:var(--box)"/>
+<rect x="872" y="364" width="11" height="11" style="fill:var(--box)"/>
+<rect x="884" y="364" width="11" height="11" style="fill:var(--box)"/>
+<rect x="896" y="364" width="11" height="11" style="fill:var(--box)"/>
+<rect x="908" y="364" width="11" height="11" style="fill:var(--box)"/>
+<rect x="920" y="364" width="11" height="11" style="fill:var(--box)"/>
+<rect x="932" y="364" width="11" height="11" style="fill:var(--box)"/>
+<rect x="944" y="364" width="11" height="11" style="fill:var(--box)"/>
+<rect x="956" y="364" width="11" height="11" style="fill:var(--ink)"/>
+<rect x="968" y="364" width="11" height="11" style="fill:var(--box)"/>
+<rect x="980" y="364" width="11" height="11" style="fill:var(--box)"/>
+<rect x="992" y="364" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="1004" y="364" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="1016" y="364" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="1028" y="364" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="1040" y="364" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="1052" y="364" width="11" height="11" style="fill:var(--hl)"/>
+<rect x="838" y="160" width="6" height="71" style="fill:var(--wind)"/>
+<rect x="848" y="150" width="71" height="6" style="fill:var(--wind)"/>
+<text class="m" x="834" y="200" text-anchor="end">wind</text>
+<rect x="838" y="232" width="6" height="71" style="fill:var(--flux)"/>
+<rect x="920" y="150" width="71" height="6" style="fill:var(--flux)"/>
+<text class="m" x="834" y="272" text-anchor="end">flux</text>
+<rect x="838" y="304" width="6" height="71" style="fill:var(--pres)"/>
+<rect x="992" y="150" width="71" height="6" style="fill:var(--pres)"/>
+<text class="m" x="834" y="344" text-anchor="end">press.</text>
+<text class="m" x="956" y="144" text-anchor="middle">18 columns (same 18 variables)</text>
+<rect x="1082" y="161" width="12" height="12" style="fill:var(--hl)"/>
+<text class="m" x="1100" y="171">same node,</text>
+<text class="m" x="1100" y="186">different hours:</text>
+<text class="m" x="1100" y="201">its smooth curve</text>
+<rect x="1082" y="212" width="12" height="12" style="fill:var(--ink)"/>
+<text class="m" x="1100" y="222">an edge (child</text>
+<text class="m" x="1100" y="237">row, parent col.)</text>
+<rect x="1082" y="248" width="12" height="12" style="fill:var(--box)"/>
+<text class="m" x="1100" y="258">linked only</text>
+<text class="m" x="1100" y="273">through edges</text>
+<text class="d" x="806" y="400">The model solves one 18 × 18 table (324 entries).</text>
+<text class="d" x="806" y="417">Real case: 8 nodes × 361 hours = 2,888 variables,</text>
+<text class="d" x="806" y="434">so a 2,888 × 2,888 table. Solving it takes work that</text>
+<text class="d" x="806" y="451">grows with size³: double the size, 8× the work.</text>
+<line class="rule" x1="40" y1="518" x2="1240" y2="518"/>
+<text class="st" x="40" y="544">Three levers on cost — size = nodes × time steps · work ∝ size³ (measured: 2,888 → 0.13 s per solve)</text>
+<rect x="40" y="560" width="389" height="118" rx="9" style="fill:var(--box);stroke:var(--rule)"/>
+<text class="b" x="54" y="582">More nodes</text>
+<text class="m" x="54" y="602">8 → 16 nodes, hourly</text>
+<text class="d" x="54" y="624">size  2,888 → 5,776</text>
+<text class="b" x="54" y="644">8× the work</text>
+<text class="m" x="54" y="664">set by the graph — Ceiba decides</text>
+<rect x="445" y="560" width="389" height="118" rx="9" style="fill:var(--box);stroke:var(--rule)"/>
+<text class="b" x="459" y="582">Coarser time steps</text>
+<text class="m" x="459" y="602">8 nodes, every 3 h instead of 1 h</text>
+<text class="d" x="459" y="624">size  2,888 → 968</text>
+<text class="b" x="459" y="644">≈ 1/27 of the work</text>
+<text class="m" x="459" y="664">delays must then be multiples of 3 h</text>
+<rect x="851" y="560" width="389" height="118" rx="9" style="fill:var(--box);stroke:var(--rule)"/>
+<text class="b" x="865" y="582">Longer window</text>
+<text class="m" x="865" y="602">8 nodes, 721 h instead of 361 h</text>
+<text class="d" x="865" y="624">size  2,888 → 5,768</text>
+<text class="b" x="865" y="644">8× the work</text>
+<text class="m" x="865" y="664">set by how long the storm lasts</text>
+<text class="m" x="40" y="700">Separate storms are separate tables: 60 storms = 60 small solves, not one giant one.</text></svg>
